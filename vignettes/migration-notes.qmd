@@ -65,62 +65,15 @@ serve(
 )
 ```
 
+In version 0.1, an assistant without a name in `extensions` has the name `assistant`.
+So a script gives the plugin of such an assistant that name too, as `assistant = new_assistant_plugin()` above.
+
 The function `serve()` runs the assistant even where the board holds no plugin of its class.
 Its `plugins` default to every plugin class that `available_plugins()` lists.
 That list holds the assistant's class wherever blockr.assistant is available.
 The default is a convenience for interactive use.
 A script does not rely on it, and puts the assistant's plugin on its board.
 Where the app's plugins then lack the assistant's class, `serve()` stops and names the class, rather than serve the board without the assistant.
-
-The dock adds a view to a board that has none, as the notes of blockr.dock say.
-That view shows the assistant's panel on its left rail, beside the panels of the app's other plugins.
-
-A script that places the assistant's panel in a grid names the panel with `plg()`, by the plugin's name in `plugins`, as the notes of blockr.dock say of every extension:
-
-```{r, eval = FALSE}
-# blockr.assistant 0.1
-board <- new_dock_board(
-  blocks = c(a = new_dataset_block("iris"), b = new_head_block()),
-  links = new_link("a", "b"),
-  extensions = list(assistant = new_assistant_extension()),
-  views = list(main = list(blk("a"), blk("b"), ext("assistant"))),
-  grids = list(
-    main = dock_grid(
-      panels("a", "b"),
-      rail(ext("assistant"), position = "right")
-    )
-  )
-)
-```
-
-```{r, eval = FALSE}
-# blockr.assistant 0.2
-library(blockr.dock)
-
-board <- new_board(
-  blocks = c(a = new_dataset_block("iris"), b = new_head_block()),
-  links = new_link("a", "b"),
-  plugins = list(
-    new_dock_plugin(
-      views = list(
-        main = dock_view(
-          dock_grid(
-            panels("a", "b"),
-            rail(plg("assistant"), position = "right")
-          )
-        )
-      )
-    ),
-    assistant = new_assistant_plugin()
-  )
-)
-```
-
-In version 0.1, an assistant without a name in `extensions` has the name `assistant`.
-So a script gives the plugin of such an assistant that name too, as `assistant = new_assistant_plugin()` above.
-A grid that placed its panel with `ext("assistant")` then places it with `plg("assistant")`.
-A grid may also name the panel by the plugin's class, its id and its package, as `plg("assistant_plugin", package = "blockr.assistant")`.
-Core's `new_board()` refuses a `plg()` whose id is neither a name in `plugins` nor the id of a plugin class.
 
 The function `new_assistant_plugin(conversations = list())` takes the conversations of a board that a script builds.
 Its `conversations` take the place of the `threads` of `new_assistant_extension()`.
@@ -656,9 +609,6 @@ The tool `undo_edit` takes back the assistant's last edit.
 A skill that shows a call of `inspect_results` gives it the blocks that the code reads, by their ids:
 
 > Call `inspect_results` with the code `unique(data$Species)` and the blocks `["data"]`.
-
-The commands of blockr.dock name a panel as `{ "block": id }` for a block's card, or as `{ "plugin": { "package": …, "id": … } }` for the UI of a plugin, by the id of the plugin's class.
-In version 0.1, the view tools named a block's panel by the block's id, and an extension's panel by the extension's name, such as `slides`.
 
 The Board section changes with the tools, and a message of the app's after the conversation's last message holds it, in place of the system prompt.
 A block whose state is not valid yet reads `invalid`, where it read `unset` in version 0.1, so a skill that names the status `unset` names `invalid`.
