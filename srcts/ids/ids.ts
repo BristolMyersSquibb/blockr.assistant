@@ -6,6 +6,7 @@
 //   with CoreApi's id(). It copies none of core's helpers for ids, since a
 //   copy in its bundle would keep a table of its own, whose objects are never
 //   === to core's (https://github.com/BristolMyersSquibb/blockr.core/issues/722).
+//   It imports those of @blockr/core/ids, which its bundle leaves an import.
 // - JSON holds an id as a plain record of the two, as
 //   { "package": "blockr.core", "id": "add_block" }. The model reads and
 //   writes an id in that form in the args and the results of the tools, as
@@ -16,11 +17,12 @@
 //   and in the messages of the tools' failures. A rule of the system prompt
 //   says that a call writes such an id as its record.
 // - The user reads an id as core's messages name one, as
-//   "add_block of blockr.core".
+//   "add_block of blockr.core", which idText() of @blockr/core/ids writes.
 // The assistant never reads an id back from either text, so nothing here
 // splits one.
 
 import type { CoreApi, Id, JsonSchema } from "@blockr/core";
+import { isIdRecord } from "@blockr/core/ids";
 
 // An id as JSON holds it, whose package is null for what an app script
 // defines. It is a `type` rather than an `interface`, so that it is a Json.
@@ -34,22 +36,11 @@ export function idForModel(id: IdRecord<string | null>): string {
   return id.package === null ? id.id : `${id.package}::${id.id}`;
 }
 
-// How a message that the user reads names an id, as core's messages do:
-// "add_block of blockr.core", or the id alone for what an app script defines.
-export function idText(id: IdRecord<string | null>): string {
-  return id.package === null ? id.id : `${id.id} of ${id.package}`;
-}
-
 // The Id that core gives for the record, or undefined where core refuses the
-// record. Core refuses a package that is not named as R names one, and an id
-// that is empty, which the args of a tool may hold.
+// record, as isIdRecord() tells. Core refuses a package that is not named as
+// R names one, and an id that is empty, which the args of a tool may hold.
 export function idOf<P extends string | null>(core: Pick<CoreApi, "id">, record: IdRecord<P>): Id<P> | undefined {
-  try {
-    return core.id(record.package, record.id);
-  } catch (error) {
-    if (error instanceof TypeError) return undefined;
-    throw error;
-  }
+  return isIdRecord(record, true) ? core.id(record.package, record.id) : undefined;
 }
 
 // The JSON Schema of an id as JSON holds it, which a tool's args take, with

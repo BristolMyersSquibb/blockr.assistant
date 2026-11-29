@@ -25,7 +25,7 @@
 // a call reads them again.
 
 import type { CoreApi, Json, ModuleId, PluginClassId } from "@blockr/core";
-import { idText } from "../ids/index.ts";
+import { idText } from "@blockr/core/ids";
 import { heldError } from "../notifications/index.ts";
 import type { HeldError } from "../notifications/index.ts";
 import { assistantClassId } from "../state/index.ts";

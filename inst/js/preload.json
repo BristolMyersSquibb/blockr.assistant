@@ -1,6 +1,7 @@
 {
   "assistant_plugin.js": [
     "@opentelemetry/api",
+    "@blockr/core/ids",
     "react",
     "react-dom",
     "react-dom/client",

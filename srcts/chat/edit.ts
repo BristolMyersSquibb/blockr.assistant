@@ -20,7 +20,8 @@
 // stopped, the row shows the commands alone.
 
 import type { Board, CoreApi } from "@blockr/core";
-import { idOf, idText } from "../ids/index.ts";
+import { idText } from "@blockr/core/ids";
+import { idOf } from "../ids/index.ts";
 import type { IdRecord } from "../ids/index.ts";
 
 export interface EditView {

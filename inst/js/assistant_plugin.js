@@ -2975,19 +2975,12 @@ function shown2(value) {
 }
 
 // srcts/ids/ids.ts
+import { isIdRecord } from "@blockr/core/ids";
 function idForModel(id) {
   return id.package === null ? id.id : `${id.package}::${id.id}`;
 }
-function idText(id) {
-  return id.package === null ? id.id : `${id.id} of ${id.package}`;
-}
 function idOf(core, record2) {
-  try {
-    return core.id(record2.package, record2.id);
-  } catch (error) {
-    if (error instanceof TypeError) return void 0;
-    throw error;
-  }
+  return isIdRecord(record2, true) ? core.id(record2.package, record2.id) : void 0;
 }
 function idSchema(description, nullable = false) {
   return {
@@ -3004,6 +2997,9 @@ function idSchema(description, nullable = false) {
     description
   };
 }
+
+// srcts/prompt/describe.ts
+import { idText } from "@blockr/core/ids";
 
 // srcts/tools/caps.ts
 var DEFAULTS = {
@@ -6612,6 +6608,7 @@ function isShownResult(value) {
 }
 
 // srcts/chat/edit.ts
+import { idText as idText2 } from "@blockr/core/ids";
 function editView(args, text3, error, core, board) {
   const commands = listed2(args).map((id) => labelOf(id, core));
   const result = parsed(text3);
@@ -6641,7 +6638,7 @@ function listed2(args) {
 function labelOf(record2, core) {
   const id = idOf(core, record2);
   const command2 = id === void 0 ? void 0 : core.commands.registered().get(id);
-  return command2?.label ?? idText(record2);
+  return command2?.label ?? idText2(record2);
 }
 function idRecordOf(value) {
   const { package: pkg, id } = object2(value);
