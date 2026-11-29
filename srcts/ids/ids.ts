@@ -9,7 +9,8 @@
 // - JSON holds an id as a plain record of the two, as
 //   { "package": "blockr.core", "id": "add_block" }. The model reads and
 //   writes an id in that form in the args and the results of the tools, as
-//   core's commands take ids in their args.
+//   core's commands take ids in their args. An Id is a Json that serializes
+//   as that record, so a tool's result holds core's Id as it is.
 // - The model reads an id in text as its package and its id joined by `::`,
 //   as "blockr.core::add_block": in the system prompt, in the app's message,
 //   and in the messages of the tools' failures. A rule of the system prompt
@@ -25,13 +26,6 @@ import type { CoreApi, Id, JsonSchema } from "@blockr/core";
 // defines. It is a `type` rather than an `interface`, so that it is a Json.
 // eslint-disable-next-line @typescript-eslint/consistent-type-definitions -- an interface would not be assignable to Json
 export type IdRecord<P extends string | null = string> = { readonly package: P; readonly id: string };
-
-// The id as JSON holds it, a record of its package and its id, as a tool's
-// result gives it. TypeScript takes no Id for a Json, since Id is an
-// interface without an index signature.
-export function idRecord<P extends string | null>(id: Id<P>): IdRecord<P> {
-  return { package: id.package, id: id.id };
-}
 
 // How a text that the model reads names an id: "blockr.core::add_block", or
 // the id alone for what an app script defines, as the system prompt, the

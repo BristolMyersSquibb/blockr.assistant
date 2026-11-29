@@ -15,7 +15,7 @@
 
 import type { Command, CommandId, Json } from "@blockr/core";
 import { object } from "../commands/index.ts";
-import { idOf, idRecord, idSchema } from "../ids/index.ts";
+import { idOf, idSchema } from "../ids/index.ts";
 import type { IdRecord } from "../ids/index.ts";
 import { readToolCap } from "./caps.ts";
 import { assistantCommandIds } from "./context.ts";
@@ -40,7 +40,7 @@ export function commandTools({ core }: ToolContext): Tool[] {
         const max = await readToolCap(core, "assistant_description_max_chars");
         return json(
           offered().map(([id, command]) => ({
-            id: idRecord(id),
+            id,
             description: cutText(command.description ?? command.label, max, "call describe_command for the full description"),
           })),
         );
@@ -58,7 +58,7 @@ export function commandTools({ core }: ToolContext): Tool[] {
         if (id === undefined || command === undefined) throw new Error(noCommand(given));
         return Promise.resolve(
           json({
-            id: idRecord(id),
+            id,
             label: command.label,
             ...(command.description === undefined ? {} : { description: command.description }),
             args: command.args ?? null,

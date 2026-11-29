@@ -18,7 +18,6 @@
 
 import type { Json } from "@blockr/core";
 import { object } from "../commands/index.ts";
-import { idRecord } from "../ids/index.ts";
 import { readToolCap } from "./caps.ts";
 import { own, skillsNaming } from "./context.ts";
 import type { ToolContext } from "./context.ts";
@@ -55,7 +54,7 @@ export function blockTools(context: ToolContext): Tool[] {
             Object.entries(blocks).map(([id, block]) => ({
               id,
               name: block.name,
-              registry_id: idRecord(block.registry_id),
+              registry_id: block.registry_id,
               status: core.scheduler.status(id)?.status ?? null,
             })),
           ),
@@ -85,7 +84,7 @@ export function blockTools(context: ToolContext): Tool[] {
         const described = {
           id,
           name: block.name,
-          registry_id: idRecord(block.registry_id),
+          registry_id: block.registry_id,
           status: status?.status ?? null,
           ...(reason === null ? {} : { reason }),
           ...(unsent === null ? {} : { unsent }),

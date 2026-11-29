@@ -17,7 +17,7 @@
 
 import type { Json } from "@blockr/core";
 import { object } from "../commands/index.ts";
-import { idOf, idRecord, idSchema } from "../ids/index.ts";
+import { idOf, idSchema } from "../ids/index.ts";
 import type { IdRecord } from "../ids/index.ts";
 import { readToolCap } from "./caps.ts";
 import { skillsNaming } from "./context.ts";
@@ -40,7 +40,7 @@ export function blockTypeTools(context: ToolContext): Tool[] {
         const max = await readToolCap(core, "assistant_description_max_chars");
         return json(
           [...core.blockRegistry()].map(([id, entry]) => ({
-            id: idRecord(id),
+            id,
             name: entry.name,
             category: entry.category,
             inputs: [...entry.inputs],
@@ -62,7 +62,7 @@ export function blockTypeTools(context: ToolContext): Tool[] {
         const entry = core.blockRegistry().get(id);
         if (entry === undefined) throw new Error(noBlockType(given));
         const described: Record<string, Json> = {
-          id: idRecord(id),
+          id,
           name: entry.name,
           category: entry.category,
           description: entry.description,

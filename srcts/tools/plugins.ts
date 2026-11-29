@@ -17,7 +17,7 @@
 
 import type { Json, PluginClassId } from "@blockr/core";
 import { object } from "../commands/index.ts";
-import { idOf, idRecord, idSchema } from "../ids/index.ts";
+import { idOf, idSchema } from "../ids/index.ts";
 import type { IdRecord } from "../ids/index.ts";
 import { assistantClassId } from "../state/index.ts";
 import { readToolCap } from "./caps.ts";
@@ -58,7 +58,7 @@ export function pluginTools(context: ToolContext): Tool[] {
             .map(([id, { name }]) => {
               const described = core.plugins.pluginClass(id).state?.schema.description;
               return {
-                id: idRecord(id),
+                id,
                 name,
                 ...(typeof described === "string"
                   ? { description: cutText(described, max, "call get_plugin_state for the full description") }
@@ -80,7 +80,7 @@ export function pluginTools(context: ToolContext): Tool[] {
         // The plugin as it is once the skills and the cap are read.
         const { name } = named(given);
         const described: Record<string, Json> = {
-          id: idRecord(id),
+          id,
           name,
           state: bounded(own(own(core.store.board().plugins, id.package) ?? {}, id.id) ?? null, max),
           schema: schema(id),

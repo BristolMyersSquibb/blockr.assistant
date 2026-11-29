@@ -64,7 +64,7 @@
 // changed before the edit, of the same block, still reads as theirs.
 
 import type { Block, Board, CoreApi, Delta, Json, Link, Origin, Stack } from "@blockr/core";
-import { idForModel, idRecord } from "../ids/index.ts";
+import { idForModel } from "../ids/index.ts";
 import { listed } from "../prompt/index.ts";
 import { assistantClassId, newId } from "../state/index.ts";
 import type { ConversationId, Message } from "../state/index.ts";
@@ -346,7 +346,7 @@ interface Shape<T> {
 const BLOCK: Shape<Block> = {
   label: "Block",
   properties: [
-    { key: "registry_id", word: "class", read: (block) => idRecord(block.registry_id) },
+    { key: "registry_id", word: "class", read: (block) => block.registry_id },
     { key: "name", word: "name", read: (block) => block.name },
     { key: "locked", word: "lock", read: (block) => block.locked },
   ],

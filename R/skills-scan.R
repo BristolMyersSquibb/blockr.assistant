@@ -29,7 +29,7 @@ skill_catalogue <- function(packages) {
 skill_sources <- function(packages) {
 
   if (!is.character(packages) || anyNA(packages) ||
-        !all(is_package_name(packages))) {
+        !all(grepl("^[A-Za-z][A-Za-z0-9.]*[A-Za-z0-9]$", packages))) {
     blockr_abort(
       "The app's packages are given by their names, in `packages`.",
       class = "invalid_packages"
@@ -321,32 +321,11 @@ parse_classes <- function(x, key, name, nullable = FALSE) {
   lapply(x, `[`, c("package", "id"))
 }
 
-# Whether `x` is a mapping of exactly a `package`, a package's name, and an
-# `id`, a non-empty string, as a skill names a class. The package may be
-# `NULL` where `nullable` is `TRUE`.
+# Whether `x` names a class as a skill does, by an id as blockr.core takes
+# one: a mapping of exactly a `package`, a package's name, and an `id`, a
+# non-empty string. The package may be `NULL` where `nullable` is `TRUE`.
 is_class_entry <- function(x, nullable) {
-
-  if (!is.list(x) || length(x) != 2L ||
-        !setequal(names(x), c("package", "id"))) {
-    return(FALSE)
-  }
-
-  pkg <- x[["package"]]
-
-  pkg_ok <- if (is.null(pkg)) {
-    nullable
-  } else {
-    is_string(pkg) && is_package_name(pkg)
-  }
-
-  pkg_ok && is_string(x[["id"]]) && nzchar(x[["id"]])
-}
-
-# Whether each element of `x` is a string that names a package as R names
-# one: letters, digits and dots, starting with a letter and ending with no
-# dot, as core reads the package of an id.
-is_package_name <- function(x) {
-  is.character(x) & grepl("^[A-Za-z][A-Za-z0-9.]*[A-Za-z0-9]$", x)
+  is_pkg_id(x) && (nullable || !is.null(x[["package"]]))
 }
 
 skill_available <- function(skill) {

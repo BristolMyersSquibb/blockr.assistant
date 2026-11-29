@@ -2975,9 +2975,6 @@ function shown2(value) {
 }
 
 // srcts/ids/ids.ts
-function idRecord(id) {
-  return { package: id.package, id: id.id };
-}
 function idForModel(id) {
   return id.package === null ? id.id : `${id.package}::${id.id}`;
 }
@@ -3875,7 +3872,7 @@ function blockTypeTools(context6) {
         const max = await readToolCap(core, "assistant_description_max_chars");
         return json(
           [...core.blockRegistry()].map(([id, entry]) => ({
-            id: idRecord(id),
+            id,
             name: entry.name,
             category: entry.category,
             inputs: [...entry.inputs],
@@ -3895,7 +3892,7 @@ function blockTypeTools(context6) {
         const entry = core.blockRegistry().get(id);
         if (entry === void 0) throw new Error(noBlockType(given2));
         const described = {
-          id: idRecord(id),
+          id,
           name: entry.name,
           category: entry.category,
           description: entry.description,
@@ -3932,7 +3929,7 @@ function blockTools(context6) {
             Object.entries(blocks).map(([id, block]) => ({
               id,
               name: block.name,
-              registry_id: idRecord(block.registry_id),
+              registry_id: block.registry_id,
               status: core.scheduler.status(id)?.status ?? null
             }))
           )
@@ -3959,7 +3956,7 @@ function blockTools(context6) {
         const described = {
           id,
           name: block.name,
-          registry_id: idRecord(block.registry_id),
+          registry_id: block.registry_id,
           status: status?.status ?? null,
           ...reason === null ? {} : { reason },
           ...unsent === null ? {} : { unsent },
@@ -4019,7 +4016,7 @@ function commandTools({ core }) {
         const max = await readToolCap(core, "assistant_description_max_chars");
         return json(
           offered2().map(([id, command2]) => ({
-            id: idRecord(id),
+            id,
             description: cutText(command2.description ?? command2.label, max, "call describe_command for the full description")
           }))
         );
@@ -4035,7 +4032,7 @@ function commandTools({ core }) {
         if (id === void 0 || command2 === void 0) throw new Error(noCommand(given2));
         return Promise.resolve(
           json({
-            id: idRecord(id),
+            id,
             label: command2.label,
             ...command2.description === void 0 ? {} : { description: command2.description },
             args: command2.args ?? null,
@@ -4095,7 +4092,7 @@ function pluginTools(context6) {
           [...core.plugins.appPlugins()].filter(([id]) => id !== assistant).map(([id, { name }]) => {
             const described = core.plugins.pluginClass(id).state?.schema.description;
             return {
-              id: idRecord(id),
+              id,
               name,
               ...typeof described === "string" ? { description: cutText(described, max, "call get_plugin_state for the full description") } : {}
             };
@@ -4112,7 +4109,7 @@ function pluginTools(context6) {
         const [skills, max] = await Promise.all([skillsNaming(context6, "plugins", id), readToolCap(core, "assistant_state_max_chars")]);
         const { name } = named2(given2);
         const described = {
-          id: idRecord(id),
+          id,
           name,
           state: bounded(own(own(core.store.board().plugins, id.package) ?? {}, id.id) ?? null, max),
           schema: schema(id),
@@ -4740,7 +4737,7 @@ function picked(shape, now, touch) {
 var BLOCK = {
   label: "Block",
   properties: [
-    { key: "registry_id", word: "class", read: (block) => idRecord(block.registry_id) },
+    { key: "registry_id", word: "class", read: (block) => block.registry_id },
     { key: "name", word: "name", read: (block) => block.name },
     { key: "locked", word: "lock", read: (block) => block.locked }
   ],

@@ -550,12 +550,8 @@ format.assistant_plugin <- function(x, ...) {
     order(updated, decreasing = TRUE, method = "radix")
   ]
 
-  class_id <- plugin_class_id(x)
-
   c(
-    paste0(
-      "<", class(x)[1L], "> ", class_id[["id"]], " of ", class_id[["package"]]
-    ),
+    paste0("<", class(x)[1L], "> ", pkg_id_label(plugin_class_id(x))),
     chr_mply(format_conversation, names(conversations), conversations)
   )
 }
