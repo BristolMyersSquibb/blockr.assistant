@@ -79,7 +79,7 @@ describe("describe_command", () => {
     for (const id of [
       { package: "blockr.assistant", id: "add_message" },
       { package: "blockr.core", id: "fly" },
-      { package: "not a package", id: "fly" },
+      { package: "", id: "fly" },
     ]) {
       await expect(callTool(tools, "describe_command", { id })).resolves.toEqual({
         text: `The app registers no command "${id.package}::${id.id}" that you may run. Call list_commands for those that it registers.`,

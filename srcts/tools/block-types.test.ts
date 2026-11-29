@@ -77,7 +77,7 @@ describe("describe_block_type", () => {
 
     for (const [given, named] of [
       [{ package: null, id: "head_block" }, "head_block"],
-      [{ package: "not a package", id: "head_block" }, "not a package::head_block"],
+      [{ package: "", id: "head_block" }, "::head_block"],
     ] as const) {
       await expect(callTool(tools, "describe_block_type", { id: given })).resolves.toEqual({
         text: `The app offers no block class "${named}". Call list_block_types for those that it offers.`,

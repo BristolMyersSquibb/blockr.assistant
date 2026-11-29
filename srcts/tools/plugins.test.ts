@@ -103,7 +103,7 @@ describe("get_plugin_state", () => {
     for (const given of [
       { package: "blockr.assistant", id: "assistant_plugin" },
       { package: "blockr.dock", id: "dock_plugin" },
-      { package: "not a package", id: "dock_plugin" },
+      { package: "", id: "dock_plugin" },
     ]) {
       await expect(callTool(tools, "get_plugin_state", { id: given })).resolves.toEqual({
         text: `The app runs no plugin "${given.package}::${given.id}" that you may read. Call list_plugins for those that it runs.`,

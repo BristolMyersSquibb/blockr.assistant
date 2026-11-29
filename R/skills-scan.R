@@ -322,8 +322,8 @@ parse_classes <- function(x, key, name, nullable = FALSE) {
 }
 
 # Whether `x` names a class as a skill does, by an id as blockr.core takes
-# one: a mapping of exactly a `package`, a package's name, and an `id`, a
-# non-empty string. The package may be `NULL` where `nullable` is `TRUE`.
+# one: a mapping of exactly a `package` and an `id`, each a non-empty string.
+# The package may be `NULL` where `nullable` is `TRUE`.
 is_class_entry <- function(x, nullable) {
   is_pkg_id(x) && (nullable || !is.null(x[["package"]]))
 }

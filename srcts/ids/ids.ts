@@ -37,25 +37,26 @@ export function idForModel(id: IdRecord<string | null>): string {
 }
 
 // The Id that core gives for the record, or undefined where core refuses the
-// record, as isIdRecord() tells. Core refuses a package that is not named as
-// R names one, and an id that is empty, which the args of a tool may hold.
+// record, as isIdRecord() tells: where its package or its id is empty.
 export function idOf<P extends string | null>(core: Pick<CoreApi, "id">, record: IdRecord<P>): Id<P> | undefined {
   return isIdRecord(record, true) ? core.id(record.package, record.id) : undefined;
 }
 
 // The JSON Schema of an id as JSON holds it, which a tool's args take, with
 // the description given: an object of the package and the id within it, both
-// required. The package may be null where `nullable` is true, for a block
-// class that an app script defines.
+// required and neither empty, as core's schema of a registry id has them.
+// The package may be null where `nullable` is true, for a block class that
+// an app script defines.
 export function idSchema(description: string, nullable = false): JsonSchema {
   return {
     type: "object",
     properties: {
       package: {
         type: nullable ? ["string", "null"] : "string",
+        minLength: 1,
         description: nullable ? 'The package, as "blockr.core", or null for what the app\'s script defines.' : 'The package, as "blockr.core".',
       },
-      id: { type: "string", description: 'The id within the package, as "add_block".' },
+      id: { type: "string", minLength: 1, description: 'The id within the package, as "add_block".' },
     },
     required: ["package", "id"],
     additionalProperties: false,

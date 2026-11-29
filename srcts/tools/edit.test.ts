@@ -403,8 +403,8 @@ describe("edit", () => {
         'The app registers no command "blockr.test::nothing" that you may run. Call list_commands for those that it registers.',
       ],
       [
-        { command: { package: "not a package", id: "nothing" } },
-        'The app registers no command "not a package::nothing" that you may run. Call list_commands for those that it registers.',
+        { command: { package: "", id: "nothing" } },
+        'The app registers no command "::nothing" that you may run. Call list_commands for those that it registers.',
       ],
     ] as const) {
       const result = await callTool(tools, "edit", { commands: [head, refused] });

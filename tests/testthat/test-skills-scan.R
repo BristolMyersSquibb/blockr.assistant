@@ -265,7 +265,7 @@ test_that("a class that is no mapping of a package and an id skips the skill", {
     joined = c("blocks:", "  - blockr.core-dataset_block"),
     unpackaged = c("blocks:", "  - {id: dataset_block}"),
     extra = c("blocks:", "  - {package: blockr.core, id: a, name: b}"),
-    misnamed = c("blocks:", "  - {package: blockr core, id: dataset_block}"),
+    unnamed = c("blocks:", "  - {package: '', id: dataset_block}"),
     empty = c("plugins:", "  - {package: blockr.dock, id: ''}"),
     plugin = c("plugins:", "  - {package: null, id: dock_plugin}"),
     mapping = c("plugins:", "  package: blockr.dock", "  id: dock_plugin")

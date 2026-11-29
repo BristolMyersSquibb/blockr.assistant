@@ -2988,9 +2988,10 @@ function idSchema(description, nullable = false) {
     properties: {
       package: {
         type: nullable ? ["string", "null"] : "string",
+        minLength: 1,
         description: nullable ? `The package, as "blockr.core", or null for what the app's script defines.` : 'The package, as "blockr.core".'
       },
-      id: { type: "string", description: 'The id within the package, as "add_block".' }
+      id: { type: "string", minLength: 1, description: 'The id within the package, as "add_block".' }
     },
     required: ["package", "id"],
     additionalProperties: false,
