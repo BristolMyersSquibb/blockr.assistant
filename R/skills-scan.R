@@ -210,8 +210,10 @@ parse_skill <- function(dir) {
   }
 
   requires <- parse_requires(meta[["requires"]], name)
+  blocks   <- parse_classes(meta[["blocks"]], "blocks", name, nullable = TRUE)
+  plugins  <- parse_classes(meta[["plugins"]], "plugins", name)
 
-  if (is.null(requires)) {
+  if (is.null(requires) || is.null(blocks) || is.null(plugins)) {
     return(NULL)
   }
 
@@ -229,8 +231,8 @@ parse_skill <- function(dir) {
     name            = name,
     description     = meta[["description"]],
     path            = dir,
-    blocks          = as.character(meta[["blocks"]]),
-    plugins         = as.character(meta[["plugins"]]),
+    blocks          = blocks,
+    plugins         = plugins,
     requires        = requires,
     user_invocable  = user_invocable,
     model_invocable = model_invocable
@@ -292,6 +294,38 @@ parse_requires <- function(x, name) {
 
 requires_entry <- function(match) {
   list(pkg = match[[2L]], op = match[[3L]], version = match[[4L]])
+}
+
+# The classes that a skill names in `blocks:` or `plugins:`, `x`, each a
+# mapping of the package that defines the class and the class's id within the
+# package, as `{package: blockr.core, id: subset_block}`.
+# Only `blocks:` may give a package of null, for a block class that an app
+# script defines.
+# It gives an empty list where the skill names none, and `NULL`, with a
+# warning, where an entry is no such mapping, so that the skill is skipped.
+parse_classes <- function(x, key, name, nullable = FALSE) {
+
+  if (is.null(x)) {
+    return(list())
+  }
+
+  if (!is.list(x) || !is.null(names(x)) ||
+        !all(lgl_ply(x, is_class_entry, nullable = nullable))) {
+    log_warn(
+      "Skill {name} has `{key}` entries that are not mappings of a ",
+      "`package` and an `id`; skipped."
+    )
+    return(NULL)
+  }
+
+  lapply(x, `[`, c("package", "id"))
+}
+
+# Whether `x` names a class as a skill does, by an id as blockr.core takes
+# one: a mapping of exactly a `package` and an `id`, each a non-empty string.
+# The package may be `NULL` where `nullable` is `TRUE`.
+is_class_entry <- function(x, nullable) {
+  is_pkg_id(x) && (nullable || !is.null(x[["package"]]))
 }
 
 skill_available <- function(skill) {
