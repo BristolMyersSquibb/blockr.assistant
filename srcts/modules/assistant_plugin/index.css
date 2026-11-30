@@ -23,8 +23,9 @@
  * (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.2).
  * Each colour reads the job that it does:
  * - The text reads foreground, and a muted text reads muted-foreground.
- * - A quiet fill inside the chat, such as the band of the user's message or a
- *   block of code, reads muted.
+ * - A quiet fill inside the chat, such as a block of code, reads muted.
+ * - The band of the user's message reads a tint of primary, and its label
+ *   reads primary-text.
  * - The fill of a hover reads accent, and so does the row that the keyboard
  *   highlights. Their text reads accent-foreground, their muted text
  *   included, since muted text reads too faint on accent.
@@ -42,8 +43,10 @@
  * mode.
  * A tint lays the colour of its job at 10% over the chat, as core tints a
  * card's notifications.
- * A subtle edge mixes the same colour at 35%, or at 45% for a warning, as
- * blockr.ui's design system mixes its subtle borders.
+ * The band of the user's message lays primary at 14%, as blockr.graph marks
+ * the control of its toolbar whose menu is open.
+ * A subtle edge mixes the colour of its job at 35%, or at 45% for a warning,
+ * as blockr.ui's design system mixes its subtle borders.
  * The faces and the shadows read the theme variables too.
  * Each padding, margin and gap is a multiple of --bk-spacing, the unit, which
  * is 4px by default: 0.5, 1, 1.5, 2, 3, 4 or 6 units.
@@ -202,11 +205,18 @@
   white-space: nowrap;
 }
 
-/* The user's message: a full-width band, labelled "You". */
+/*
+ * The user's message: a full-width band, labelled "You".
+ * The band takes a tint of primary.
+ * A band of muted would barely show, since muted is nearly the colour of the
+ * panel behind the chat in both modes.
+ * The label reads primary-text, which reaches 4.5:1 on the tint in both modes.
+ * In light mode, muted-foreground would not.
+ */
 .blockr-assistant-user {
   padding: calc(var(--bk-spacing) * 2) calc(var(--bk-spacing) * 3);
   border-radius: var(--bk-radius);
-  background: var(--bk-color-muted);
+  background: color-mix(in oklab, var(--bk-color-primary) 14%, transparent);
   font-size: var(--bk-text-sm);
 }
 
@@ -216,7 +226,7 @@
   font-size: var(--bk-text-xs);
   font-weight: 500;
   line-height: 1.4;
-  color: var(--bk-color-muted-foreground);
+  color: var(--bk-color-primary-text);
 }
 
 .blockr-assistant-user-text {
