@@ -45,8 +45,8 @@
  * card's notifications.
  * The band of the user's message lays primary at 14%, as blockr.graph marks
  * the control of its toolbar whose menu is open.
- * A subtle edge mixes the same colour at 35%, or at 45% for a warning, as
- * blockr.ui's design system mixes its subtle borders.
+ * A subtle edge mixes the colour of its job at 35%, or at 45% for a warning,
+ * as blockr.ui's design system mixes its subtle borders.
  * The faces and the shadows read the theme variables too.
  * Each padding, margin and gap is a multiple of --bk-spacing, the unit, which
  * is 4px by default: 0.5, 1, 1.5, 2, 3, 4 or 6 units.
