@@ -94,10 +94,9 @@
 //   module, as assistant_plugin.schema.json, where R finds it. The module
 //   imports the file as the schema of its class's state, so the build writes
 //   it before it bundles.
-//   The schema takes its descriptions from the comments of the state's own
-//   types.
-//   A type that the state takes from core, such as Json, gets none, and
-//   neither do its members, since core's reference documents them.
+//   It makes the schema with `typeSchemas()` from `@blockr/core/build`, so
+//   the schema's descriptions come from the comments of the state's own
+//   types, and none from core's.
 // - What each file that the build writes imports up front goes into
 //   preload.json beside them, by `staticImports()` from `@blockr/ui/build`,
 //   as core's build writes its own (BristolMyersSquibb/blockr.core#652).
@@ -116,11 +115,9 @@ import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { preset } from "@blockr/core/build";
+import { preset, typeSchemas } from "@blockr/core/build";
 import { staticImports, themeCheck, vendorCheck } from "@blockr/ui/build";
 import * as esbuild from "esbuild";
-import { createGenerator, createProgram, DEFAULT_CONFIG, ts } from "ts-json-schema-generator";
-import type { CompletedConfig } from "ts-json-schema-generator";
 
 // Builds the client of the package at `root` and gives the files it wrote,
 // relative to `root`.
@@ -398,64 +395,14 @@ function vendoredImports(vendored: ReadonlyMap<string, Vendored>): esbuild.Plugi
 // class, and gives the file it wrote, relative to `root`.
 // The schema allows no property that the types do not declare, and each type
 // that the file exports is a definition of its own, as in the dock's schema.
-// The comment on each type and member becomes its description in the schema.
-// A type that the state takes from another package, such as core's Json,
-// gets no description, and neither do its members, since that package's
-// reference documents them.
-// A copy of such a comment would also change the schema with each edit of the
-// comment in that package, and CI fails a build that changes inst/.
-export async function stateSchema(root: string, out: string): Promise<string> {
-  const config: CompletedConfig = {
-    ...DEFAULT_CONFIG,
-    path: join(root, "srcts", "state", "types.ts"),
+async function stateSchema(root: string, out: string): Promise<string> {
+  const schema = typeSchemas(join(root, "srcts", "state", "types.ts"), {
     tsconfig: join(root, "tsconfig.client.json"),
-    expose: "export",
-    topRef: false,
-    additionalProperties: false,
-    skipTypeCheck: true,
-  };
-  const program = createProgram(config);
-  const schema = createGenerator({ ...config, tsProgram: program }).createSchema("AssistantState");
-
-  const own = ownExports(program);
-  for (const [name, definition] of Object.entries(schema.definitions ?? {})) {
-    // The definition of an instance of a generic type is named as Type<Arg>.
-    if (!own.has(name.replace(/<.*$/, ""))) dropDescriptions(definition);
-  }
+  })("AssistantState");
 
   const file = join(out, "assistant_plugin.schema.json");
   await writeFile(file, `${JSON.stringify(schema, null, 2)}\n`);
   return relative(root, file);
-}
-
-// The names of what the files of `program` declare and export.
-// The files that npm installs, such as core's declarations, and TypeScript's
-// own files are left out.
-// A name that a file exports again from another file, such as a type of
-// core's, is left out too.
-function ownExports(program: ts.Program): Set<string> {
-  const checker = program.getTypeChecker();
-  return new Set(
-    program
-      .getSourceFiles()
-      .filter((file) => !program.isSourceFileFromExternalLibrary(file) && !program.isSourceFileDefaultLibrary(file))
-      .flatMap((file) => {
-        const module = checker.getSymbolAtLocation(file);
-        return module === undefined ? [] : checker.getExportsOfModule(module);
-      })
-      .filter((symbol) => (symbol.flags & ts.SymbolFlags.Alias) === 0)
-      .map((symbol) => symbol.name),
-  );
-}
-
-// Removes the description of `schema` and those of the schemas within it,
-// such as those of an object's properties.
-// A description is a string.
-// The schema of a property named description is an object, and stays.
-function dropDescriptions(schema: unknown): void {
-  if (typeof schema !== "object" || schema === null) return;
-  if ("description" in schema && typeof schema.description === "string") Reflect.deleteProperty(schema, "description");
-  for (const value of Object.values(schema)) dropDescriptions(value);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
