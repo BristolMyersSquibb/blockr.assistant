@@ -79,11 +79,12 @@
 //   It has a line for each package from node_modules, with its version, its
 //   author where its package.json names one, and the files that hold its
 //   code. The text of a license follows the lines that share it.
+//   A file counts for a package only where it holds some of the package's
+//   code. So a package whose code esbuild drops as unused has no line, as
+//   most of Radix UI, which assistant-ui imports.
 //   A package that npm installs without a license file takes the one in
 //   srcts/build/licenses under its name, as the four packages of pi,
-//   standardwebhooks, react-remove-scroll-bar and use-composed-ref do. That
-//   of react-remove-scroll-bar comes from its repository, which added it
-//   after the version that npm installs. That of use-composed-ref, whose
+//   standardwebhooks and use-composed-ref do. That of use-composed-ref, whose
 //   package.json names the MIT license and whose repository holds no license
 //   file, is the MIT license with the package's maintainer on npm as its
 //   holder. The build fails for a package with neither, so that
@@ -344,13 +345,17 @@ async function licenses(root: string, out: string, held: ReadonlyMap<string, esb
 }
 
 // The directory of each package from node_modules whose code the build that
-// gave the metafile bundled, from the root of the package.
+// gave the metafile put into its file, from the root of the package.
+// A module that puts no code into the file counts for none, as one whose code
+// esbuild drops as unused.
 function packageDirs(metafile: esbuild.Metafile): Set<string> {
   return new Set(
-    Object.keys(metafile.inputs).flatMap((input) => {
-      const dir = /^(.*node_modules\/(?:@[^/]+\/)?[^/]+)\//.exec(input)?.[1];
-      return dir === undefined ? [] : [dir];
-    }),
+    Object.values(metafile.outputs).flatMap(({ inputs }) =>
+      Object.entries(inputs).flatMap(([input, { bytesInOutput }]) => {
+        const dir = bytesInOutput === 0 ? undefined : /^(.*node_modules\/(?:@[^/]+\/)?[^/]+)\//.exec(input)?.[1];
+        return dir === undefined ? [] : [dir];
+      }),
+    ),
   );
 }
 

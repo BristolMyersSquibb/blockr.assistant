@@ -15,9 +15,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 @assistant-ui/react-markdown 0.14.26, by AgentbaseAI Inc., in chat-c160128d.js
 @assistant-ui/store 0.3.23, by AgentbaseAI Inc., in chat-c160128d.js
 @assistant-ui/tap 0.9.26, by AgentbaseAI Inc., in chat-c160128d.js
-assistant-cloud 0.2.12, by AgentbaseAI Inc., in chat-c160128d.js
 assistant-stream 0.3.57, by AgentbaseAI Inc., in chat-c160128d.js
-safe-content-frame 0.0.34, by AgentbaseAI Inc., in chat-c160128d.js
 
 MIT License
 
@@ -73,7 +71,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 @earendil-works/pi-agent-core 1.5.2, by Mario Zechner, in pi-fd483a06.js
 @earendil-works/pi-ai 1.5.2, by Mario Zechner, in api-anthropic-messages-32f57ac1.js, api-openai-completions-6b7777a6.js, api-openai-responses-1d29cdfc.js, catalog-openrouter-57b077cd.js, catalog-vercel-fee56db0.js and pi-fd483a06.js
 @earendil-works/pi-schema 1.5.2, by Earendil Works, in pi-fd483a06.js
-@earendil-works/pi-telemetry 1.5.2, by Mario Zechner, in api-anthropic-messages-32f57ac1.js, api-openai-completions-6b7777a6.js, api-openai-responses-1d29cdfc.js and pi-fd483a06.js
+@earendil-works/pi-telemetry 1.5.2, by Mario Zechner, in pi-fd483a06.js
 
 MIT License
 
@@ -99,92 +97,13 @@ SOFTWARE.
 
 ------------------------------------------------------------------------------
 
-@floating-ui/core 1.8.0, by atomiks, in chat-c160128d.js
-@floating-ui/dom 1.8.0, by atomiks, in chat-c160128d.js
-@floating-ui/react-dom 2.1.9, by atomiks, in chat-c160128d.js
-@floating-ui/utils 0.2.12, by atomiks, in chat-c160128d.js
-
-MIT License
-
-Copyright (c) 2021-present Floating UI contributors
-
-Permission is hereby granted, free of charge, to any person obtaining a copy of
-this software and associated documentation files (the "Software"), to deal in
-the Software without restriction, including without limitation the rights to
-use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software is furnished to do so,
-subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
-FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
-COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
-IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
-CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-------------------------------------------------------------------------------
-
-@radix-ui/number 1.1.3, in chat-c160128d.js
 @radix-ui/primitive 1.2.0, in chat-c160128d.js
-@radix-ui/react-accessible-icon 1.2.0, in chat-c160128d.js
-@radix-ui/react-accordion 1.3.1, in chat-c160128d.js
-@radix-ui/react-alert-dialog 1.2.1, in chat-c160128d.js
-@radix-ui/react-arrow 1.1.17, in chat-c160128d.js
-@radix-ui/react-aspect-ratio 1.2.0, in chat-c160128d.js
-@radix-ui/react-avatar 1.3.1, in chat-c160128d.js
-@radix-ui/react-checkbox 1.4.1, in chat-c160128d.js
-@radix-ui/react-collapsible 1.2.1, in chat-c160128d.js
-@radix-ui/react-collection 1.2.0, in chat-c160128d.js
 @radix-ui/react-compose-refs 1.1.5, in chat-c160128d.js
-@radix-ui/react-context 1.3.0, in chat-c160128d.js
-@radix-ui/react-context-menu 2.4.1, in chat-c160128d.js
-@radix-ui/react-dialog 1.3.1, in chat-c160128d.js
-@radix-ui/react-direction 1.2.0, in chat-c160128d.js
-@radix-ui/react-dismissable-layer 1.2.1, in chat-c160128d.js
-@radix-ui/react-dropdown-menu 2.2.1, in chat-c160128d.js
-@radix-ui/react-focus-guards 1.2.0, in chat-c160128d.js
-@radix-ui/react-focus-scope 1.3.1, in chat-c160128d.js
-@radix-ui/react-form 0.3.0, in chat-c160128d.js
-@radix-ui/react-hover-card 1.2.1, in chat-c160128d.js
-@radix-ui/react-id 1.1.4, in chat-c160128d.js
-@radix-ui/react-label 2.1.17, in chat-c160128d.js
-@radix-ui/react-menu 2.2.1, in chat-c160128d.js
-@radix-ui/react-menubar 1.2.1, in chat-c160128d.js
-@radix-ui/react-navigation-menu 1.4.1, in chat-c160128d.js
-@radix-ui/react-one-time-password-field 0.2.1, in chat-c160128d.js
-@radix-ui/react-password-toggle-field 0.2.1, in chat-c160128d.js
-@radix-ui/react-popover 1.3.1, in chat-c160128d.js
-@radix-ui/react-popper 1.4.0, in chat-c160128d.js
-@radix-ui/react-portal 1.2.0, in chat-c160128d.js
-@radix-ui/react-presence 1.1.11, in chat-c160128d.js
 @radix-ui/react-primitive 2.2.0, in chat-c160128d.js
-@radix-ui/react-progress 1.2.1, in chat-c160128d.js
-@radix-ui/react-radio-group 1.5.1, in chat-c160128d.js
-@radix-ui/react-roving-focus 1.2.1, in chat-c160128d.js
-@radix-ui/react-scroll-area 1.4.0, in chat-c160128d.js
-@radix-ui/react-select 2.4.1, in chat-c160128d.js
-@radix-ui/react-separator 1.2.0, in chat-c160128d.js
-@radix-ui/react-slider 1.6.1, in chat-c160128d.js
 @radix-ui/react-slot 1.5.0, in chat-c160128d.js
-@radix-ui/react-switch 1.4.1, in chat-c160128d.js
-@radix-ui/react-tabs 1.2.1, in chat-c160128d.js
-@radix-ui/react-toast 1.3.1, in chat-c160128d.js
-@radix-ui/react-toggle 1.2.1, in chat-c160128d.js
-@radix-ui/react-toggle-group 1.2.1, in chat-c160128d.js
-@radix-ui/react-toolbar 1.2.1, in chat-c160128d.js
-@radix-ui/react-tooltip 1.4.1, in chat-c160128d.js
 @radix-ui/react-use-callback-ref 1.1.5, in chat-c160128d.js
-@radix-ui/react-use-controllable-state 1.3.0, in chat-c160128d.js
-@radix-ui/react-use-effect-event 0.0.5, in chat-c160128d.js
 @radix-ui/react-use-escape-keydown 1.1.6, in chat-c160128d.js
-@radix-ui/react-use-is-hydrated 0.1.3, in chat-c160128d.js
 @radix-ui/react-use-layout-effect 1.1.4, in chat-c160128d.js
-@radix-ui/react-use-previous 1.1.4, in chat-c160128d.js
-@radix-ui/react-use-size 1.1.5, in chat-c160128d.js
-@radix-ui/react-visually-hidden 1.2.13, in chat-c160128d.js
 radix-ui 1.8.1, in chat-c160128d.js
 
 MIT License
@@ -257,36 +176,6 @@ PERFORMANCE OF THIS SOFTWARE.
 
 ------------------------------------------------------------------------------
 
-aria-hidden 1.2.6, by Anton Korzunov, in chat-c160128d.js
-react-remove-scroll 2.7.2, by Anton Korzunov, in chat-c160128d.js
-react-style-singleton 2.2.3, by Anton Korzunov, in chat-c160128d.js
-use-callback-ref 1.3.3, by theKashey, in chat-c160128d.js
-use-sidecar 1.1.3, by theKashey, in chat-c160128d.js
-
-MIT License
-
-Copyright (c) 2017 Anton Korzunov
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-------------------------------------------------------------------------------
-
 bail 2.0.2, by Titus Wormer, in chat-c160128d.js
 ccount 2.0.1, by Titus Wormer, in chat-c160128d.js
 mdast-util-to-string 4.0.0, by Titus Wormer, in chat-c160128d.js
@@ -347,7 +236,6 @@ comma-separated-tokens 2.0.3, by Titus Wormer, in chat-c160128d.js
 hast-util-whitespace 3.0.0, by Titus Wormer, in chat-c160128d.js
 space-separated-tokens 2.0.2, by Titus Wormer, in chat-c160128d.js
 unist-util-stringify-position 4.0.0, by Titus Wormer, in chat-c160128d.js
-zwitch 2.0.4, by Titus Wormer, in chat-c160128d.js
 
 (The MIT License)
 
@@ -402,7 +290,6 @@ micromark-util-combine-extensions 2.0.1, by Titus Wormer, in chat-c160128d.js
 micromark-util-decode-numeric-character-reference 2.0.2, by Titus Wormer, in chat-c160128d.js
 micromark-util-decode-string 2.0.1, by Titus Wormer, in chat-c160128d.js
 micromark-util-edit-map 1.0.0, by Titus Wormer, in chat-c160128d.js
-micromark-util-encode 2.0.1, by Titus Wormer, in chat-c160128d.js
 micromark-util-html-tag-name 2.0.1, by Titus Wormer, in chat-c160128d.js
 micromark-util-normalize-identifier 2.0.1, by Titus Wormer, in chat-c160128d.js
 micromark-util-resolve-all 2.0.1, by Titus Wormer, in chat-c160128d.js
@@ -417,59 +304,6 @@ vfile-message 4.0.4, by Titus Wormer, in chat-c160128d.js
 (The MIT License)
 
 Copyright (c) Titus Wormer <tituswormer@gmail.com>
-
-Permission is hereby granted, free of charge, to any person obtaining
-a copy of this software and associated documentation files (the
-'Software'), to deal in the Software without restriction, including
-without limitation the rights to use, copy, modify, merge, publish,
-distribute, sublicense, and/or sell copies of the Software, and to
-permit persons to whom the Software is furnished to do so, subject to
-the following conditions:
-
-The above copyright notice and this permission notice shall be
-included in all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED 'AS IS', WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
-IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
-TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
-SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-------------------------------------------------------------------------------
-
-detect-node-es 1.1.0, by Ilya Kantor, in chat-c160128d.js
-
-MIT License
-
-Copyright (c) 2017 Ilya Kantor
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-------------------------------------------------------------------------------
-
-devlop 1.1.0, by Titus Wormer, in chat-c160128d.js
-
-(The MIT License)
-
-Copyright (c) 2023 Titus Wormer <tituswormer@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining
 a copy of this software and associated documentation files (the
@@ -511,7 +345,6 @@ estree-util-is-identifier-name 3.0.0, by Titus Wormer, in chat-c160128d.js
 micromark-extension-gfm 3.0.0, by Titus Wormer, in chat-c160128d.js
 micromark-extension-gfm-autolink-literal 2.1.0, by Titus Wormer, in chat-c160128d.js
 micromark-extension-gfm-strikethrough 2.1.0, by Titus Wormer, in chat-c160128d.js
-micromark-extension-gfm-tagfilter 2.0.0, by Titus Wormer, in chat-c160128d.js
 micromark-extension-gfm-task-list-item 2.1.0, by Titus Wormer, in chat-c160128d.js
 
 (The MIT License)
@@ -592,32 +425,6 @@ ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 
 For more information, please refer to <http://unlicense.org>
-
-------------------------------------------------------------------------------
-
-get-nonce 1.0.1, by Anton Korzunov, in chat-c160128d.js
-
-MIT License
-
-Copyright (c) 2020 Anton Korzunov
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
 
 ------------------------------------------------------------------------------
 
@@ -976,7 +783,7 @@ openai 7.19.0, by OpenAI, in api-openai-completions-6b7777a6.js and api-openai-r
 
 ------------------------------------------------------------------------------
 
-partial-json 0.1.7, by Muspi Merol, in api-anthropic-messages-32f57ac1.js, api-openai-completions-6b7777a6.js, api-openai-responses-1d29cdfc.js and pi-fd483a06.js
+partial-json 0.1.7, by Muspi Merol, in api-anthropic-messages-32f57ac1.js, api-openai-completions-6b7777a6.js and api-openai-responses-1d29cdfc.js
 
 MIT License
 
@@ -1034,32 +841,6 @@ react-markdown 10.1.0, by Espen Hovlandsdal, in chat-c160128d.js
 The MIT License (MIT)
 
 Copyright (c) Espen Hovlandsdal
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-------------------------------------------------------------------------------
-
-react-remove-scroll-bar 2.3.8, by Anton Korzunov, in chat-c160128d.js
-
-MIT License
-
-Copyright (c) 2025 Anton Korzunov <thekashey@gmail.com>
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -1230,23 +1011,6 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
-
-------------------------------------------------------------------------------
-
-tslib 2.9.1, by Microsoft Corp., in chat-c160128d.js
-
-Copyright (c) Microsoft Corporation.
-
-Permission to use, copy, modify, and/or distribute this software for any
-purpose with or without fee is hereby granted.
-
-THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH
-REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY
-AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT,
-INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM
-LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR
-OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
-PERFORMANCE OF THIS SOFTWARE.
 
 ------------------------------------------------------------------------------
 
