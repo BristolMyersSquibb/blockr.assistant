@@ -1,6 +1,7 @@
 // What the assistant does with the ids of what packages define: block
-// classes, plugin classes, commands and the modules that packages offer each
-// other, each named by its package and its id within the package.
+// classes, plugin classes, commands, board options and the modules that
+// packages offer each other, each named by its package and its id within the
+// package.
 // - Core makes one object for each pair, an Id, which every function of
 //   core's takes and gives. The assistant makes each Id that it hands core
 //   with CoreApi's id(). It copies none of core's helpers for ids, since a
