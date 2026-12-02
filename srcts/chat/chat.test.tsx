@@ -7,6 +7,7 @@ import { HELLO, id, stubCore } from "@blockr/core/stubs";
 import type { Answer, StubCoreOptions } from "@blockr/core/stubs";
 import { fauxAssistantMessage, fauxText, fauxThinking, fauxToolCall } from "@earendil-works/pi-ai/providers/faux";
 import type { FauxResponseStep } from "@earendil-works/pi-ai/providers/faux";
+import { ArrowDown, ArrowUp, Check, ChevronRight, LoaderCircle, Minus, Paperclip, Pencil, Plus, RotateCcwClock, Square, Trash, X } from "@blockr/ui/icons";
 import { listed, optionLabels, picked, press, step, type } from "@blockr/ui/stubs";
 import { act } from "react";
 import { afterEach, beforeAll, beforeEach, describe, expect, onTestFinished, test, vi } from "vitest";
@@ -21,7 +22,7 @@ import * as assistantModule from "../modules/assistant_plugin/index.tsx";
 import { CHANNEL, createOpenRouterLogin } from "../openrouter/index.ts";
 import type { OpenRouterLogin, OpenWindow } from "../openrouter/index.ts";
 import type { AssistantState, Conversation, Message, Part } from "../state/index.ts";
-import { blockClass, fauxLoop, HELLO_ASSISTANT, helloWith, storedIn } from "../testing/index.ts";
+import { blockClass, fauxLoop, HELLO_ASSISTANT, helloWith, shownIcon, storedIn } from "../testing/index.ts";
 import { TITLE_PROMPT } from "../titles/index.ts";
 import { createVisitorKey } from "../visitor-key/index.ts";
 import type { VisitorKey } from "../visitor-key/index.ts";
@@ -414,6 +415,14 @@ describe("the assistant's chat", () => {
     expect(field(el).placeholder).toBe("Ask about your board");
   });
 
+  test("shows Lucide's icons on the buttons of the message field and on the button that scrolls to the newest message", async () => {
+    const { el } = await chat();
+
+    expect(shownIcon(el.querySelector(".blockr-assistant-attach"))).toEqual(Paperclip);
+    expect(shownIcon(el.querySelector(".blockr-assistant-send"))).toEqual(ArrowUp);
+    expect(shownIcon(el.querySelector(".blockr-assistant-to-bottom"))).toEqual(ArrowDown);
+  });
+
   test("sends a message into a conversation that it adds, and streams the reply as Markdown", async () => {
     const { el, assistant } = await chat();
 
@@ -504,6 +513,7 @@ describe("the assistant's chat", () => {
 
     const row = el.querySelector(".blockr-assistant-summary details");
     expect(row?.querySelector("summary")?.textContent).toBe("Summary of the earlier messages");
+    expect(shownIcon(row?.querySelector("summary"))).toEqual(ChevronRight);
     expect(row?.hasAttribute("open")).toBe(false);
     expect(row?.querySelector("strong")?.textContent).toBe("sales");
   });
@@ -564,6 +574,7 @@ describe("the assistant's chat", () => {
 
     const row = el.querySelector(".blockr-assistant-reasoning");
     expect(row?.querySelector("summary")?.textContent).toBe("Reasoning");
+    expect(shownIcon(row?.querySelector("summary"))).toEqual(ChevronRight);
     expect(row?.querySelector("strong")?.textContent).toBe("blocks");
     expect(el.querySelector(".blockr-assistant-reply")?.textContent).toContain("None.");
   });
@@ -960,6 +971,7 @@ describe("the chat's tool calls", () => {
     expect(rows[0]?.querySelector(".blockr-assistant-tool-count")?.textContent).toBe("2");
     expect(rows[0]?.querySelectorAll(".blockr-assistant-call")).toHaveLength(2);
     expect(rows.map((row) => row.getAttribute("data-state"))).toEqual(["done", "done"]);
+    expect(rows.map((row) => shownIcon(row.querySelector(".blockr-assistant-tool-mark")))).toEqual([Check, Check]);
     expect(rows[0]?.hasAttribute("open")).toBe(false);
   });
 
@@ -971,7 +983,29 @@ describe("the chat's tool calls", () => {
 
     const rows = [...el.querySelectorAll(".blockr-assistant-tool")];
     expect(rows.map((row) => row.getAttribute("data-state"))).toEqual(["failed", "ended"]);
+    expect(rows.map((row) => shownIcon(row.querySelector(".blockr-assistant-tool-mark")))).toEqual([X, Minus]);
     expect(rows[1]?.querySelector(".blockr-assistant-call-note")?.textContent).toBe(ENDED);
+  });
+
+  test("mark a call that runs with Lucide's circle, which the stylesheet spins", async () => {
+    // R lists a skill that the model may read, and holds its answer to
+    // read_skill, so that the call runs until the test ends.
+    const answer: Answer = (request) => {
+      if (request.kind !== "request" || request.type !== "plugin" || request.plugin !== ASSISTANT) return undefined;
+      if (request.name === "list_skills") {
+        return [{ name: ["filters"], description: ["What filters covers."], blocks: [], plugins: [], "user-invocable": [true], "disable-model-invocation": [false] }];
+      }
+      return request.name === "read_skill" ? new Promise<Json>(() => undefined) : undefined;
+    };
+    const { el } = await chat({ answer, replies: [fauxAssistantMessage([fauxToolCall("read_skill", { name: "filters" }, { id: "s-1" })], { stopReason: "toolUse" })] });
+
+    await step(() => {
+      type(field(el), "Filter the sales.");
+      press(field(el), "Enter");
+    });
+    await until(() => el.querySelector('.blockr-assistant-tool[data-state="running"]') !== null, "the call to run");
+
+    expect(shownIcon(el.querySelector(".blockr-assistant-tool-mark"))).toEqual(LoaderCircle);
   });
 
   test("show the images of a result while the plugin's memory keeps them, and say how many a result had once the board opens again", async () => {
@@ -1048,6 +1082,7 @@ describe("the chat while a turn runs", () => {
       press(field(el), "Enter");
     });
     await until(() => el.querySelector(".blockr-assistant-stop") !== null, "the stop button");
+    expect(shownIcon(el.querySelector(".blockr-assistant-stop"))).toEqual(Square);
     click(el.querySelector(".blockr-assistant-stop"));
     await until(() => assistant.turns.current() === undefined, "the turn to end");
     expect(el.querySelector(".blockr-assistant-stop")).toBeNull();
@@ -1206,6 +1241,7 @@ describe("the chat's footer", () => {
       `Input tokens (this conversation): ${(12_345).toLocaleString()}`,
       "Output tokens (this conversation): 678",
     ]);
+    expect([...(meter?.children ?? [])].map((item) => shownIcon(item))).toEqual([ArrowUp, ArrowDown]);
 
     click(openDrawer(el).querySelector(".blockr-assistant-drawer-new"));
     expect(el.querySelector(".blockr-assistant-greeting")).not.toBeNull();
@@ -1361,6 +1397,9 @@ describe("the chat's drawer of conversations", () => {
     const main = el.querySelector<HTMLElement>(".blockr-assistant-chat-main");
 
     const drawer = openDrawer(el);
+    expect(shownIcon(opener(el))).toEqual(RotateCcwClock);
+    expect(shownIcon(drawer.querySelector(".blockr-assistant-drawer-close"))).toEqual(X);
+    expect(shownIcon(drawer.querySelector(".blockr-assistant-drawer-new"))).toEqual(Plus);
     expect(drawer.parentElement?.className).toBe("blockr-assistant-chat");
     expect(drawer.querySelector('[role="dialog"]')?.getAttribute("aria-labelledby")).toBe(drawer.querySelector("h2")?.id);
     expect(main?.hasAttribute("inert")).toBe(true);
@@ -1471,9 +1510,13 @@ describe("the chat's drawer of conversations", () => {
     localStorage.setItem(KEY, "c1");
     const { el, assistant } = await chat({ state: { conversations: { c1: conversation("Sales", message("u1", "user")), c2: conversation("Costs", message("u2", "user")) } } });
     const drawer = openDrawer(el);
+    expect(shownIcon(drawer.querySelector('[aria-label="Rename “Sales”"]'))).toEqual(Pencil);
+    expect(shownIcon(drawer.querySelector('[aria-label="Delete “Sales”"]'))).toEqual(Trash);
 
     click(drawer.querySelector('[aria-label="Delete “Sales”"]'));
     expect(drawer.querySelector(".blockr-assistant-drawer-confirm")?.textContent).toBe("Delete?");
+    expect(shownIcon(drawer.querySelector(".blockr-assistant-drawer-confirm-yes"))).toEqual(Check);
+    expect(shownIcon(drawer.querySelector(".blockr-assistant-drawer-confirm-no"))).toEqual(X);
     await until(() => document.activeElement?.getAttribute("aria-label") === "Keep “Sales”", "the focus on Keep");
     click(drawer.querySelector('[aria-label="Keep “Sales”"]'));
     expect(Object.keys(inState(assistant))).toEqual(["c1", "c2"]);
@@ -1764,6 +1807,7 @@ describe("the chat's slash commands", { timeout: 20_000 }, () => {
       });
       const send = el.querySelector(".blockr-assistant-send");
       expect(send?.getAttribute("aria-label")).toBe("Sends once the turn in “Costs” ends");
+      expect(shownIcon(send)).toEqual(ArrowUp);
       expect(send?.hasAttribute("disabled")).toBe(true);
       await key(el, "Enter");
       expect(field(el).value).toBe(line);
@@ -2145,6 +2189,7 @@ describe("the chat's attachments", () => {
 
     pick(el, png(), csv());
     await until(() => staged(el).length === 2, "the staged files");
+    expect(shownIcon(el.querySelector('.blockr-assistant-file-remove[aria-label="Remove plot.png"]'))).toEqual(X);
     click(el.querySelector('.blockr-assistant-file-remove[aria-label="Remove plot.png"]'));
     await until(() => staged(el).length === 1, "the file to go");
 
@@ -2278,6 +2323,7 @@ describe("the files of a message that the user sent", () => {
     expect(dialog()?.querySelector('[role="dialog"]')?.getAttribute("aria-labelledby")).toBe(dialog()?.querySelector("h2")?.id);
     expect(dialog()?.querySelector("h2")?.textContent).toBe("plot.png");
     expect(dialog()?.querySelector(".blockr-assistant-file-image")?.getAttribute("src")).toMatch(/^blob:/);
+    expect(shownIcon(dialog()?.querySelector(".blockr-assistant-file-view-close"))).toEqual(X);
     click(dialog()?.querySelector(".blockr-assistant-file-view-close") ?? null);
     expect(dialog()).toBeNull();
 

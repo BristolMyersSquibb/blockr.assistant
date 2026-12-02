@@ -27,6 +27,8 @@
 // (../loop/catalogs.ts).
 // A test records the spans that core and the assistant start in memory, with
 // recordSpans() (./spans.ts).
+// A test reads the icon of Lucide's that an element shows with shownIcon()
+// (./icons.ts).
 
 import type { Board, Condition, CoreApi, Json, RegistryEntry } from "@blockr/core";
 import { HELLO, stubCore } from "@blockr/core/stubs";
@@ -59,6 +61,7 @@ import { CLASS, PACKAGE } from "../state/index.ts";
 import type { Tool, ToolResult } from "../tools/index.ts";
 import { reloadPageKey } from "../visitor-key/index.ts";
 
+export { shownIcon } from "./icons.ts";
 export { recordSpans } from "./spans.ts";
 
 // Pi's catalogs, with those of OpenRouter's models and of the models of
