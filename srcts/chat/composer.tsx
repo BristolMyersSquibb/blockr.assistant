@@ -57,7 +57,7 @@
 
 import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ClipboardEvent, KeyboardEvent, ReactElement } from "react";
-import { Button } from "@blockr/ui";
+import { Button, Icon } from "@blockr/ui";
 import { ACCEPT, PASTE_AS_FILE, pastedFile } from "../attachments/index.ts";
 import { useChat, useChatActions } from "./context.ts";
 import { StagedFiles } from "./files.tsx";
@@ -79,7 +79,7 @@ interface Highlighted {
 const FIRST: Highlighted = { text: "", index: 0 };
 
 export function Composer(): ReactElement {
-  const { ComposerPrimitive, useAui, useAuiState } = libraries();
+  const { ArrowUp, ComposerPrimitive, Paperclip, Square, useAui, useAuiState } = libraries();
   const { addFiles, runCommand, stop } = useChatActions();
   const { commandNote, filesNote, history, noKey, running, runsHere, skills, titleOf } = useChat();
   const aui = useAui();
@@ -293,9 +293,7 @@ export function Composer(): ReactElement {
               picker.current?.click();
             }}
           >
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M13.5 7.5 8.2 12.8a3.25 3.25 0 0 1-4.6-4.6l5.7-5.7a2.1 2.1 0 0 1 3 3l-5.6 5.6a1 1 0 0 1-1.4-1.4l5.1-5.1" />
-            </svg>
+            <Icon icon={Paperclip} />
           </button>
           <ComposerPrimitive.Input
             asChild
@@ -327,9 +325,7 @@ export function Composer(): ReactElement {
               aria-label={running.stopping ? "Stopping" : "Stop"}
               onPress={stop}
             >
-              <svg viewBox="0 0 16 16" aria-hidden="true">
-                <rect x="4" y="4" width="8" height="8" rx="1.5" />
-              </svg>
+              <Icon icon={Square} />
             </Button>
           ) : command !== undefined ? (
             <Button
@@ -341,15 +337,11 @@ export function Composer(): ReactElement {
                 run(command, text);
               }}
             >
-              <svg viewBox="0 0 16 16" aria-hidden="true">
-                <path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" />
-              </svg>
+              <Icon icon={ArrowUp} />
             </Button>
           ) : (
             <ComposerPrimitive.Send className="blockr-assistant-send" title={sendLabel} aria-label={sendLabel}>
-              <svg viewBox="0 0 16 16" aria-hidden="true">
-                <path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" />
-              </svg>
+              <Icon icon={ArrowUp} />
             </ComposerPrimitive.Send>
           )}
         </div>

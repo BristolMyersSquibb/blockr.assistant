@@ -264,6 +264,8 @@
   The chat draws only in the element that the frontend gives it and in the
   overlays of blockr.ui, and it fits a panel as narrow as a rail.
   Its dialogs, buttons and fields are blockr.ui's components (#294, #319).
+  Its icons are Lucide's, which blockr.ui offers (#320).
+  So are the marks of a tool call's state and the chevron of a row that folds.
   It draws with the theme variables of blockr.ui, in light mode and in dark
   mode, so that a frontend's theme and an app's theme restyle it (#319).
   It shows the open conversation as the plugin holds it, whichever command

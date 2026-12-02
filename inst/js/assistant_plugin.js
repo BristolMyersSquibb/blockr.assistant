@@ -5330,7 +5330,7 @@ function stagedBytes(field) {
 
 // srcts/chat/composer.tsx
 import { useId, useLayoutEffect, useMemo as useMemo2, useRef, useState as useState2 } from "react";
-import { Button as Button2 } from "@blockr/ui";
+import { Button as Button2, Icon as Icon2 } from "@blockr/ui";
 
 // srcts/chat/context.ts
 import { createContext, useContext } from "react";
@@ -5349,13 +5349,13 @@ function useChat() {
 
 // srcts/chat/files.tsx
 import { memo, useEffect, useMemo, useState } from "react";
-import { Button, Dialog, Heading, Modal } from "@blockr/ui";
+import { Button, Dialog, Heading, Icon, Modal } from "@blockr/ui";
 
 // srcts/chat/libraries.ts
 var loading2;
 var loaded;
 function loadLibraries() {
-  loading2 ??= import("./chat-c160128d.js").then(
+  loading2 ??= import("./chat-600f04d0.js").then(
     (libraries2) => {
       loaded = libraries2;
       return libraries2;
@@ -5384,13 +5384,13 @@ function StagedFiles() {
   return /* @__PURE__ */ jsx("div", { className: "blockr-assistant-staged", children: /* @__PURE__ */ jsx(ComposerPrimitive.Attachments, { children: ({ attachment }) => /* @__PURE__ */ jsx(StagedFile, { attachment }) }) });
 }
 function StagedFile({ attachment }) {
-  const { AttachmentPrimitive } = libraries();
+  const { AttachmentPrimitive, X } = libraries();
   const mediaType = attachment.contentType ?? attachment.file?.type ?? "";
   const url = useObjectUrl(kindOf(mediaType) === "image" ? attachment.file : void 0);
   return /* @__PURE__ */ jsxs(AttachmentPrimitive.Root, { className: "blockr-assistant-file", title: attachment.name, children: [
     /* @__PURE__ */ jsx(FileMark, { name: attachment.name, mediaType, url }),
     /* @__PURE__ */ jsx("span", { className: "blockr-assistant-file-name", children: attachment.name }),
-    /* @__PURE__ */ jsx(AttachmentPrimitive.Remove, { className: "blockr-assistant-file-remove", title: `Remove ${attachment.name}`, "aria-label": `Remove ${attachment.name}`, children: /* @__PURE__ */ jsx("svg", { viewBox: "0 0 16 16", "aria-hidden": "true", children: /* @__PURE__ */ jsx("path", { d: "M4.5 4.5l7 7M11.5 4.5l-7 7" }) }) })
+    /* @__PURE__ */ jsx(AttachmentPrimitive.Remove, { className: "blockr-assistant-file-remove", title: `Remove ${attachment.name}`, "aria-label": `Remove ${attachment.name}`, children: /* @__PURE__ */ jsx(Icon, { icon: X, size: 12 }) })
   ] });
 }
 function SentFiles({ files }) {
@@ -5440,6 +5440,7 @@ function FileMark({ name, mediaType, url }) {
 var FileDialog = memo(function FileDialog2({ file, onClose }) {
   const url = useObjectUrl(file === void 0 || kindOf(file.mediaType) === "text" ? void 0 : file.content.blob);
   if (file === void 0) return null;
+  const { X } = libraries();
   return /* @__PURE__ */ jsx(
     Modal,
     {
@@ -5452,7 +5453,7 @@ var FileDialog = memo(function FileDialog2({ file, onClose }) {
       children: /* @__PURE__ */ jsxs(Dialog, { className: "blockr-assistant-file-view", children: [
         /* @__PURE__ */ jsxs("div", { className: "blockr-assistant-file-view-head", children: [
           /* @__PURE__ */ jsx(Heading, { slot: "title", level: 2, children: file.name }),
-          /* @__PURE__ */ jsx(Button, { variant: "quiet", className: "blockr-assistant-file-view-close", "aria-label": "Close", onPress: onClose, children: /* @__PURE__ */ jsx("svg", { viewBox: "0 0 16 16", "aria-hidden": "true", children: /* @__PURE__ */ jsx("path", { d: "M4.5 4.5l7 7M11.5 4.5l-7 7" }) }) })
+          /* @__PURE__ */ jsx(Button, { variant: "quiet", className: "blockr-assistant-file-view-close", "aria-label": "Close", onPress: onClose, children: /* @__PURE__ */ jsx(Icon, { icon: X }) })
         ] }),
         /* @__PURE__ */ jsx("div", { className: "blockr-assistant-file-view-body", children: /* @__PURE__ */ jsx(FileView, { file, url }) })
       ] })
@@ -5547,7 +5548,7 @@ import { jsx as jsx2, jsxs as jsxs2 } from "react/jsx-runtime";
 var PLACEHOLDER = "Ask about your board";
 var FIRST = { text: "", index: 0 };
 function Composer() {
-  const { ComposerPrimitive, useAui, useAuiState } = libraries();
+  const { ArrowUp, ComposerPrimitive, Paperclip, Square, useAui, useAuiState } = libraries();
   const { addFiles: addFiles2, runCommand, stop } = useChatActions();
   const { commandNote, filesNote, history, noKey, running, runsHere, skills, titleOf } = useChat();
   const aui = useAui();
@@ -5735,7 +5736,7 @@ function Composer() {
             onClick: () => {
               picker.current?.click();
             },
-            children: /* @__PURE__ */ jsx2("svg", { viewBox: "0 0 16 16", "aria-hidden": "true", children: /* @__PURE__ */ jsx2("path", { d: "M13.5 7.5 8.2 12.8a3.25 3.25 0 0 1-4.6-4.6l5.7-5.7a2.1 2.1 0 0 1 3 3l-5.6 5.6a1 1 0 0 1-1.4-1.4l5.1-5.1" }) })
+            children: /* @__PURE__ */ jsx2(Icon2, { icon: Paperclip })
           }
         ),
         /* @__PURE__ */ jsx2(
@@ -5768,7 +5769,7 @@ function Composer() {
             isPending: running.stopping,
             "aria-label": running.stopping ? "Stopping" : "Stop",
             onPress: stop,
-            children: /* @__PURE__ */ jsx2("svg", { viewBox: "0 0 16 16", "aria-hidden": "true", children: /* @__PURE__ */ jsx2("rect", { x: "4", y: "4", width: "8", height: "8", rx: "1.5" }) })
+            children: /* @__PURE__ */ jsx2(Icon2, { icon: Square })
           }
         ) : command2 !== void 0 ? /* @__PURE__ */ jsx2(
           Button2,
@@ -5780,9 +5781,9 @@ function Composer() {
             onPress: () => {
               run(command2, text3);
             },
-            children: /* @__PURE__ */ jsx2("svg", { viewBox: "0 0 16 16", "aria-hidden": "true", children: /* @__PURE__ */ jsx2("path", { d: "M8 13V3M3.5 7.5 8 3l4.5 4.5" }) })
+            children: /* @__PURE__ */ jsx2(Icon2, { icon: ArrowUp })
           }
-        ) : /* @__PURE__ */ jsx2(ComposerPrimitive.Send, { className: "blockr-assistant-send", title: sendLabel, "aria-label": sendLabel, children: /* @__PURE__ */ jsx2("svg", { viewBox: "0 0 16 16", "aria-hidden": "true", children: /* @__PURE__ */ jsx2("path", { d: "M8 13V3M3.5 7.5 8 3l4.5 4.5" }) }) })
+        ) : /* @__PURE__ */ jsx2(ComposerPrimitive.Send, { className: "blockr-assistant-send", title: sendLabel, "aria-label": sendLabel, children: /* @__PURE__ */ jsx2(Icon2, { icon: ArrowUp }) })
       ] })
     ] }),
     filesNote === void 0 ? null : /* @__PURE__ */ jsx2("p", { className: "blockr-assistant-files-note", role: "status", children: filesNote }),
@@ -5792,11 +5793,12 @@ function Composer() {
 
 // srcts/chat/drawer.tsx
 import { useEffect as useEffect2, useId as useId2, useMemo as useMemo3, useRef as useRef2, useState as useState3 } from "react";
-import { Button as Button3, TextField } from "@blockr/ui";
+import { Button as Button3, Icon as Icon3, TextField } from "@blockr/ui";
 import { jsx as jsx3, jsxs as jsxs3 } from "react/jsx-runtime";
 var DAY = 24 * 60 * 60 * 1e3;
 function Drawer(props) {
   const { onClose, opener, conversations, open: open2, running } = props;
+  const { Plus, X } = libraries();
   const search = useRef2(null);
   const heading = useId2();
   const [query, setQuery] = useState3("");
@@ -5819,11 +5821,11 @@ function Drawer(props) {
     /* @__PURE__ */ jsxs3("section", { className: "blockr-assistant-drawer-sheet", role: "dialog", "aria-labelledby": heading, children: [
       /* @__PURE__ */ jsxs3("div", { className: "blockr-assistant-drawer-top", children: [
         /* @__PURE__ */ jsx3("h2", { id: heading, children: "Conversations" }),
-        /* @__PURE__ */ jsx3(Button3, { variant: "quiet", className: "blockr-assistant-drawer-close", "aria-label": "Close", onPress: onClose, children: /* @__PURE__ */ jsx3("svg", { viewBox: "0 0 16 16", "aria-hidden": "true", children: /* @__PURE__ */ jsx3("path", { d: "M4 4l8 8M12 4l-8 8" }) }) })
+        /* @__PURE__ */ jsx3(Button3, { variant: "quiet", className: "blockr-assistant-drawer-close", "aria-label": "Close", onPress: onClose, children: /* @__PURE__ */ jsx3(Icon3, { icon: X }) })
       ] }),
       /* @__PURE__ */ jsxs3("div", { className: "blockr-assistant-drawer-tools", children: [
         /* @__PURE__ */ jsxs3(Button3, { variant: "secondary", className: "blockr-assistant-drawer-new", onPress: props.onNew, children: [
-          /* @__PURE__ */ jsx3("svg", { viewBox: "0 0 16 16", "aria-hidden": "true", children: /* @__PURE__ */ jsx3("path", { d: "M8 3.5v9M3.5 8h9" }) }),
+          /* @__PURE__ */ jsx3(Icon3, { icon: Plus }),
           "New"
         ] }),
         /* @__PURE__ */ jsx3(
@@ -5864,6 +5866,7 @@ function Drawer(props) {
   ] });
 }
 function Row({ id, conversation: conversation2, open: open2, running, onSelect, onRename, onDelete }) {
+  const { Check, Pencil, Trash, X } = libraries();
   const [mode, setMode] = useState3("shown");
   if (mode === "renaming") {
     return /* @__PURE__ */ jsx3("li", { className: "blockr-assistant-drawer-row", "data-open": open2 ? "" : void 0, children: /* @__PURE__ */ jsx3(
@@ -5904,7 +5907,7 @@ function Row({ id, conversation: conversation2, open: open2, running, onSelect, 
           onPress: () => {
             setMode("renaming");
           },
-          children: /* @__PURE__ */ jsx3("svg", { viewBox: "0 0 16 16", "aria-hidden": "true", children: /* @__PURE__ */ jsx3("path", { d: "M10.5 3.5l2 2L6 12H4v-2z" }) })
+          children: /* @__PURE__ */ jsx3(Icon3, { icon: Pencil })
         }
       ),
       /* @__PURE__ */ jsx3(
@@ -5915,7 +5918,7 @@ function Row({ id, conversation: conversation2, open: open2, running, onSelect, 
           onPress: () => {
             setMode("confirming");
           },
-          children: /* @__PURE__ */ jsx3("svg", { viewBox: "0 0 16 16", "aria-hidden": "true", children: /* @__PURE__ */ jsx3("path", { d: "M3.5 4.5h9M6.5 4.5V3h3v1.5M5 4.5l.5 8h5l.5-8" }) })
+          children: /* @__PURE__ */ jsx3(Icon3, { icon: Trash })
         }
       )
     ] }) : mode === "confirming" ? /* @__PURE__ */ jsxs3("span", { className: "blockr-assistant-drawer-confirm", children: [
@@ -5932,7 +5935,7 @@ function Row({ id, conversation: conversation2, open: open2, running, onSelect, 
               setMode("shown");
             });
           },
-          children: /* @__PURE__ */ jsx3("svg", { viewBox: "0 0 16 16", "aria-hidden": "true", children: /* @__PURE__ */ jsx3("path", { d: "M3.5 8.5l3 3 6-7" }) })
+          children: /* @__PURE__ */ jsx3(Icon3, { icon: Check })
         }
       ),
       /* @__PURE__ */ jsx3(
@@ -5945,7 +5948,7 @@ function Row({ id, conversation: conversation2, open: open2, running, onSelect, 
           onPress: () => {
             setMode("shown");
           },
-          children: /* @__PURE__ */ jsx3("svg", { viewBox: "0 0 16 16", "aria-hidden": "true", children: /* @__PURE__ */ jsx3("path", { d: "M4 4l8 8M12 4l-8 8" }) })
+          children: /* @__PURE__ */ jsx3(Icon3, { icon: X })
         }
       )
     ] }) : /* @__PURE__ */ jsx3("span", { className: "blockr-assistant-drawer-confirm", children: "Deleting\u2026" })
@@ -6005,16 +6008,13 @@ function formatUpdated(updated, now = /* @__PURE__ */ new Date()) {
 }
 
 // srcts/chat/footer.tsx
-import { Button as Button4, ComboBox, ComboBoxItem } from "@blockr/ui";
+import { Button as Button4, ComboBox, ComboBoxItem, Icon as Icon4 } from "@blockr/ui";
 import { jsx as jsx4, jsxs as jsxs4 } from "react/jsx-runtime";
 function Footer({ usage, picks, offered: offered2, levelsOf, onPick, onPickLevel, opener, onDrawer }) {
+  const { RotateCcwClock } = libraries();
   const next = offered2 === void 0 ? void 0 : resolveModel(offered2, picks.model);
   return /* @__PURE__ */ jsxs4("div", { className: "blockr-assistant-footer", children: [
-    /* @__PURE__ */ jsx4(Button4, { variant: "quiet", className: "blockr-assistant-footer-button", "aria-label": "Conversations", ref: opener, onPress: onDrawer, children: /* @__PURE__ */ jsxs4("svg", { viewBox: "0 0 16 16", "aria-hidden": "true", children: [
-      /* @__PURE__ */ jsx4("path", { d: "M2.5 3v3h3" }),
-      /* @__PURE__ */ jsx4("path", { d: "M2.75 6A5.5 5.5 0 1 1 3 9.6" }),
-      /* @__PURE__ */ jsx4("path", { d: "M8 5v3.2l2.2 1.3" })
-    ] }) }),
+    /* @__PURE__ */ jsx4(Button4, { variant: "quiet", className: "blockr-assistant-footer-button", "aria-label": "Conversations", ref: opener, onPress: onDrawer, children: /* @__PURE__ */ jsx4(Icon4, { icon: RotateCcwClock }) }),
     offered2 === void 0 || next === void 0 ? null : /* @__PURE__ */ jsx4(Model, { pick: picks.model, next, offered: offered2, onPick }),
     next === void 0 || levelsOf === void 0 ? null : /* @__PURE__ */ jsx4(Level, { levels: levelsOf(next, picks.thinkingLevel, offered2?.settings?.get(next)), onPick: onPickLevel }),
     /* @__PURE__ */ jsx4(Meter, { usage })
@@ -6069,16 +6069,17 @@ function Level({ levels, onPick }) {
   );
 }
 function Meter({ usage }) {
+  const { ArrowDown, ArrowUp } = libraries();
   const input = (usage?.input ?? 0).toLocaleString();
   const output = (usage?.output ?? 0).toLocaleString();
   return /* @__PURE__ */ jsxs4("p", { className: "blockr-assistant-meter", children: [
     /* @__PURE__ */ jsxs4("span", { title: `Input tokens (this conversation): ${input}`, children: [
-      /* @__PURE__ */ jsx4("svg", { viewBox: "0 0 16 16", "aria-hidden": "true", children: /* @__PURE__ */ jsx4("path", { d: "M8 12.5v-9M4.5 7 8 3.5 11.5 7" }) }),
+      /* @__PURE__ */ jsx4(Icon4, { icon: ArrowUp, size: 12 }),
       /* @__PURE__ */ jsx4("span", { className: "blockr-assistant-hidden", children: "Input tokens: " }),
       input
     ] }),
     /* @__PURE__ */ jsxs4("span", { title: `Output tokens (this conversation): ${output}`, children: [
-      /* @__PURE__ */ jsx4("svg", { viewBox: "0 0 16 16", "aria-hidden": "true", children: /* @__PURE__ */ jsx4("path", { d: "M8 3.5v9M4.5 9 8 12.5 11.5 9" }) }),
+      /* @__PURE__ */ jsx4(Icon4, { icon: ArrowDown, size: 12 }),
       /* @__PURE__ */ jsx4("span", { className: "blockr-assistant-hidden", children: "Output tokens: " }),
       output
     ] })
@@ -6487,7 +6488,7 @@ async function sendMessage(assistant, open2, text3, files, picks, opened2, skill
 
 // srcts/chat/transcript.tsx
 import { useMemo as useMemo5 } from "react";
-import { Button as Button8 } from "@blockr/ui";
+import { Button as Button8, Icon as Icon6 } from "@blockr/ui";
 
 // srcts/chat/greeting.ts
 var EMPTY = {
@@ -6607,6 +6608,9 @@ function isShownResult(value) {
   const result = value;
   return typeof result.text === "string" && Array.isArray(result.images) && typeof result.count === "number";
 }
+
+// srcts/chat/tools.tsx
+import { Icon as Icon5 } from "@blockr/ui";
 
 // srcts/chat/edit.ts
 import { idText as idText2 } from "@blockr/core/ids";
@@ -6754,8 +6758,14 @@ function Result({ call, state }) {
   ] });
 }
 function StateMark({ state }) {
-  const label = { running: "Running", done: "Done", failed: "Failed", ended: "Ended before it returned" }[state];
-  return /* @__PURE__ */ jsx9("span", { className: "blockr-assistant-tool-mark", "data-state": state, role: "img", "aria-label": label, title: label });
+  const { Check, LoaderCircle, Minus, X } = libraries();
+  const { icon, label } = {
+    running: { icon: LoaderCircle, label: "Running" },
+    done: { icon: Check, label: "Done" },
+    failed: { icon: X, label: "Failed" },
+    ended: { icon: Minus, label: "Ended before it returned" }
+  }[state];
+  return /* @__PURE__ */ jsx9("span", { className: "blockr-assistant-tool-mark", "data-state": state, title: label, children: /* @__PURE__ */ jsx9(Icon5, { icon, size: 12, label }) });
 }
 function stateOf(call, waiting2) {
   if (call.result === void 0) return waiting2.has(call.id) ? "running" : "ended";
@@ -6774,13 +6784,13 @@ function argsText(args) {
 // srcts/chat/transcript.tsx
 import { jsx as jsx10, jsxs as jsxs9 } from "react/jsx-runtime";
 function Transcript() {
-  const { AuiIf, ThreadPrimitive } = libraries();
+  const { ArrowDown, AuiIf, ThreadPrimitive } = libraries();
   return /* @__PURE__ */ jsxs9(ThreadPrimitive.Viewport, { className: "blockr-assistant-transcript", children: [
     /* @__PURE__ */ jsx10(AuiIf, { condition: isEmpty, children: /* @__PURE__ */ jsx10(Greeting, {}) }),
     /* @__PURE__ */ jsx10(ThreadPrimitive.Messages, { children: drawMessage }),
     /* @__PURE__ */ jsx10(Working, {}),
     /* @__PURE__ */ jsx10(Compacting, {}),
-    /* @__PURE__ */ jsx10("div", { className: "blockr-assistant-transcript-end", children: /* @__PURE__ */ jsx10(ThreadPrimitive.ScrollToBottom, { className: "blockr-assistant-to-bottom", title: "Scroll to the newest message", "aria-label": "Scroll to the newest message", children: /* @__PURE__ */ jsx10("svg", { viewBox: "0 0 16 16", "aria-hidden": "true", children: /* @__PURE__ */ jsx10("path", { d: "M8 3v10M3.5 8.5 8 13l4.5-4.5" }) }) }) })
+    /* @__PURE__ */ jsx10("div", { className: "blockr-assistant-transcript-end", children: /* @__PURE__ */ jsx10(ThreadPrimitive.ScrollToBottom, { className: "blockr-assistant-to-bottom", title: "Scroll to the newest message", "aria-label": "Scroll to the newest message", children: /* @__PURE__ */ jsx10(Icon6, { icon: ArrowDown }) }) })
   ] });
 }
 function isEmpty(state) {
@@ -6853,16 +6863,26 @@ function Reply() {
 var TEXT = { Text: MarkdownText };
 function Reasoning({ text: text3, running }) {
   return /* @__PURE__ */ jsxs9("details", { className: "blockr-assistant-reasoning", "data-running": running ? "" : void 0, children: [
-    /* @__PURE__ */ jsx10("summary", { children: /* @__PURE__ */ jsx10("span", { className: "blockr-assistant-reasoning-label", children: "Reasoning" }) }),
+    /* @__PURE__ */ jsxs9("summary", { children: [
+      /* @__PURE__ */ jsx10(Chevron, {}),
+      /* @__PURE__ */ jsx10("span", { className: "blockr-assistant-reasoning-label", children: "Reasoning" })
+    ] }),
     /* @__PURE__ */ jsx10("div", { className: "blockr-assistant-reasoning-text", children: /* @__PURE__ */ jsx10(Markdown, { text: text3, running }) })
   ] });
+}
+function Chevron() {
+  const { ChevronRight } = libraries();
+  return /* @__PURE__ */ jsx10("span", { className: "blockr-assistant-chevron", children: /* @__PURE__ */ jsx10(Icon6, { icon: ChevronRight, size: 12 }) });
 }
 function Summary() {
   const { MessagePrimitive, useAuiState } = libraries();
   const parts = useAuiState(({ message: message2 }) => message2.parts);
   const text3 = parts.flatMap((part) => part.type === "text" ? [part.text] : []).join("\n\n");
   return /* @__PURE__ */ jsx10(MessagePrimitive.Root, { className: "blockr-assistant-summary", children: /* @__PURE__ */ jsxs9("details", { children: [
-    /* @__PURE__ */ jsx10("summary", { children: "Summary of the earlier messages" }),
+    /* @__PURE__ */ jsxs9("summary", { children: [
+      /* @__PURE__ */ jsx10(Chevron, {}),
+      "Summary of the earlier messages"
+    ] }),
     /* @__PURE__ */ jsx10("div", { className: "blockr-assistant-summary-text", children: /* @__PURE__ */ jsx10(Markdown, { text: text3 }) })
   ] }) });
 }
