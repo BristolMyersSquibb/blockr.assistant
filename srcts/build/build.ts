@@ -94,6 +94,9 @@
 //   module, as assistant_plugin.schema.json, where R finds it. The module
 //   imports the file as the schema of its class's state, so the build writes
 //   it before it bundles.
+//   It makes the schema with `typeSchemas()` from `@blockr/core/build`, so
+//   the schema's descriptions come from the comments of the state's own
+//   types, and none from core's.
 // - What each file that the build writes imports up front goes into
 //   preload.json beside them, by `staticImports()` from `@blockr/ui/build`,
 //   as core's build writes its own (BristolMyersSquibb/blockr.core#652).
@@ -112,10 +115,9 @@ import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { preset } from "@blockr/core/build";
+import { preset, typeSchemas } from "@blockr/core/build";
 import { staticImports, themeCheck, vendorCheck } from "@blockr/ui/build";
 import * as esbuild from "esbuild";
-import { createGenerator } from "ts-json-schema-generator";
 
 // Builds the client of the package at `root` and gives the files it wrote,
 // relative to `root`.
@@ -394,14 +396,9 @@ function vendoredImports(vendored: ReadonlyMap<string, Vendored>): esbuild.Plugi
 // The schema allows no property that the types do not declare, and each type
 // that the file exports is a definition of its own, as in the dock's schema.
 async function stateSchema(root: string, out: string): Promise<string> {
-  const schema = createGenerator({
-    path: join(root, "srcts", "state", "types.ts"),
+  const schema = typeSchemas(join(root, "srcts", "state", "types.ts"), {
     tsconfig: join(root, "tsconfig.client.json"),
-    expose: "export",
-    topRef: false,
-    additionalProperties: false,
-    skipTypeCheck: true,
-  }).createSchema("AssistantState");
+  })("AssistantState");
 
   const file = join(out, "assistant_plugin.schema.json");
   await writeFile(file, `${JSON.stringify(schema, null, 2)}\n`);
