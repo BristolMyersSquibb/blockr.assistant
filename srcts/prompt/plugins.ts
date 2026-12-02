@@ -10,8 +10,9 @@
 //   of its class, as `package::id`, with the description of the schema of its
 //   class's state, where the schema gives one.
 // - The board options that the app's packages define, from
-//   options.registered(), rather than those that the board holds, each with
-//   its category, and how to read and set their values.
+//   options.registered(), rather than those that the board holds. Each comes
+//   by its id, as `package::id`, with its category, and the part says how to
+//   read and set their values.
 // Each part is cut at assistant_board_section_max_chars, with the tool that
 // gives the rest. Where the app runs no other plugin and its packages define
 // no board option, the system prompt has no such section.
@@ -46,10 +47,10 @@ function pluginLines(core: Core): string[] {
     });
 }
 
-// The board options that the app's packages define, each with its category,
-// and how to read and set their values.
+// The board options that the app's packages define, each by its id with its
+// category, and how to read and set their values.
 function optionLines(core: Core): string[] {
-  const options = Object.values(core.options.registered());
+  const options = [...core.options.registered().values()];
   if (options.length === 0) return [];
-  return [...options.map(({ id, category }) => `- ${id} (${category})`), "Current values via list_board_options; change with blockr.core::set_option."];
+  return [...options.map(({ id, category }) => `- ${idForModel(id)} (${category})`), "Current values via list_board_options; change with blockr.core::set_option."];
 }

@@ -271,7 +271,7 @@ describe("edit", () => {
     const { core, tools } = await started({ options: { page_size: PAGE_SIZE } });
     core.commands.register("blockr.test", { id: "rename", label: "Rename", undo: false, run: () => ({ name: "Renamed" }) });
 
-    expect(parsed(await callTool(tools, "edit", { commands: [{ command: { package: "blockr.core", id: "set_option" }, args: { id: "page_size", value: 10 } }] }))).toEqual({
+    expect(parsed(await callTool(tools, "edit", { commands: [{ command: { package: "blockr.core", id: "set_option" }, args: { id: { package: "blockr.test", id: "page_size" }, value: 10 } }] }))).toEqual({
       applied: true,
       undo_step: false,
     });
@@ -285,11 +285,11 @@ describe("edit", () => {
     core.commands.register("blockr.test", { id: "rename", label: "Rename", undo: false, run: () => ({ name: "Renamed" }) });
 
     const result = await callTool(tools, "edit", {
-      commands: [{ command: { package: "blockr.test", id: "rename" } }, { command: { package: "blockr.core", id: "set_option" }, args: { id: "page_size", value: 10 } }],
+      commands: [{ command: { package: "blockr.test", id: "rename" } }, { command: { package: "blockr.core", id: "set_option" }, args: { id: { package: "blockr.test", id: "page_size" }, value: 10 } }],
     });
     expect(parsed(result)).toEqual({ applied: true, undo_step: false });
     expect(core.store.board().name).toBe("Renamed");
-    expect(core.store.board().options.page_size).toBe(10);
+    expect(core.store.board().options["blockr.test"]?.page_size).toBe(10);
     expect(core.store.canUndo(ASSISTANT)).toBe(false);
   });
 
@@ -312,12 +312,12 @@ describe("edit", () => {
     core.commands.register("blockr.test", {
       id: "set_rows",
       label: "Set the rows",
-      run: () => ({ blocks: { mod: { b: { state: { n: 6 } } } }, options: { set: { page_size: 10 } } }),
+      run: () => ({ blocks: { mod: { b: { state: { n: 6 } } } }, options: { set: [{ id: core.id("blockr.test", "page_size"), value: 10 }] } }),
     });
 
     const result = await callTool(tools, "edit", { commands: [{ command: { package: "blockr.test", id: "set_rows" } }] });
     expect(parsed(result)).toMatchObject({ applied: true, undo_step: false });
-    expect(core.store.board().options.page_size).toBe(10);
+    expect(core.store.board().options["blockr.test"]?.page_size).toBe(10);
     expect(core.store.canUndo(ASSISTANT)).toBe(false);
   });
 
@@ -623,7 +623,7 @@ describe("edit meanwhile", () => {
         preparing();
         return gate;
       },
-      run: () => ({ options: { set: { page_size: 10 } } }),
+      run: () => ({ options: { set: [{ id: core.id("blockr.test", "page_size"), value: 10 }] } }),
     });
 
     const called = callTool(tools, "edit", { commands: [{ command: { package: "blockr.test", id: "slow_option" } }] });

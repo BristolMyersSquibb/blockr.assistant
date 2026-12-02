@@ -12,7 +12,7 @@
 // boards check what the Board section holds within its cap: one of 20
 // blocks, which it holds whole, and one of 100, which it cuts.
 
-import type { BlockStatus, Board, Condition, Json, Link, ModuleId, PluginClassId, Raised, RegistryId } from "@blockr/core";
+import type { BlockStatus, Board, Condition, Json, Link, ModuleId, OptionId, PluginClassId, Raised, RegistryId } from "@blockr/core";
 import { id } from "@blockr/core/stubs";
 import { describe, expect, test } from "vitest";
 import type { Skill } from "../skills/index.ts";
@@ -47,10 +47,13 @@ interface Given {
   readonly blocks?: Readonly<Record<string, { readonly registry_id: RegistryId; readonly state?: Readonly<Record<string, Json>> }>>;
   readonly links?: Board["links"];
   readonly stacks?: Board["stacks"];
-  // The values of the board options that the board holds.
-  readonly options?: Readonly<Record<string, Json>>;
-  // The category of each board option that a loaded package defines.
-  readonly categories?: Readonly<Record<string, string>>;
+  // The values of the board options that the board holds, by the package and
+  // then by the id of each board option.
+  readonly options?: Board["options"];
+  // The category of each board option that a loaded package defines, by the
+  // package and then by the id of each board option, in the order in which
+  // core registered them.
+  readonly categories?: Readonly<Record<string, Readonly<Record<string, string>>>>;
   readonly statuses?: Readonly<Record<string, Partial<BlockStatus>>>;
   // The app's plugins, by the package and then by the id of each plugin's
   // class, in the order of the app's plugins.
@@ -95,7 +98,14 @@ function standIn(given: Given = {}, raised: Raised[] = []): StandIn {
   return {
     store: { board: () => board },
     scheduler: { status },
-    options: { registered: () => Object.fromEntries(Object.entries(given.categories ?? {}).map(([id, category]) => [id, { id, category }])) },
+    options: {
+      registered: () =>
+        new Map(
+          Object.entries(given.categories ?? {}).flatMap(([pkg, byId]) =>
+            Object.entries(byId).map(([option, category]): [OptionId, { id: OptionId; category: string }] => [id(pkg, option), { id: id(pkg, option), category }]),
+          ),
+        ),
+    },
     plugins: {
       appPlugins: () => new Map(plugins.map(([plugin, { name }]) => [plugin, { name }])),
       pluginClass: (plugin: PluginClassId) => {
@@ -163,8 +173,8 @@ const POPULATED: Given = {
     l5: { from: "iris", to: "plot", input: "data" },
   },
   stacks: { s1: { name: "Input", blocks: ["iris", "head"], color: null } },
-  options: { n_rows: 50, dark_mode: false },
-  categories: { n_rows: "Table options", dark_mode: "Theme options" },
+  options: { "blockr.core": { n_rows: 50, dark_mode: false } },
+  categories: { "blockr.core": { n_rows: "Table options", dark_mode: "Theme options" } },
   statuses: {
     iris: { status: "ready", conditions: [condition("message", "Loaded iris.")] },
     head: { status: "stale" },
@@ -316,7 +326,7 @@ const HUNDRED: Given = (() => {
     links: Object.fromEntries(links),
     stacks: Object.fromEntries(Array.from({ length: 10 }, (_, s) => [`s${String(s + 1)}`, { name: `Stack ${String(s + 1)}`, blocks: ids.slice(s * 10, s * 10 + 10), color: null }])),
     options: {},
-    categories: { n_rows: "Table options", page_size: "Table options", filter_rows: "Table options", thematic: "Theme options", dark_mode: "Theme options", show_conditions: "Board options" },
+    categories: { "blockr.core": { n_rows: "Table options", page_size: "Table options", filter_rows: "Table options", thematic: "Theme options", dark_mode: "Theme options", show_conditions: "Board options" } },
     statuses: { ...Object.fromEntries(ids.map((block, i) => [block, { status: i < 10 ? "ready" : i % 3 === 0 ? "stale" : "unevaluated" }])), ...wrong },
     plugins: {
       ...PLUGINS,
@@ -433,7 +443,7 @@ describe("the system prompt", () => {
 
   test("gives the app's plugins but the assistant's own, each with the description of its state's schema, and the board options that the app's packages define rather than those that the board holds", async () => {
     const plugins = { ...POPULATED.plugins, "blockr.md": { md_plugin: { name: "Document", description: "The   document's\nsections." } } };
-    const given = { plugins, categories: { n_rows: "Table options", dark_mode: "Theme options" }, options: { n_rows: 50, legacy: 1 } };
+    const given = { plugins, categories: { "blockr.core": { n_rows: "Table options", dark_mode: "Theme options" } }, options: { "blockr.core": { n_rows: 50, legacy: 1 } } };
 
     const written = await promptOf(standIn(given), { skills: skills(skill("joins")), template: OWN }).system();
 
@@ -447,8 +457,8 @@ describe("the system prompt", () => {
         '- Document (id: blockr.md::md_plugin)',
         "  The document's sections.",
         "### Options",
-        "- n_rows (Table options)",
-        "- dark_mode (Theme options)",
+        "- blockr.core::n_rows (Table options)",
+        "- blockr.core::dark_mode (Theme options)",
         'Current values via list_board_options; change with blockr.core::set_option.',
       ].join("\n"),
     );
@@ -456,7 +466,7 @@ describe("the system prompt", () => {
   });
 
   test("cuts each part of the section on the plugins and board options at assistant_board_section_max_chars, with the tool that lists the rest", async () => {
-    const categories = Object.fromEntries(Array.from({ length: 20 }, (_, i) => [`option_${String(i)}`, "Table options"]));
+    const categories = { "blockr.test": Object.fromEntries(Array.from({ length: 20 }, (_, i) => [`option_${String(i)}`, "Table options"])) };
 
     const written = await promptOf(standIn({ plugins: POPULATED.plugins, categories, blockrOptions: { assistant_board_section_max_chars: 200 } }), { skills: skills(), template: OWN }).system();
 
@@ -467,7 +477,7 @@ describe("the system prompt", () => {
   });
 
   test("has no section on the plugins and board options where the app runs no other plugin and its packages define no board option", async () => {
-    const written = await promptOf(standIn({ blocks: POPULATED.blocks, options: { legacy: 1 } }), { skills: skills(skill("joins")), template: OWN }).system();
+    const written = await promptOf(standIn({ blocks: POPULATED.blocks, options: { "blockr.core": { legacy: 1 } } }), { skills: skills(skill("joins")), template: OWN }).system();
 
     expect(written).not.toContain("## Plugins and board options");
     expect(written).toContain("## Edits");
@@ -508,7 +518,7 @@ describe("the system prompt", () => {
 
 describe("the Board section", () => {
   test("gives the line of counts alone for an empty board, marked as empty", () => {
-    expect(boardOf({ options: { n_rows: 50 }, plugins: { "blockr.dag": { dag_plugin: { name: "DAG" } } } })).toBe(
+    expect(boardOf({ options: { "blockr.core": { n_rows: 50 } }, plugins: { "blockr.dag": { dag_plugin: { name: "DAG" } } } })).toBe(
       ["## Board", "0 block(s), 0 link(s), 0 stack(s). (empty board -- no blocks yet)"].join("\n"),
     );
   });
@@ -535,7 +545,7 @@ describe("the Board section", () => {
   });
 
   test("gives a block that has no status yet without a marker, and no board option, which the system prompt gives", () => {
-    const written = boardOf({ blocks: { a: { registry_id: id("blockr.core", "head_block"), state: { n: 6 } } }, options: { n_rows: 50 }, categories: { n_rows: "Table options" } });
+    const written = boardOf({ blocks: { a: { registry_id: id("blockr.core", "head_block"), state: { n: 6 } } }, options: { "blockr.core": { n_rows: 50 } }, categories: { "blockr.core": { n_rows: "Table options" } } });
 
     expect(written.split("\n")).toContain('- a <blockr.core::head_block> n');
     expect(written).not.toContain("n_rows");
