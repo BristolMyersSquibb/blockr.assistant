@@ -24,14 +24,14 @@ const DECIMALS = {
 };
 
 describe("list_board_options", () => {
-  test("gives every board option that a package defines, with the value of each that the board holds", async () => {
-    const { core } = await startAssistant({ options: { page_size: PAGE_SIZE, decimals: DECIMALS }, board: { options: { decimals: 2 } } });
+  test("gives every board option that a package defines by its id, as a record of its package and its id, with the value of each that the board holds", async () => {
+    const { core } = await startAssistant({ options: { page_size: PAGE_SIZE, decimals: DECIMALS }, board: { options: { "blockr.test": { decimals: 2 } } } });
     const tools = readTools(core, skillsHolding());
 
-    const listed = parsed(await callTool(tools, "list_board_options")) as { id: string }[];
+    const listed = parsed(await callTool(tools, "list_board_options")) as { id: { package: string; id: string } }[];
 
-    expect(listed.map(({ id }) => id)).toEqual(Object.keys(core.options.registered()));
-    expect(listed).toContainEqual({ id: "decimals", label: "Decimals", category: "Table", schema: { type: "integer", minimum: 0 }, value: 2 });
-    expect(listed).toContainEqual({ id: "page_size", label: "Page size", category: "Table", schema: { type: "integer", minimum: 1 } });
+    expect(listed.map(({ id }) => id)).toEqual([...core.options.registered().keys()].map((key) => ({ package: key.package, id: key.id })));
+    expect(listed).toContainEqual({ id: { package: "blockr.test", id: "decimals" }, label: "Decimals", category: "Table", schema: { type: "integer", minimum: 0 }, value: 2 });
+    expect(listed).toContainEqual({ id: { package: "blockr.test", id: "page_size" }, label: "Page size", category: "Table", schema: { type: "integer", minimum: 1 } });
   });
 });

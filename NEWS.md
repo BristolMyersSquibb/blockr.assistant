@@ -549,8 +549,9 @@
   A failure that ended a turn still shows at that turn too, now in the same
   style.
 
-* The model names block classes, plugin classes and commands by their package
-  and their id within the package, as blockr.core does (#338).
+* The model names block classes, plugin classes, commands and board options by
+  their package and their id within the package, as blockr.core does (#338,
+  #344).
   It reads and writes each id as a JSON object of the two, as
   `{"package": "blockr.core", "id": "add_block"}`, in the args and the results
   of the tools.

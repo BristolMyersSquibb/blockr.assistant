@@ -130,7 +130,9 @@ export interface StartOptions {
   readonly blockClasses?: readonly RegistryEntry[];
   // The board that core opens in place of the board of core's fixture hello.
   // It holds the blocks, links, stacks and values of board options given, and
-  // none of those that the fixture's board holds.
+  // none of those that the fixture's board holds. It holds the values by the
+  // package that lists each board option and then by the board option's id,
+  // as the board holds them.
   readonly board?: Partial<Pick<Board, "blocks" | "links" | "stacks" | "options">>;
 }
 
@@ -154,8 +156,9 @@ export const HELLO_ASSISTANT: typeof HELLO = {
 // Where a board is given, the reply opens that board in place of its own.
 // R writes each block of that board with the version of its class, which the
 // class's entry gives under the block's registry id, and each value of a
-// board option with the version of the board option's shape and the package
-// that lists the board option, or null where none does.
+// board option, by the package that lists the board option and then by its
+// id, with the version of the board option's shape, which the board option's
+// entry gives.
 export function helloWith(hello: typeof HELLO, given: Pick<StartOptions, "blockClasses" | "board">): typeof HELLO {
   const registry = [...hello.block_registry, ...(given.blockClasses ?? [])];
   if (given.board === undefined) return { ...hello, block_registry: registry };
@@ -172,7 +175,12 @@ export function helloWith(hello: typeof HELLO, given: Pick<StartOptions, "blockC
         blocks: Object.fromEntries(Object.entries(blocks).map(([id, block]) => [id, { ...block, version: version(block.registry_id) }])),
         links,
         stacks,
-        options: Object.fromEntries(Object.entries(options).map(([id, value]) => [id, { value, version: hello.options[id]?.version ?? 1, package: hello.options[id]?.package ?? null }])),
+        options: Object.fromEntries(
+          Object.entries(options).map(([pkg, byId]) => [
+            pkg,
+            Object.fromEntries(Object.entries(byId).map(([id, value]) => [id, { value, version: hello.options[pkg]?.[id]?.version ?? 1 }])),
+          ]),
+        ),
       },
     },
   };
@@ -217,6 +225,17 @@ export async function startAssistant(options: StartOptions = {}): Promise<Starte
   };
   const plugins = Object.entries(options.plugins ?? {});
   const boardOptions = Object.entries(options.options ?? {});
+  // The module of each plugin class and of each board option of blockr.test,
+  // by the package and then by the id, so that a test may give plugin classes
+  // of blockr.test beside its board options.
+  const offered: Record<string, Record<string, unknown>> = {};
+  const offer = (pkg: string, id: string, definition: unknown): void => {
+    (offered[pkg] ??= {})[id] = { api: 1, default: definition };
+  };
+  for (const [pkg, byId] of plugins) {
+    for (const [id, { definition }] of Object.entries(byId)) offer(pkg, id, definition);
+  }
+  for (const [id, definition] of boardOptions) offer("blockr.test", id, definition);
   const stubbed = await stubCore({
     hello: helloWith(
       {
@@ -228,18 +247,14 @@ export async function startAssistant(options: StartOptions = {}): Promise<Starte
         ],
         options: {
           ...HELLO_ASSISTANT.options,
-          ...Object.fromEntries(boardOptions.map(([id]) => [id, { package: "blockr.test", module: `blockr.test/${id}.js`, version: 1 }])),
+          ...(boardOptions.length === 0
+            ? {}
+            : { "blockr.test": Object.fromEntries(boardOptions.map(([id]) => [id, { module: `blockr.test/${id}.js`, version: 1 }])) }),
         },
       },
       options,
     ),
-    modules: Object.fromEntries(boardOptions.map(([id, definition]) => [id, { api: 1, default: definition }])),
-    offered: {
-      ...Object.fromEntries(
-        plugins.map(([pkg, byId]) => [pkg, Object.fromEntries(Object.entries(byId).map(([id, { definition }]) => [id, { api: 1, default: definition }]))]),
-      ),
-      [PACKAGE]: { [CLASS]: assistant },
-    },
+    offered: { ...offered, [PACKAGE]: { [CLASS]: assistant } },
     answer,
     conditions,
     ...(options.blockrOptions === undefined ? {} : { blockrOptions: options.blockrOptions }),

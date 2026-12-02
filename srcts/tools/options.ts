@@ -7,6 +7,10 @@
 // on the page requires the board option. It gives no default, which today's
 // gave beside the value (R/tools-options.R at fcbdb27), since the board's
 // value is the default where nobody set one.
+// It gives each board option's id as JSON holds it, a record of the package
+// that lists the board option and the board option's id within it, as
+// list_plugins gives a class's id. The command blockr.core::set_option takes
+// the id in that form.
 
 import type { Json } from "@blockr/core";
 import { object } from "../commands/index.ts";
@@ -19,12 +23,12 @@ export function optionTools({ core }: ToolContext): Tool[] {
     tool<Record<string, never>>({
       name: "list_board_options",
       description:
-        "List every board option that the app's packages define, such as the rows that a table shows, each with its id, its label, its category and the JSON Schema of its value, and the value that the board holds, where it holds one. The board holds the value of each board option that something on the page uses, its default where nobody set one, and blockr.core::set_option sets any board option, on a locked board too.",
+        "List every board option that the app's packages define, such as the rows that a table shows, each with its id, its label, its category and the JSON Schema of its value, and the value that the board holds, where it holds one. The board holds the value of each board option that something on the page uses, its default where nobody set one. The command blockr.core::set_option takes the id that this tool gives, and sets any board option, on a locked board too.",
       parameters: object({}, []),
       run: () =>
         Promise.resolve(
           json(
-            Object.values(core.options.registered()).map((option) => {
+            [...core.options.registered().values()].map((option) => {
               const value = core.options.value(option.id);
               const listed: Record<string, Json> = {
                 id: option.id,
