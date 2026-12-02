@@ -34,9 +34,10 @@
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent, ReactElement, RefObject } from "react";
-import { Button, TextField } from "@blockr/ui";
+import { Button, Icon, TextField } from "@blockr/ui";
 import type { Conversation, ConversationId } from "../state/index.ts";
 import { normalizeTitle } from "../titles/index.ts";
+import { libraries } from "./libraries.ts";
 
 export interface DrawerProps {
   readonly onClose: () => void;
@@ -58,6 +59,7 @@ const DAY = 24 * 60 * 60 * 1000;
 
 export function Drawer(props: DrawerProps): ReactElement {
   const { onClose, opener, conversations, open, running } = props;
+  const { Plus, X } = libraries();
   const search = useRef<HTMLInputElement>(null);
   const heading = useId();
   const [query, setQuery] = useState("");
@@ -90,16 +92,12 @@ export function Drawer(props: DrawerProps): ReactElement {
         <div className="blockr-assistant-drawer-top">
           <h2 id={heading}>Conversations</h2>
           <Button variant="quiet" className="blockr-assistant-drawer-close" aria-label="Close" onPress={onClose}>
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M4 4l8 8M12 4l-8 8" />
-            </svg>
+            <Icon icon={X} />
           </Button>
         </div>
         <div className="blockr-assistant-drawer-tools">
           <Button variant="secondary" className="blockr-assistant-drawer-new" onPress={props.onNew}>
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M8 3.5v9M3.5 8h9" />
-            </svg>
+            <Icon icon={Plus} />
             New
           </Button>
           <input
@@ -155,6 +153,7 @@ interface RowProps {
 // field that renames it, or the question whether to delete it.
 // The question focuses its safe answer, which keeps the conversation.
 function Row({ id, conversation, open, running, onSelect, onRename, onDelete }: RowProps): ReactElement {
+  const { Check, Pencil, Trash, X } = libraries();
   const [mode, setMode] = useState<"shown" | "renaming" | "confirming" | "deleting">("shown");
 
   if (mode === "renaming") {
@@ -195,9 +194,7 @@ function Row({ id, conversation, open, running, onSelect, onRename, onDelete }: 
               setMode("renaming");
             }}
           >
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M10.5 3.5l2 2L6 12H4v-2z" />
-            </svg>
+            <Icon icon={Pencil} />
           </Button>
           <Button
             variant="quiet"
@@ -206,9 +203,7 @@ function Row({ id, conversation, open, running, onSelect, onRename, onDelete }: 
               setMode("confirming");
             }}
           >
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M3.5 4.5h9M6.5 4.5V3h3v1.5M5 4.5l.5 8h5l.5-8" />
-            </svg>
+            <Icon icon={Trash} />
           </Button>
         </span>
       ) : mode === "confirming" ? (
@@ -225,9 +220,7 @@ function Row({ id, conversation, open, running, onSelect, onRename, onDelete }: 
               });
             }}
           >
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M3.5 8.5l3 3 6-7" />
-            </svg>
+            <Icon icon={Check} />
           </Button>
           <Button
             variant="quiet"
@@ -238,9 +231,7 @@ function Row({ id, conversation, open, running, onSelect, onRename, onDelete }: 
               setMode("shown");
             }}
           >
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M4 4l8 8M12 4l-8 8" />
-            </svg>
+            <Icon icon={X} />
           </Button>
         </span>
       ) : (

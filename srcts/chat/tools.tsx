@@ -15,10 +15,12 @@
 //   refused and why (./edit.ts).
 
 import type { CSSProperties, ReactElement } from "react";
+import { Icon } from "@blockr/ui";
 import { ENDED } from "../loop/index.ts";
 import { useChat, useChatActions } from "./context.ts";
 import { editView } from "./edit.ts";
 import { useBoard } from "./hooks.ts";
+import { libraries } from "./libraries.ts";
 import type { EditView, ReviewedBlock } from "./edit.ts";
 import type { Call, Row } from "./rows.ts";
 import { toolTitle } from "./rows.ts";
@@ -146,9 +148,21 @@ function Result({ call, state }: { readonly call: Call; readonly state: CallStat
   );
 }
 
+// The mark of a row's state, an icon of Lucide's, which the stylesheet spins
+// while a call runs.
 function StateMark({ state }: { readonly state: CallState }): ReactElement {
-  const label = { running: "Running", done: "Done", failed: "Failed", ended: "Ended before it returned" }[state];
-  return <span className="blockr-assistant-tool-mark" data-state={state} role="img" aria-label={label} title={label} />;
+  const { Check, LoaderCircle, Minus, X } = libraries();
+  const { icon, label } = {
+    running: { icon: LoaderCircle, label: "Running" },
+    done: { icon: Check, label: "Done" },
+    failed: { icon: X, label: "Failed" },
+    ended: { icon: Minus, label: "Ended before it returned" },
+  }[state];
+  return (
+    <span className="blockr-assistant-tool-mark" data-state={state} title={label}>
+      <Icon icon={icon} size={12} label={label} />
+    </span>
+  );
 }
 
 function stateOf(call: Call, waiting: ReadonlySet<string>): CallState {

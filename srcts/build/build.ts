@@ -16,12 +16,15 @@
 //   `@blockr/ui/build`. It fails the build where the module's bundle would
 //   hold code from node_modules, as where a file of the assistant imports pi
 //   other than through srcts/loop/vendor.ts or the files of the APIs and of
-//   the gateways' catalogs beside it.
+//   the gateways' catalogs beside it, or imports Lucide's icons other than
+//   through srcts/chat/vendor.ts.
 // - The packages that the assistant bundles from other projects are those
 //   that package.json lists in `dependencies`, pi's two, as blockr.dock's
 //   build takes the dock's. Of them, srcts/loop/vendor.ts names the parts
 //   that the loop uses, since pi's root entry point breaks a bundle. The
 //   build fails where vendor.ts imports any other package.
+//   A vendored file may import Lucide's icons as well, through blockr.ui's
+//   entry `@blockr/ui/icons`, as srcts/chat/vendor.ts does.
 // - Those parts are bundled, minified, into a file of their own,
 //   pi-<hash>.js, which the page loads as the chat first mounts, as core
 //   bundles the parts of OpenTelemetry's SDK that it loads on demand
@@ -53,6 +56,10 @@
 //   draws with, which are bundled, minified, into chat-<hash>.js. The chat
 //   imports that file as it first mounts, so that no board waits for it to
 //   open.
+//   The icons of Lucide that the chat draws, which srcts/chat/vendor.ts lists
+//   from `@blockr/ui/icons`, go into that file as well, and no others of the
+//   entry's icons
+//   (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.3#the-icons).
 // - The stylesheet of the module, srcts/modules/assistant_plugin/index.css,
 //   is bundled, unminified, into assistant_plugin.css, beside the module,
 //   where core finds it and puts it on the page with the module.
@@ -80,8 +87,9 @@
 //   author where its package.json names one, and the files that hold its
 //   code. The text of a license follows the lines that share it.
 //   A file counts for a package only where it holds some of the package's
-//   code. So a package whose code esbuild drops as unused has no line, as
-//   most of Radix UI, which assistant-ui imports.
+//   code. So `@blockr/ui`, whose entry `@blockr/ui/icons` only passes
+//   Lucide's icons on, has no line, and neither has a package whose code
+//   esbuild drops as unused, as most of Radix UI, which assistant-ui imports.
 //   A package that npm installs without a license file takes the one in
 //   srcts/build/licenses under its name, as the four packages of pi,
 //   standardwebhooks and use-composed-ref do. That of use-composed-ref, whose
@@ -248,10 +256,14 @@ interface Vendored {
   readonly metafile: esbuild.Metafile;
 }
 
+// The entry of blockr.ui that offers Lucide's icons, which a file of VENDORED
+// imports besides the packages of `dependencies`, as the chat's does.
+const ICONS = "@blockr/ui/icons";
+
 // Bundles the parts that the file `vendor` names, minified, into one file in
 // `out`, named by `name` and a hash of its content, as pi-3f2a9c1d.js. The
 // build fails where the file imports a package that package.json does not
-// list in `dependencies`.
+// list in `dependencies`, but for the icons of ICONS.
 async function vendorBundle(root: string, out: string, name: string, vendor: string): Promise<Vendored> {
   const result = await esbuild.build({
     ...preset,
@@ -267,7 +279,7 @@ async function vendorBundle(root: string, out: string, name: string, vendor: str
     throw new Error("esbuild warned, as printed above");
   }
   const packages = await vendorPackages(root);
-  const imported = result.metafile.inputs[relative(root, vendor)]?.imports ?? [];
+  const imported = (result.metafile.inputs[relative(root, vendor)]?.imports ?? []).filter((entry) => entry.original !== ICONS);
   const strays = [...new Set(imported.flatMap((entry) => packageOf(entry.path) ?? []))].filter((stray) => !packages.includes(stray));
   if (strays.length > 0) {
     throw new Error(`The file ${relative(root, vendor)} imports ${strays.join(", ")}, which package.json does not list in dependencies.`);
@@ -346,8 +358,9 @@ async function licenses(root: string, out: string, held: ReadonlyMap<string, esb
 
 // The directory of each package from node_modules whose code the build that
 // gave the metafile put into its file, from the root of the package.
-// A module that puts no code into the file counts for none, as one whose code
-// esbuild drops as unused.
+// A module that puts no code into the file counts for none: one that only
+// passes on another's exports, such as `@blockr/ui/icons`, which passes on
+// Lucide's icons, and one whose code esbuild drops as unused.
 function packageDirs(metafile: esbuild.Metafile): Set<string> {
   return new Set(
     Object.values(metafile.outputs).flatMap(({ inputs }) =>

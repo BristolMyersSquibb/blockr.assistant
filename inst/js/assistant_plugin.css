@@ -78,15 +78,6 @@
 .blockr-assistant-to-bottom:disabled {
   display: none;
 }
-:is(.blockr-assistant, .blockr-assistant-overlay) svg {
-  width: 14px;
-  height: 14px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.75;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
 :is(.blockr-assistant, .blockr-assistant-overlay) :is(button, summary, select, input):focus-visible {
   outline: 2px solid var(--bk-color-ring);
   outline-offset: 1px;
@@ -217,10 +208,6 @@ span.blockr-assistant-file .blockr-assistant-file-name {
   background: var(--bk-color-accent);
   color: var(--bk-color-accent-foreground);
 }
-.blockr-assistant-file-remove svg {
-  width: 12px;
-  height: 12px;
-}
 .blockr-assistant-reply {
   display: flex;
   flex-direction: column;
@@ -341,20 +328,17 @@ span.blockr-assistant-file .blockr-assistant-file-name {
   background: var(--bk-color-accent);
   color: var(--bk-color-accent-foreground);
 }
-.blockr-assistant :is(.blockr-assistant-reasoning, .blockr-assistant-tool, .blockr-assistant-summary details) > summary:hover :is(.blockr-assistant-reasoning-label, .blockr-assistant-tool-count, .blockr-assistant-edit-commands, .blockr-assistant-block[data-removed]) {
+.blockr-assistant :is(.blockr-assistant-reasoning, .blockr-assistant-tool, .blockr-assistant-summary details) > summary:hover :is(.blockr-assistant-chevron, .blockr-assistant-reasoning-label, .blockr-assistant-tool-count, .blockr-assistant-edit-commands, .blockr-assistant-block[data-removed]) {
   color: var(--bk-color-accent-foreground);
 }
-.blockr-assistant :is(.blockr-assistant-reasoning, .blockr-assistant-summary details) > summary::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-right: 1.5px solid var(--bk-color-muted-foreground);
-  border-bottom: 1.5px solid var(--bk-color-muted-foreground);
-  transform: rotate(-45deg);
+.blockr-assistant-chevron {
+  display: flex;
+  flex-shrink: 0;
+  color: var(--bk-color-muted-foreground);
   transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
-.blockr-assistant :is(.blockr-assistant-reasoning, .blockr-assistant-summary details)[open] > summary::before {
-  transform: rotate(45deg);
+.blockr-assistant :is(.blockr-assistant-reasoning, .blockr-assistant-summary details)[open] > summary > .blockr-assistant-chevron {
+  transform: rotate(90deg);
 }
 .blockr-assistant-reasoning-text,
 .blockr-assistant-summary-text {
@@ -392,50 +376,15 @@ span.blockr-assistant-file .blockr-assistant-file-name {
   color: var(--bk-color-muted-foreground);
 }
 .blockr-assistant-tool-mark {
-  position: relative;
+  display: flex;
   flex-shrink: 0;
-  width: 12px;
-  height: 12px;
+  color: var(--bk-color-muted-foreground);
 }
 .blockr-assistant-tool-mark[data-state=running] {
-  border: 1.5px solid var(--bk-color-border);
-  border-top-color: var(--bk-color-muted-foreground);
-  border-radius: 50%;
   animation: blockr-assistant-spin 0.8s linear infinite;
 }
-.blockr-assistant-tool-mark[data-state=done]::before {
-  content: "";
-  position: absolute;
-  top: 1px;
-  left: 4px;
-  width: 4px;
-  height: 8px;
-  border-right: 1.5px solid var(--bk-color-muted-foreground);
-  border-bottom: 1.5px solid var(--bk-color-muted-foreground);
-  transform: rotate(45deg);
-}
-.blockr-assistant-tool-mark[data-state=failed]::before,
-.blockr-assistant-tool-mark[data-state=failed]::after {
-  content: "";
-  position: absolute;
-  top: 5px;
-  left: 1px;
-  width: 10px;
-  height: 1.5px;
-  background: var(--bk-color-destructive);
-  transform: rotate(45deg);
-}
-.blockr-assistant-tool-mark[data-state=failed]::after {
-  transform: rotate(-45deg);
-}
-.blockr-assistant-tool-mark[data-state=ended]::before {
-  content: "";
-  position: absolute;
-  top: 5px;
-  left: 2px;
-  width: 8px;
-  height: 1.5px;
-  background: var(--bk-color-muted-foreground);
+.blockr-assistant-tool-mark[data-state=failed] {
+  color: var(--bk-color-destructive);
 }
 .blockr-assistant-tool[data-state=failed] > summary .blockr-assistant-tool-title {
   color: var(--bk-color-destructive-text);
@@ -908,10 +857,6 @@ span.blockr-assistant-file .blockr-assistant-file-name {
   display: inline-flex;
   align-items: center;
   gap: calc(var(--bk-spacing) * 0.5);
-}
-.blockr-assistant-meter svg {
-  width: 12px;
-  height: 12px;
 }
 .blockr-assistant-dialog h2 {
   margin: 0 0 calc(var(--bk-spacing) * 2);

@@ -26,12 +26,13 @@
 // its pick.
 
 import type { ReactElement, RefObject } from "react";
-import { Button, ComboBox, ComboBoxItem } from "@blockr/ui";
+import { Button, ComboBox, ComboBoxItem, Icon } from "@blockr/ui";
 import type { Picks } from "../conversations/index.ts";
 import { resolveModel } from "../models/index.ts";
 import type { Offered } from "../models/index.ts";
 import type { ThinkingLevel, Usage } from "../state/index.ts";
 import type { LevelsOf, LevelsOfModel } from "../thinking-levels/index.ts";
+import { libraries } from "./libraries.ts";
 
 export interface FooterProps {
   // The usage of the open conversation, or undefined on the greeting.
@@ -52,15 +53,12 @@ export interface FooterProps {
 }
 
 export function Footer({ usage, picks, offered, levelsOf, onPick, onPickLevel, opener, onDrawer }: FooterProps): ReactElement {
+  const { RotateCcwClock } = libraries();
   const next = offered === undefined ? undefined : resolveModel(offered, picks.model);
   return (
     <div className="blockr-assistant-footer">
       <Button variant="quiet" className="blockr-assistant-footer-button" aria-label="Conversations" ref={opener} onPress={onDrawer}>
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M2.5 3v3h3" />
-          <path d="M2.75 6A5.5 5.5 0 1 1 3 9.6" />
-          <path d="M8 5v3.2l2.2 1.3" />
-        </svg>
+        <Icon icon={RotateCcwClock} />
       </Button>
       {offered === undefined || next === undefined ? null : <Model pick={picks.model} next={next} offered={offered} onPick={onPick} />}
       {next === undefined || levelsOf === undefined ? null : (
@@ -139,21 +137,18 @@ function Level({ levels, onPick }: { readonly levels: LevelsOfModel; readonly on
 }
 
 function Meter({ usage }: { readonly usage: Usage | undefined }): ReactElement {
+  const { ArrowDown, ArrowUp } = libraries();
   const input = (usage?.input ?? 0).toLocaleString();
   const output = (usage?.output ?? 0).toLocaleString();
   return (
     <p className="blockr-assistant-meter">
       <span title={`Input tokens (this conversation): ${input}`}>
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M8 12.5v-9M4.5 7 8 3.5 11.5 7" />
-        </svg>
+        <Icon icon={ArrowUp} size={12} />
         <span className="blockr-assistant-hidden">Input tokens: </span>
         {input}
       </span>
       <span title={`Output tokens (this conversation): ${output}`}>
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M8 3.5v9M4.5 9 8 12.5 11.5 9" />
-        </svg>
+        <Icon icon={ArrowDown} size={12} />
         <span className="blockr-assistant-hidden">Output tokens: </span>
         {output}
       </span>

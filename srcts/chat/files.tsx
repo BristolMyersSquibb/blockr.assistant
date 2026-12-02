@@ -23,7 +23,7 @@
 import { memo, useEffect, useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import type { Attachment } from "@assistant-ui/react";
-import { Button, Dialog, Heading, Modal } from "@blockr/ui";
+import { Button, Dialog, Heading, Icon, Modal } from "@blockr/ui";
 import { kindOf, PDF } from "../attachments/index.ts";
 import type { KeptFile } from "../conversations/index.ts";
 import { useChatActions } from "./context.ts";
@@ -43,7 +43,7 @@ export function StagedFiles(): ReactElement | null {
 }
 
 function StagedFile({ attachment }: { readonly attachment: Attachment }): ReactElement {
-  const { AttachmentPrimitive } = libraries();
+  const { AttachmentPrimitive, X } = libraries();
   const mediaType = attachment.contentType ?? attachment.file?.type ?? "";
   const url = useObjectUrl(kindOf(mediaType) === "image" ? attachment.file : undefined);
   return (
@@ -51,9 +51,7 @@ function StagedFile({ attachment }: { readonly attachment: Attachment }): ReactE
       <FileMark name={attachment.name} mediaType={mediaType} url={url} />
       <span className="blockr-assistant-file-name">{attachment.name}</span>
       <AttachmentPrimitive.Remove className="blockr-assistant-file-remove" title={`Remove ${attachment.name}`} aria-label={`Remove ${attachment.name}`}>
-        <svg viewBox="0 0 16 16" aria-hidden="true">
-          <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />
-        </svg>
+        <Icon icon={X} size={12} />
       </AttachmentPrimitive.Remove>
     </AttachmentPrimitive.Root>
   );
@@ -127,6 +125,7 @@ export interface OpenedFile {
 export const FileDialog = memo(function FileDialog({ file, onClose }: { readonly file: OpenedFile | undefined; readonly onClose: () => void }): ReactElement | null {
   const url = useObjectUrl(file === undefined || kindOf(file.mediaType) === "text" ? undefined : file.content.blob);
   if (file === undefined) return null;
+  const { X } = libraries();
 
   return (
     <Modal
@@ -143,9 +142,7 @@ export const FileDialog = memo(function FileDialog({ file, onClose }: { readonly
             {file.name}
           </Heading>
           <Button variant="quiet" className="blockr-assistant-file-view-close" aria-label="Close" onPress={onClose}>
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M4.5 4.5l7 7M11.5 4.5l-7 7" />
-            </svg>
+            <Icon icon={X} />
           </Button>
         </div>
         <div className="blockr-assistant-file-view-body">

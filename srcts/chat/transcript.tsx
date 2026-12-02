@@ -21,7 +21,7 @@
 
 import { useMemo } from "react";
 import type { ReactElement, ReactNode } from "react";
-import { Button } from "@blockr/ui";
+import { Button, Icon } from "@blockr/ui";
 import { useChat, useChatActions } from "./context.ts";
 import { SentFiles } from "./files.tsx";
 import { greetingOf } from "./greeting.ts";
@@ -34,7 +34,7 @@ import { segmentsOf } from "./rows.ts";
 import { ToolRows } from "./tools.tsx";
 
 export function Transcript(): ReactElement {
-  const { AuiIf, ThreadPrimitive } = libraries();
+  const { ArrowDown, AuiIf, ThreadPrimitive } = libraries();
   return (
     <ThreadPrimitive.Viewport className="blockr-assistant-transcript">
       <AuiIf condition={isEmpty}>
@@ -45,9 +45,7 @@ export function Transcript(): ReactElement {
       <Compacting />
       <div className="blockr-assistant-transcript-end">
         <ThreadPrimitive.ScrollToBottom className="blockr-assistant-to-bottom" title="Scroll to the newest message" aria-label="Scroll to the newest message">
-          <svg viewBox="0 0 16 16" aria-hidden="true">
-            <path d="M8 3v10M3.5 8.5 8 13l4.5-4.5" />
-          </svg>
+          <Icon icon={ArrowDown} />
         </ThreadPrimitive.ScrollToBottom>
       </div>
     </ThreadPrimitive.Viewport>
@@ -153,12 +151,24 @@ function Reasoning({ text, running }: { readonly text: string; readonly running:
   return (
     <details className="blockr-assistant-reasoning" data-running={running ? "" : undefined}>
       <summary>
+        <Chevron />
         <span className="blockr-assistant-reasoning-label">Reasoning</span>
       </summary>
       <div className="blockr-assistant-reasoning-text">
         <Markdown text={text} running={running} />
       </div>
     </details>
+  );
+}
+
+// The chevron before the title of a row that folds, which points down while
+// the row is open, as the stylesheet turns it.
+function Chevron(): ReactElement {
+  const { ChevronRight } = libraries();
+  return (
+    <span className="blockr-assistant-chevron">
+      <Icon icon={ChevronRight} size={12} />
+    </span>
   );
 }
 
@@ -169,7 +179,10 @@ function Summary(): ReactElement {
   return (
     <MessagePrimitive.Root className="blockr-assistant-summary">
       <details>
-        <summary>Summary of the earlier messages</summary>
+        <summary>
+          <Chevron />
+          Summary of the earlier messages
+        </summary>
         <div className="blockr-assistant-summary-text">
           <Markdown text={text} />
         </div>
