@@ -1062,18 +1062,27 @@ span.blockr-assistant-file .blockr-assistant-file-name {
 }
 
 /*
- * The stop button, a primary button of blockr.ui's, is filled with the colour
- * of the text. Its square, Lucide's Square, is filled with the colour of the
- * message field, and has no stroke.
+ * The stop button, a primary button of blockr.ui's, is a ring in the colour of
+ * the message field's edge, around Lucide's Square in the colour of the
+ * field's text.
  */
 .blockr-assistant-stop {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--bk-color-input);
   color: var(--bk-color-popover-foreground);
-  background: currentColor;
 }
 
-.blockr-assistant-stop rect {
-  fill: var(--bk-color-popover);
-  stroke: none;
+/*
+ * While the pointer rests on the stop button, its square fills with a shade
+ * between the field's text and the field.
+ * A pending button takes no press, so it shows none.
+ */
+.blockr-assistant-stop:hover:not([data-pending]) {
+  color: color-mix(in oklab, var(--bk-color-popover-foreground) 70%, var(--bk-color-popover));
+}
+
+.blockr-assistant-stop:hover:not([data-pending]) svg {
+  fill: currentColor;
 }
 
 /*

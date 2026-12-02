@@ -5769,7 +5769,7 @@ function Composer() {
             isPending: running.stopping,
             "aria-label": running.stopping ? "Stopping" : "Stop",
             onPress: stop,
-            children: /* @__PURE__ */ jsx2(Icon2, { icon: Square, size: 10 })
+            children: /* @__PURE__ */ jsx2(Icon2, { icon: Square })
           }
         ) : command2 !== void 0 ? /* @__PURE__ */ jsx2(
           Button2,

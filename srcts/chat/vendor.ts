@@ -33,7 +33,8 @@ export { default as remarkGfm } from "remark-gfm";
 // them from there, so the module holds none of Lucide's code, which its vendor
 // check refuses (../build/build.ts).
 // - Paperclip on the button that attaches files, ArrowUp on the send button,
-//   and Square on the stop button, which the stylesheet fills (./composer.tsx).
+//   and Square on the stop button, which the stylesheet fills while the
+//   pointer rests on the button (./composer.tsx).
 // - ArrowDown on the button that scrolls to the newest message, and
 //   ChevronRight before the title of the reasoning and of a summary
 //   (./transcript.tsx).

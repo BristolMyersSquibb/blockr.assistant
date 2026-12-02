@@ -728,12 +728,15 @@ span.blockr-assistant-file .blockr-assistant-file-name {
   cursor: default;
 }
 .blockr-assistant-stop {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--bk-color-input);
   color: var(--bk-color-popover-foreground);
-  background: currentColor;
 }
-.blockr-assistant-stop rect {
-  fill: var(--bk-color-popover);
-  stroke: none;
+.blockr-assistant-stop:hover:not([data-pending]) {
+  color: color-mix(in oklab, var(--bk-color-popover-foreground) 70%, var(--bk-color-popover));
+}
+.blockr-assistant-stop:hover:not([data-pending]) svg {
+  fill: currentColor;
 }
 .blockr-assistant-stop[data-pending] {
   cursor: default;

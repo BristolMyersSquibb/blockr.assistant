@@ -325,7 +325,7 @@ export function Composer(): ReactElement {
               aria-label={running.stopping ? "Stopping" : "Stop"}
               onPress={stop}
             >
-              <Icon icon={Square} size={10} />
+              <Icon icon={Square} />
             </Button>
           ) : command !== undefined ? (
             <Button
