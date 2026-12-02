@@ -407,6 +407,10 @@
 #'     block is most likely about the block that has focus, that a note says
 #'     what others changed, and that what the user changed is what the user
 #'     wants \cr
+#'   Ids of classes, commands and board options \tab none \tab
+#'     That the app names each block class, plugin class, command and board
+#'     option by its package and its id, and that a text writes the two as
+#'     `package::id` and a tool call as an object of the two \cr
 #'   Statuses \tab none \tab
 #'     What each status marker in the Board section means \cr
 #'   Look, don't guess \tab none \tab
