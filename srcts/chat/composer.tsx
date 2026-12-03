@@ -18,11 +18,14 @@
 //   (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.4.4#stopping-a-turn).
 //   It is a Button of blockr.ui. While the turn stops, the button is
 //   pending, so that it keeps the focus and takes no press.
-// - The button beside the text opens the system's file picker, and the field
-//   shows the files that it stages above the text (./files.tsx). A paste of
-//   files, or of a text longer than 1,000 characters, adds files too
+// - The button beside the text, Attach, opens the system's file picker, and
+//   the field shows the files that it stages above the text (./files.tsx). A
+//   paste of files, or of a text longer than 1,000 characters, adds files too
 //   (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.4.4#attachments).
 //   Under the field, the chat says which files it left out, and why.
+//   Attach is a Button of blockr.ui in React Aria's FileTrigger. The picker
+//   offers the kinds of file that the field takes. The user can pick a file
+//   again, since the trigger empties its input before it opens the picker.
 // - The field takes the slash commands (./slash.ts), as today's chat takes
 //   them (SlashCommandPalette.tsx, TiptapInput.tsx#L150-L195 of shinychat at
 //   6cb1417):
@@ -50,14 +53,17 @@
 // The field is assistant-ui's, drawn on a textarea of the chat's own, since
 // assistant-ui's own grows by measuring a copy of it that it puts in the
 // page's body, outside the chat's element. For the same reason, the file
-// input that the button opens sits in the field, where assistant-ui's own
-// button puts one in the page's body.
-// The send button is assistant-ui's, which sends what the field holds. For a
-// slash command, a Button of the SDK takes its place and runs the command.
+// input that Attach opens sits in the field, beside Attach, as FileTrigger
+// puts it, where assistant-ui's own button puts one in the page's body.
+// The send button is assistant-ui's, which sends what the field holds, and
+// keeps its title (./tooltip.tsx). For a slash command, a Button of blockr.ui
+// takes its place and runs the command.
+// Attach, the stop button and the send button of a slash command show
+// blockr.ui's tooltip, which names what each does (./tooltip.tsx).
 
 import { useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ClipboardEvent, KeyboardEvent, ReactElement } from "react";
-import { Button, Icon } from "@blockr/ui";
+import { Button, FileTrigger, Icon } from "@blockr/ui";
 import { ACCEPT, PASTE_AS_FILE, pastedFile } from "../attachments/index.ts";
 import { useChat, useChatActions } from "./context.ts";
 import { StagedFiles } from "./files.tsx";
@@ -66,8 +72,13 @@ import { recall } from "./recall.ts";
 import type { Recalled } from "./recall.ts";
 import { listedFor, slashCommandOf, slashCommands, waits } from "./slash.ts";
 import type { Listed, SlashCommand } from "./slash.ts";
+import { WithTooltip } from "./tooltip.tsx";
 
 export const PLACEHOLDER = "Ask about your board";
+
+// The kinds of file that Attach offers in the system's file picker, those that
+// the message field takes.
+const ACCEPTED = ACCEPT.split(",");
 
 // The command that the list highlights, by its index, for the text given.
 interface Highlighted {
@@ -85,7 +96,6 @@ export function Composer(): ReactElement {
   const aui = useAui();
   const text = useAuiState(({ composer }) => composer.text);
   const field = useRef<HTMLTextAreaElement>(null);
-  const picker = useRef<HTMLInputElement>(null);
   const list = useRef<HTMLUListElement>(null);
   const [recalled, setRecalled] = useState<Recalled>(undefined);
   const listId = useId();
@@ -270,31 +280,20 @@ export function Composer(): ReactElement {
       <div className="blockr-assistant-field">
         <StagedFiles />
         <div className="blockr-assistant-field-row">
-          <input
-            ref={picker}
-            type="file"
-            className="blockr-assistant-picker"
-            multiple
-            accept={ACCEPT}
-            hidden
-            tabIndex={-1}
-            onChange={(event) => {
-              const files = [...(event.currentTarget.files ?? [])];
-              event.currentTarget.value = "";
+          <FileTrigger
+            acceptedFileTypes={ACCEPTED}
+            allowsMultiple
+            onSelect={(picked) => {
+              const files = [...(picked ?? [])];
               if (files.length > 0) addFiles(files);
             }}
-          />
-          <button
-            type="button"
-            className="blockr-assistant-attach"
-            title="Attach files"
-            aria-label="Attach files"
-            onClick={() => {
-              picker.current?.click();
-            }}
           >
-            <Icon icon={Paperclip} />
-          </button>
+            <WithTooltip tooltip="Attach files">
+              <Button variant="quiet" className="blockr-assistant-attach" aria-label="Attach files">
+                <Icon icon={Paperclip} />
+              </Button>
+            </WithTooltip>
+          </FileTrigger>
           <ComposerPrimitive.Input
             asChild
             placeholder={PLACEHOLDER}
@@ -318,27 +317,31 @@ export function Composer(): ReactElement {
             <textarea ref={field} rows={1} />
           </ComposerPrimitive.Input>
           {runsHere && running !== undefined ? (
-            <Button
-              variant="primary"
-              className="blockr-assistant-stop"
-              isPending={running.stopping}
-              aria-label={running.stopping ? "Stopping" : "Stop"}
-              onPress={stop}
-            >
-              <Icon icon={Square} />
-            </Button>
+            <WithTooltip tooltip={running.stopping ? "Stopping" : "Stop"}>
+              <Button
+                variant="primary"
+                className="blockr-assistant-stop"
+                isPending={running.stopping}
+                aria-label={running.stopping ? "Stopping" : "Stop"}
+                onPress={stop}
+              >
+                <Icon icon={Square} />
+              </Button>
+            </WithTooltip>
           ) : command !== undefined ? (
-            <Button
-              variant="primary"
-              className="blockr-assistant-send"
-              isDisabled={commandWaits}
-              aria-label={commandLabel}
-              onPress={() => {
-                run(command, text);
-              }}
-            >
-              <Icon icon={ArrowUp} />
-            </Button>
+            <WithTooltip tooltip={commandLabel}>
+              <Button
+                variant="primary"
+                className="blockr-assistant-send"
+                isDisabled={commandWaits}
+                aria-label={commandLabel}
+                onPress={() => {
+                  run(command, text);
+                }}
+              >
+                <Icon icon={ArrowUp} />
+              </Button>
+            </WithTooltip>
           ) : (
             <ComposerPrimitive.Send className="blockr-assistant-send" title={sendLabel} aria-label={sendLabel}>
               <Icon icon={ArrowUp} />

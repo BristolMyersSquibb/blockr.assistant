@@ -10,7 +10,7 @@
 //   groups, by when each was last updated: Today, Last 7 days and Previous.
 //   Each row gives the conversation's title and when it was last updated: the
 //   time of day for today, and the date before.
-// - Its field searches the titles. A click on a row opens its conversation.
+// - Its field searches the titles. A press on a row opens its conversation.
 //   Neither runs a command, since neither changes the board.
 // - New opens the greeting, so that the first message adds the conversation
 //   (./chat.tsx).
@@ -23,21 +23,38 @@
 //   come back to.
 // - All of it stays open while a turn runs
 //   (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.4.4#while-a-turn-runs).
-// Its buttons are those of blockr.ui, but for the title of each row, which
-// opens the conversation. The field that renames a conversation is blockr.ui's
-// too.
+// Its buttons, its search, its list and the field that renames a
+// conversation are those of blockr.ui:
+// - The search is a SearchField. Escape in it clears the search where it
+//   holds text, and otherwise goes on to the drawer, which closes.
+// - The list is a GridList, with a section for each group. A press on a row,
+//   or Enter on it, opens its conversation, and Up and Down move between the
+//   rows. Tab moves through the buttons of a row.
+//   A row keeps every key from inside it away from the list, but Tab, as the
+//   list's keyboardNavigationBehavior "tab" has it. So the field that renames
+//   a conversation keeps its keys: typing moves the focus to no row whose
+//   title starts with what the user typed, Enter opens no conversation, and
+//   Left and Right move the caret. The row keeps Escape away from the drawer
+//   too, so the buttons of a row close the drawer on Escape themselves.
+//   The row of the open conversation carries aria-current, which the GridList
+//   of React Aria passes on to no row, so the row draws its element itself.
+// - The buttons that show an icon alone show blockr.ui's tooltip, which names
+//   what each does (./tooltip.tsx). A row cuts a long title short, and the
+//   element of the title gives the whole title in its title attribute, which
+//   the browser shows.
 // While it shows, the chat makes the rest of the chat inert, so that the focus
 // stays in the drawer, while the board around the chat stays as it was. The
 // drawer takes the focus to its search as it opens. It closes on Escape, on
 // its close button and on a click on the chat beside it, and gives the focus
 // back to the footer's button once it closes.
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import type { KeyboardEvent, ReactElement, RefObject } from "react";
-import { Button, Icon, TextField } from "@blockr/ui";
+import { Button, GridList, GridListHeader, GridListItem, GridListSection, Icon, SearchField, TextField } from "@blockr/ui";
 import type { Conversation, ConversationId } from "../state/index.ts";
 import { normalizeTitle } from "../titles/index.ts";
 import { libraries } from "./libraries.ts";
+import { WithTooltip } from "./tooltip.tsx";
 
 export interface DrawerProps {
   readonly onClose: () => void;
@@ -60,16 +77,15 @@ const DAY = 24 * 60 * 60 * 1000;
 export function Drawer(props: DrawerProps): ReactElement {
   const { onClose, opener, conversations, open, running } = props;
   const { Plus, X } = libraries();
-  const search = useRef<HTMLInputElement>(null);
   const heading = useId();
   const [query, setQuery] = useState("");
 
   // The chat mounts the drawer as it opens and drops it as it closes, and the
   // focus goes back once the rest of the chat is no longer inert. The footer,
-  // and so its button, stays while the drawer shows.
+  // and so its button, stays while the drawer shows. The search takes the
+  // focus as it mounts.
   useEffect(() => {
     const button = opener.current;
-    search.current?.focus();
     return () => {
       button?.focus();
     };
@@ -78,8 +94,9 @@ export function Drawer(props: DrawerProps): ReactElement {
   const groups = useMemo(() => groupConversations(conversations, query), [conversations, query]);
   const empty = Object.keys(conversations).length === 0;
 
-  // Escape closes the drawer, but where the rename field took it.
-  const keys = (event: KeyboardEvent<HTMLDivElement>): void => {
+  // Escape closes the drawer, but where the search cleared its text or the
+  // field that renames a conversation took the key.
+  const keys = (event: KeyboardEvent<HTMLElement>): void => {
     if (event.key !== "Escape" || event.defaultPrevented) return;
     event.preventDefault();
     onClose();
@@ -91,49 +108,46 @@ export function Drawer(props: DrawerProps): ReactElement {
       <section className="blockr-assistant-drawer-sheet" role="dialog" aria-labelledby={heading}>
         <div className="blockr-assistant-drawer-top">
           <h2 id={heading}>Conversations</h2>
-          <Button variant="quiet" className="blockr-assistant-drawer-close" aria-label="Close" onPress={onClose}>
-            <Icon icon={X} />
-          </Button>
+          <WithTooltip tooltip="Close">
+            <Button variant="quiet" className="blockr-assistant-drawer-close" aria-label="Close" onPress={onClose}>
+              <Icon icon={X} />
+            </Button>
+          </WithTooltip>
         </div>
         <div className="blockr-assistant-drawer-tools">
           <Button variant="secondary" className="blockr-assistant-drawer-new" onPress={props.onNew}>
             <Icon icon={Plus} />
             New
           </Button>
-          <input
-            ref={search}
-            type="search"
-            className="blockr-assistant-drawer-search"
-            placeholder="Search…"
-            aria-label="Search conversations"
-            value={query}
-            onChange={(event) => {
-              setQuery(event.currentTarget.value);
-            }}
-          />
+          <SearchField className="blockr-assistant-drawer-search" placeholder="Search…" aria-label="Search conversations" value={query} onChange={setQuery} autoFocus />
         </div>
-        <div className="blockr-assistant-drawer-list">
-          {groups.length === 0 ? <p className="blockr-assistant-drawer-empty">{empty ? "No conversations yet" : "No conversations found"}</p> : null}
+        <GridList
+          className="blockr-assistant-drawer-list"
+          aria-labelledby={heading}
+          keyboardNavigationBehavior="tab"
+          onAction={(key) => {
+            props.onSelect(String(key));
+          }}
+          renderEmptyState={() => (empty ? "No conversations yet" : "No conversations found")}
+        >
           {groups.map(({ label, items }) => (
-            <div key={label} className="blockr-assistant-drawer-group">
-              <h3>{label}</h3>
-              <ul>
-                {items.map(([id, conversation]) => (
-                  <Row
-                    key={id}
-                    id={id}
-                    conversation={conversation}
-                    open={id === open}
-                    running={id === running}
-                    onSelect={props.onSelect}
-                    onRename={props.onRename}
-                    onDelete={props.onDelete}
-                  />
-                ))}
-              </ul>
-            </div>
+            <GridListSection key={label} className="blockr-assistant-drawer-group">
+              <GridListHeader className="blockr-assistant-drawer-group-label">{label}</GridListHeader>
+              {items.map(([id, conversation]) => (
+                <Row
+                  key={id}
+                  id={id}
+                  conversation={conversation}
+                  open={id === open}
+                  running={id === running}
+                  onRename={props.onRename}
+                  onDelete={props.onDelete}
+                  onKeyDown={keys}
+                />
+              ))}
+            </GridListSection>
           ))}
-        </div>
+        </GridList>
       </section>
     </div>
   );
@@ -144,21 +158,30 @@ interface RowProps {
   readonly conversation: Conversation;
   readonly open: boolean;
   readonly running: boolean;
-  readonly onSelect: (conversation: ConversationId) => void;
   readonly onRename: (conversation: ConversationId, title: string) => void;
   readonly onDelete: (conversation: ConversationId) => Promise<void>;
+  // Hears the keys of the row's buttons, which the row keeps away from the
+  // drawer, so that Escape on a button closes the drawer.
+  readonly onKeyDown: (event: KeyboardEvent<HTMLElement>) => void;
 }
 
-// A conversation's row: its title, which opens it, and its buttons, or the
-// field that renames it, or the question whether to delete it.
-// The question focuses its safe answer, which keeps the conversation.
-function Row({ id, conversation, open, running, onSelect, onRename, onDelete }: RowProps): ReactElement {
+// A conversation's row, which opens the conversation, with its title and its
+// buttons, or the field that renames it, or the question whether to delete
+// it. The question focuses its safe answer, which keeps the conversation.
+// A row whose conversation the chat deletes opens nothing.
+function Row({ id, conversation, open, running, onRename, onDelete, onKeyDown }: RowProps): ReactElement {
   const { Check, Pencil, Trash, X } = libraries();
   const [mode, setMode] = useState<"shown" | "renaming" | "confirming" | "deleting">("shown");
 
-  if (mode === "renaming") {
-    return (
-      <li className="blockr-assistant-drawer-row" data-open={open ? "" : undefined}>
+  return (
+    <GridListItem
+      id={id}
+      textValue={conversation.title}
+      className="blockr-assistant-drawer-row"
+      isDisabled={mode === "deleting"}
+      render={(row) => <div {...row} aria-current={open ? "true" : undefined} />}
+    >
+      {mode === "renaming" ? (
         <Rename
           title={conversation.title}
           onDone={(title) => {
@@ -166,78 +189,76 @@ function Row({ id, conversation, open, running, onSelect, onRename, onDelete }: 
             setMode("shown");
           }}
         />
-      </li>
-    );
-  }
-
-  return (
-    <li className="blockr-assistant-drawer-row" data-open={open ? "" : undefined}>
-      <button
-        type="button"
-        className="blockr-assistant-drawer-select"
-        aria-current={open ? "true" : undefined}
-        disabled={mode === "deleting"}
-        onClick={() => {
-          onSelect(id);
-        }}
-      >
-        <span className="blockr-assistant-drawer-title">{conversation.title}</span>
-        {running ? <span className="blockr-assistant-drawer-running" role="img" aria-label="A turn runs" title="A turn runs in this conversation" /> : null}
-        <span className="blockr-assistant-drawer-time">{formatUpdated(conversation.updated)}</span>
-      </button>
-      {mode === "shown" ? (
-        <span className="blockr-assistant-drawer-actions">
-          <Button
-            variant="quiet"
-            aria-label={`Rename “${conversation.title}”`}
-            onPress={() => {
-              setMode("renaming");
-            }}
-          >
-            <Icon icon={Pencil} />
-          </Button>
-          <Button
-            variant="quiet"
-            aria-label={`Delete “${conversation.title}”`}
-            onPress={() => {
-              setMode("confirming");
-            }}
-          >
-            <Icon icon={Trash} />
-          </Button>
-        </span>
-      ) : mode === "confirming" ? (
-        <span className="blockr-assistant-drawer-confirm">
-          Delete?
-          <Button
-            variant="quiet"
-            className="blockr-assistant-drawer-confirm-yes"
-            aria-label={`Delete “${conversation.title}”`}
-            onPress={() => {
-              setMode("deleting");
-              onDelete(id).catch(() => {
-                setMode("shown");
-              });
-            }}
-          >
-            <Icon icon={Check} />
-          </Button>
-          <Button
-            variant="quiet"
-            className="blockr-assistant-drawer-confirm-no"
-            aria-label={`Keep “${conversation.title}”`}
-            autoFocus
-            onPress={() => {
-              setMode("shown");
-            }}
-          >
-            <Icon icon={X} />
-          </Button>
-        </span>
       ) : (
-        <span className="blockr-assistant-drawer-confirm">Deleting…</span>
+        <>
+          <span className="blockr-assistant-drawer-title" title={conversation.title}>
+            {conversation.title}
+          </span>
+          {running ? <span className="blockr-assistant-drawer-running" role="img" aria-label="A turn runs" title="A turn runs in this conversation" /> : null}
+          <span className="blockr-assistant-drawer-time">{formatUpdated(conversation.updated)}</span>
+          {mode === "shown" ? (
+            <span className="blockr-assistant-drawer-actions" onKeyDown={onKeyDown}>
+              <WithTooltip tooltip="Rename">
+                <Button
+                  variant="quiet"
+                  aria-label={`Rename “${conversation.title}”`}
+                  onPress={() => {
+                    setMode("renaming");
+                  }}
+                >
+                  <Icon icon={Pencil} />
+                </Button>
+              </WithTooltip>
+              <WithTooltip tooltip="Delete">
+                <Button
+                  variant="quiet"
+                  aria-label={`Delete “${conversation.title}”`}
+                  onPress={() => {
+                    setMode("confirming");
+                  }}
+                >
+                  <Icon icon={Trash} />
+                </Button>
+              </WithTooltip>
+            </span>
+          ) : mode === "confirming" ? (
+            <span className="blockr-assistant-drawer-confirm" onKeyDown={onKeyDown}>
+              Delete?
+              <WithTooltip tooltip="Delete">
+                <Button
+                  variant="quiet"
+                  className="blockr-assistant-drawer-confirm-yes"
+                  aria-label={`Delete “${conversation.title}”`}
+                  onPress={() => {
+                    setMode("deleting");
+                    onDelete(id).catch(() => {
+                      setMode("shown");
+                    });
+                  }}
+                >
+                  <Icon icon={Check} />
+                </Button>
+              </WithTooltip>
+              <WithTooltip tooltip="Keep">
+                <Button
+                  variant="quiet"
+                  className="blockr-assistant-drawer-confirm-no"
+                  aria-label={`Keep “${conversation.title}”`}
+                  autoFocus
+                  onPress={() => {
+                    setMode("shown");
+                  }}
+                >
+                  <Icon icon={X} />
+                </Button>
+              </WithTooltip>
+            </span>
+          ) : (
+            <span className="blockr-assistant-drawer-confirm">Deleting…</span>
+          )}
+        </>
       )}
-    </li>
+    </GridListItem>
   );
 }
 
@@ -245,9 +266,9 @@ function Row({ id, conversation, open, running, onSelect, onRename, onDelete }: 
 // on Enter, and nothing on Escape or once it loses the focus.
 // It takes the focus as it shows, with the title selected, so that typing
 // replaces the title.
-// Every key goes on to the drawer and the chat around it, as from a field of
-// the browser's own. The field prevents the default of Enter and Escape, so
-// that Escape neither closes the drawer nor stops the turn.
+// The field prevents the default of Enter and Escape, and hands every key on
+// to its row, which keeps the key away from the list, the drawer and the chat
+// around it. So Escape neither closes the drawer nor stops the turn.
 function Rename({ title, onDone }: { readonly title: string; readonly onDone: (title: string | undefined) => void }): ReactElement {
   const [draft, setDraft] = useState(title);
 

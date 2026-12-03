@@ -264,6 +264,9 @@
   The chat draws only in the element that the frontend gives it and in the
   overlays of blockr.ui, and it fits a panel as narrow as a rail.
   Its dialogs, buttons and fields are blockr.ui's components (#294, #319).
+  So are its tooltips, its rows that fold, the tags of the files that the
+  message field stages, and the search and the list of the drawer of
+  conversations (#295).
   Its icons are Lucide's, which blockr.ui offers (#320).
   So are the marks of a tool call's state and the chevron of a row that folds.
   It draws with the theme variables of blockr.ui, in light mode and in dark
@@ -425,6 +428,8 @@
   chat.
   It lists the board's conversations, the last updated first, grouped by when
   each was last updated, and searches their titles.
+  Escape in its search clears a search that holds text, and the next Escape
+  closes the drawer (#295).
   It opens, renames and deletes a conversation, and marks the conversation
   whose turn runs.
   Deleting that conversation stops the turn first.

@@ -1,7 +1,8 @@
 // The chat's footer, one row under the message field, as today's footer
 // (R/ext-server.R#L164-L207 at fcbdb27), with four things:
 // - The button that opens the drawer of conversations over the chat
-//   (./drawer.tsx), which is a Button of blockr.ui.
+//   (./drawer.tsx), which is a Button of blockr.ui with blockr.ui's tooltip
+//   (./tooltip.tsx).
 // - The model that the open conversation's next turn talks to, beside the
 //   meter (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.4.4#the-model).
 //   It shows where the deployment names several models or names none, as a
@@ -33,6 +34,7 @@ import type { Offered } from "../models/index.ts";
 import type { ThinkingLevel, Usage } from "../state/index.ts";
 import type { LevelsOf, LevelsOfModel } from "../thinking-levels/index.ts";
 import { libraries } from "./libraries.ts";
+import { WithTooltip } from "./tooltip.tsx";
 
 export interface FooterProps {
   // The usage of the open conversation, or undefined on the greeting.
@@ -57,9 +59,11 @@ export function Footer({ usage, picks, offered, levelsOf, onPick, onPickLevel, o
   const next = offered === undefined ? undefined : resolveModel(offered, picks.model);
   return (
     <div className="blockr-assistant-footer">
-      <Button variant="quiet" className="blockr-assistant-footer-button" aria-label="Conversations" ref={opener} onPress={onDrawer}>
-        <Icon icon={RotateCcwClock} />
-      </Button>
+      <WithTooltip tooltip="Conversations">
+        <Button variant="quiet" className="blockr-assistant-footer-button" aria-label="Conversations" ref={opener} onPress={onDrawer}>
+          <Icon icon={RotateCcwClock} />
+        </Button>
+      </WithTooltip>
       {offered === undefined || next === undefined ? null : <Model pick={picks.model} next={next} offered={offered} onPick={onPick} />}
       {next === undefined || levelsOf === undefined ? null : (
         <Level levels={levelsOf(next, picks.thinkingLevel, offered?.settings?.get(next))} onPick={onPickLevel} />

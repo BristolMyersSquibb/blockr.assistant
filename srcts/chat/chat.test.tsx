@@ -8,9 +8,10 @@ import type { Answer, StubCoreOptions } from "@blockr/core/stubs";
 import { fauxAssistantMessage, fauxText, fauxThinking, fauxToolCall } from "@earendil-works/pi-ai/providers/faux";
 import type { FauxResponseStep } from "@earendil-works/pi-ai/providers/faux";
 import { ArrowDown, ArrowUp, Check, ChevronRight, LoaderCircle, Minus, Paperclip, Pencil, Plus, RotateCcwClock, Square, Trash, X } from "@blockr/ui/icons";
-import { listed, optionLabels, picked, press, shownIcon, step, type } from "@blockr/ui/stubs";
+import { listed, optionLabels, picked, picking, press, pressAndRelease, shownIcon, shownTip, step, tipOnFocus, type } from "@blockr/ui/stubs";
 import { act } from "react";
 import { afterEach, beforeAll, beforeEach, describe, expect, onTestFinished, test, vi } from "vitest";
+import { ACCEPT } from "../attachments/index.ts";
 import { openAssistant } from "../assistant/index.ts";
 import type { Assistant } from "../assistant/index.ts";
 import type { Credential } from "../deployment/index.ts";
@@ -299,12 +300,25 @@ function opener(el: HTMLElement): HTMLButtonElement | null {
 }
 
 // Opens the drawer of conversations through the footer's button, and gives
-// the drawer.
-function openDrawer(el: HTMLElement): HTMLElement {
+// the drawer once its search holds the focus. React Aria moves the focus a
+// frame later where the press is a screen reader's, as a test's click is.
+async function openDrawer(el: HTMLElement): Promise<HTMLElement> {
   click(opener(el));
   const drawer = el.querySelector<HTMLElement>(".blockr-assistant-drawer");
   if (drawer === null) throw new Error("The chat draws no drawer.");
+  await until(() => document.activeElement === searchField(drawer), "the focus in the search");
   return drawer;
+}
+
+// The text field of the drawer's search.
+function searchField(drawer: HTMLElement): HTMLInputElement | null {
+  return drawer.querySelector<HTMLInputElement>(".blockr-assistant-drawer-search input");
+}
+
+// The row of the drawer whose conversation has the title given.
+function drawerRow(drawer: HTMLElement, title: string): HTMLElement | null {
+  const rows = [...drawer.querySelectorAll<HTMLElement>(".blockr-assistant-drawer-row")];
+  return rows.find((row) => row.querySelector(".blockr-assistant-drawer-title")?.textContent === title) ?? null;
 }
 
 // Whether the chat shows the drawer.
@@ -332,6 +346,16 @@ function linkDialog(): HTMLElement | null {
 
 function fileDialog(): HTMLElement | null {
   return document.querySelector<HTMLElement>(".blockr-assistant-file-dialog");
+}
+
+// The button that opens and folds a row that folds, which is its title.
+function foldTitle(row: Element | null | undefined): HTMLButtonElement | null {
+  return row?.querySelector<HTMLButtonElement>(':scope > [slot="trigger"]') ?? null;
+}
+
+// What a row that folds shows below its title while it is open.
+function foldPanel(row: Element | null | undefined): HTMLElement | null {
+  return row?.querySelector<HTMLElement>(":scope > .blockr-assistant-fold-panel") ?? null;
 }
 
 // The time, as ISO 8601, that lies the days given before now.
@@ -506,16 +530,40 @@ describe("the assistant's chat", () => {
     expect(el.textContent).not.toContain("The user removed block b.");
   });
 
-  test("shows a summary as one row that opens to its text", async () => {
+  test("shows a summary as one row that opens to its text, folded at first, with no heading", async () => {
     localStorage.setItem(KEY, "c1");
     const summary = message("s1", "summary", text("We built a **sales** chart."));
     const { el } = await chat({ state: { conversations: { c1: conversation("Sales", summary, message("u2", "user"), message("a2", "assistant")) } } });
 
-    const row = el.querySelector(".blockr-assistant-summary details");
-    expect(row?.querySelector("summary")?.textContent).toBe("Summary of the earlier messages");
-    expect(shownIcon(row?.querySelector("summary"))).toEqual(ChevronRight);
-    expect(row?.hasAttribute("open")).toBe(false);
-    expect(row?.querySelector("strong")?.textContent).toBe("sales");
+    const row = el.querySelector(".blockr-assistant-summary .blockr-assistant-fold");
+    const title = foldTitle(row);
+    expect(title?.textContent).toBe("Summary of the earlier messages");
+    expect(shownIcon(title)).toEqual(ChevronRight);
+    expect(title?.getAttribute("aria-expanded")).toBe("false");
+    expect(row?.querySelector("h1, h2, h3, h4, h5, h6, [role=heading]")).toBeNull();
+    expect(foldPanel(row)?.querySelector("strong")?.textContent).toBe("sales");
+
+    click(title);
+    expect(title?.getAttribute("aria-expanded")).toBe("true");
+    expect(foldPanel(row)?.hasAttribute("hidden")).toBe(false);
+  });
+
+  test("keeps the text of a folded row on the page, hidden until the browser's search in the page finds it, which opens the row", async () => {
+    localStorage.setItem(KEY, "c1");
+    const summary = message("s1", "summary", text("We built a sales chart."));
+    const { el } = await chat({ state: { conversations: { c1: conversation("Sales", summary, message("u2", "user"), message("a2", "assistant")) } } });
+
+    const row = el.querySelector(".blockr-assistant-summary .blockr-assistant-fold");
+    expect(foldPanel(row)?.getAttribute("hidden")).toBe("until-found");
+    expect(foldPanel(row)?.textContent).toBe("We built a sales chart.");
+
+    // A browser fires beforematch on the hidden element where its search in
+    // the page finds a match, before it shows the match.
+    act(() => {
+      foldPanel(row)?.dispatchEvent(new Event("beforematch"));
+    });
+    expect(foldTitle(row)?.getAttribute("aria-expanded")).toBe("true");
+    expect(row?.hasAttribute("data-expanded")).toBe(true);
   });
 
   test("says at the transcript's end that the model writes a summary, which a turn waits for until it stops, and then shows the summary", async () => {
@@ -558,24 +606,27 @@ describe("the assistant's chat", () => {
     await settle();
 
     expect(el.querySelector(".blockr-assistant-compacting")).toBeNull();
-    expect(el.querySelector(".blockr-assistant-summary summary")?.textContent).toBe("Summary of the earlier messages");
+    expect(foldTitle(el.querySelector(".blockr-assistant-summary .blockr-assistant-fold"))?.textContent).toBe("Summary of the earlier messages");
     expect([...el.querySelectorAll(".blockr-assistant-user-text")].map((node) => node.textContent).at(-1)).toBe("How many blocks?");
     expect(el.querySelectorAll(".blockr-assistant-user-text")).toHaveLength(2);
   });
 
-  test("shows the model's reasoning as a row that folds, while the board stays open", async () => {
-    const { el } = await chat({ replies: [fauxAssistantMessage([fauxThinking("Counting the **blocks**."), fauxText("None.")])] });
+  test("shows the model's reasoning as a row that folds, marked while the model reasons, while the board stays open", async () => {
+    const { el, assistant } = await chat({ tokensPerSecond: 20, replies: [fauxAssistantMessage([fauxThinking("Counting the **blocks** on the board, one by one."), fauxText("None.")])] });
 
     await step(() => {
       type(field(el), "How many blocks?");
       press(field(el), "Enter");
     });
-    await until(() => el.querySelector(".blockr-assistant-reply .blockr-assistant-markdown") !== null && el.querySelector(".blockr-assistant-working") === null, "the reply");
+    await until(() => el.querySelector(".blockr-assistant-reasoning[data-running]") !== null, "the reasoning");
+    await until(() => assistant.turns.current() === undefined && el.querySelector(".blockr-assistant-reply .blockr-assistant-markdown") !== null, "the reply");
 
     const row = el.querySelector(".blockr-assistant-reasoning");
-    expect(row?.querySelector("summary")?.textContent).toBe("Reasoning");
-    expect(shownIcon(row?.querySelector("summary"))).toEqual(ChevronRight);
-    expect(row?.querySelector("strong")?.textContent).toBe("blocks");
+    expect(row?.hasAttribute("data-running")).toBe(false);
+    expect(foldTitle(row)?.textContent).toBe("Reasoning");
+    expect(shownIcon(foldTitle(row))).toEqual(ChevronRight);
+    expect(foldTitle(row)?.getAttribute("aria-expanded")).toBe("false");
+    expect(foldPanel(row)?.querySelector("strong")?.textContent).toBe("blocks");
     expect(el.querySelector(".blockr-assistant-reply")?.textContent).toContain("None.");
   });
 
@@ -972,7 +1023,15 @@ describe("the chat's tool calls", () => {
     expect(rows[0]?.querySelectorAll(".blockr-assistant-call")).toHaveLength(2);
     expect(rows.map((row) => row.getAttribute("data-state"))).toEqual(["done", "done"]);
     expect(rows.map((row) => shownIcon(row.querySelector(".blockr-assistant-tool-mark")))).toEqual([Check, Check]);
-    expect(rows[0]?.hasAttribute("open")).toBe(false);
+    expect(rows.map((row) => foldTitle(row)?.getAttribute("aria-expanded"))).toEqual(["false", "false"]);
+    expect(rows[0]?.querySelector("h1, h2, h3, h4, h5, h6, [role=heading]")).toBeNull();
+    // The mark of the state keeps its title, which the browser shows.
+    expect(rows[0]?.querySelector(".blockr-assistant-tool-mark")?.getAttribute("title")).toBe("Done");
+
+    click(foldTitle(rows[0]));
+    expect(foldTitle(rows[0])?.getAttribute("aria-expanded")).toBe("true");
+    expect(foldPanel(rows[0])?.hasAttribute("hidden")).toBe(false);
+    expect(foldTitle(rows[1])?.getAttribute("aria-expanded")).toBe("false");
   });
 
   test("mark a call whose result is an error as failed, and one without a result outside a turn as ended before it returned", async () => {
@@ -1230,6 +1289,75 @@ describe("the chat while a turn runs", () => {
   });
 });
 
+describe("the chat's tooltips", () => {
+  test("show blockr.ui's tooltip on Attach, the footer's button, the drawer's buttons, the stop button and the send button of a slash command", async () => {
+    localStorage.setItem(KEY, "c1");
+    const { el, assistant } = await chat({ state: { conversations: { c1: conversation("Sales", message("u1", "user")) } }, replies: [heldReply("A reply that the turn holds until it stops.").reply] });
+
+    expect(await tipOnFocus(el.querySelector<HTMLElement>(".blockr-assistant-attach") ?? el)).toBe("Attach files");
+    expect(await tipOnFocus(opener(el) ?? el)).toBe("Conversations");
+
+    act(() => {
+      type(field(el), "/undo");
+    });
+    expect(await tipOnFocus(el.querySelector<HTMLElement>("button.blockr-assistant-send") ?? el)).toBe("Send");
+    act(() => {
+      type(field(el), "");
+    });
+
+    const drawer = await openDrawer(el);
+    expect(await tipOnFocus(drawer.querySelector<HTMLElement>(".blockr-assistant-drawer-close") ?? el)).toBe("Close");
+    expect(await tipOnFocus(drawer.querySelector<HTMLElement>('[aria-label="Rename “Sales”"]') ?? el)).toBe("Rename");
+    expect(await tipOnFocus(drawer.querySelector<HTMLElement>('[aria-label="Delete “Sales”"]') ?? el)).toBe("Delete");
+    // Escape on a button of a row hides the tooltip first, and then closes the
+    // drawer, though the row hands no key on to the list.
+    await step(() => {
+      press(drawer.querySelector<HTMLElement>('[aria-label="Delete “Sales”"]') ?? drawer, "Escape");
+    });
+    expect(shownTip()).toBeNull();
+    expect(drawerShown(el)).toBe(true);
+    await step(() => {
+      press(drawer.querySelector<HTMLElement>('[aria-label="Delete “Sales”"]') ?? drawer, "Escape");
+    });
+    await settle();
+    expect(drawerShown(el)).toBe(false);
+
+    await step(() => {
+      type(field(el), "Count.");
+      press(field(el), "Enter");
+    });
+    await until(() => el.querySelector(".blockr-assistant-stop") !== null, "the stop button");
+    expect(await tipOnFocus(el.querySelector<HTMLElement>(".blockr-assistant-stop") ?? el)).toBe("Stop");
+
+    // Escape while a tooltip shows hides the tooltip alone, and the next
+    // Escape stops the turn.
+    await step(() => {
+      press(el.querySelector<HTMLElement>(".blockr-assistant-stop") ?? el, "Escape");
+    });
+    expect(shownTip()).toBeNull();
+    expect(assistant.turns.current()?.stopping).toBe(false);
+    await step(() => {
+      press(el.querySelector<HTMLElement>(".blockr-assistant-stop") ?? el, "Escape");
+    });
+    await until(() => assistant.turns.current() === undefined, "the turn to end");
+  });
+
+  test("show blockr.ui's tooltip on a sent file and on the button that closes its dialog, and keep the title of a block in an edit's row", async () => {
+    localStorage.setItem(KEY, "c1");
+    const parts: Part[] = [text("Look."), { type: "attachment", name: "plot.png", media_type: "image/png" }];
+    const { el, assistant } = await chat({ state: { conversations: { c1: conversation("Files", message("u1", "user", ...parts), message("a1", "assistant")) } } });
+    act(() => {
+      assistant.conversations.keep("c1", "u1", { files: [{ blob: new Blob([new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10])], { type: "image/png" }) }] });
+    });
+    await settle();
+
+    const sent = el.querySelector<HTMLElement>(".blockr-assistant-user .blockr-assistant-file");
+    expect(await tipOnFocus(sent ?? el)).toBe("Open plot.png");
+    click(sent);
+    expect(await tipOnFocus(fileDialog()?.querySelector<HTMLElement>(".blockr-assistant-file-view-close") ?? el)).toBe("Close");
+  });
+});
+
 describe("the chat's footer", () => {
   test("shows the tokens that the open conversation spent, input and output, and none on the greeting", async () => {
     localStorage.setItem(KEY, "c1");
@@ -1243,7 +1371,7 @@ describe("the chat's footer", () => {
     ]);
     expect([...(meter?.children ?? [])].map((item) => shownIcon(item))).toEqual([ArrowUp, ArrowDown]);
 
-    click(openDrawer(el).querySelector(".blockr-assistant-drawer-new"));
+    click((await openDrawer(el)).querySelector(".blockr-assistant-drawer-new"));
     expect(el.querySelector(".blockr-assistant-greeting")).not.toBeNull();
     expect([...(el.querySelector(".blockr-assistant-meter")?.children ?? [])].map((item) => item.textContent)).toEqual(["Input tokens: 0", "Output tokens: 0"]);
   });
@@ -1379,24 +1507,56 @@ describe("the chat's drawer of conversations", () => {
     };
     const { el } = await chat({ state });
 
-    const drawer = openDrawer(el);
-    expect(document.activeElement?.className).toBe("blockr-assistant-drawer-search");
-    expect([...drawer.querySelectorAll(".blockr-assistant-drawer-group h3")].map((heading) => heading.textContent)).toEqual(["Today", "Last 7 days", "Previous"]);
+    const drawer = await openDrawer(el);
+    const search = searchField(drawer);
+    if (search === null) throw new Error("The drawer draws no search.");
+    expect(document.activeElement).toBe(search);
+    expect(drawer.querySelector('[role="grid"]')?.getAttribute("aria-labelledby")).toBe(drawer.querySelector("h2")?.id);
+    expect([...drawer.querySelectorAll(".blockr-assistant-drawer-group-label")].map((label) => label.textContent)).toEqual(["Today", "Last 7 days", "Previous"]);
     expect(rows(drawer)).toEqual(["Sales today", "Regions", "Costs", "Old sales"]);
+    // A long title shows cut short, and keeps the whole title as its title.
+    expect(drawer.querySelector(".blockr-assistant-drawer-title")?.getAttribute("title")).toBe("Sales today");
 
-    const search = drawer.querySelector<HTMLInputElement>(".blockr-assistant-drawer-search");
     act(() => {
-      if (search === null) return;
       type(search, "SALES");
     });
     expect(rows(drawer)).toEqual(["Sales today", "Old sales"]);
+    act(() => {
+      type(search, "budget");
+    });
+    expect(rows(drawer)).toEqual([]);
+    expect(drawer.querySelector('[role="grid"]')?.textContent).toBe("No conversations found");
+  });
+
+  test("clears the search on Escape where it holds text, and closes on the next Escape", async () => {
+    const { el } = await chat({ state: { conversations: { c1: conversation("Sales", message("u1", "user")), c2: conversation("Costs", message("u2", "user")) } } });
+    const drawer = await openDrawer(el);
+    const search = searchField(drawer);
+    if (search === null) throw new Error("The drawer draws no search.");
+
+    act(() => {
+      type(search, "sales");
+    });
+    expect(rows(drawer)).toEqual(["Sales"]);
+    await step(() => {
+      press(search, "Escape");
+    });
+    expect(search.value).toBe("");
+    expect(rows(drawer)).toEqual(["Sales", "Costs"]);
+    expect(drawerShown(el)).toBe(true);
+
+    await step(() => {
+      press(search, "Escape");
+    });
+    await settle();
+    expect(drawerShown(el)).toBe(false);
   });
 
   test("shows over the chat, whose rest is inert meanwhile, and closes on Escape or a click beside it, giving the focus back to the footer's button", async () => {
     const { el } = await chat({ state: { conversations: { c1: conversation("Sales", message("u1", "user")) } } });
     const main = el.querySelector<HTMLElement>(".blockr-assistant-chat-main");
 
-    const drawer = openDrawer(el);
+    const drawer = await openDrawer(el);
     expect(shownIcon(opener(el))).toEqual(RotateCcwClock);
     expect(shownIcon(drawer.querySelector(".blockr-assistant-drawer-close"))).toEqual(X);
     expect(shownIcon(drawer.querySelector(".blockr-assistant-drawer-new"))).toEqual(Plus);
@@ -1404,30 +1564,51 @@ describe("the chat's drawer of conversations", () => {
     expect(drawer.querySelector('[role="dialog"]')?.getAttribute("aria-labelledby")).toBe(drawer.querySelector("h2")?.id);
     expect(main?.hasAttribute("inert")).toBe(true);
     await step(() => {
-      press(drawer.querySelector(".blockr-assistant-drawer-search") ?? drawer, "Escape");
+      press(searchField(drawer) ?? drawer, "Escape");
     });
     await settle();
     expect(drawerShown(el)).toBe(false);
     expect(main?.hasAttribute("inert")).toBe(false);
     expect(document.activeElement).toBe(opener(el));
 
-    click(openDrawer(el).querySelector(".blockr-assistant-drawer-scrim"));
+    click((await openDrawer(el)).querySelector(".blockr-assistant-drawer-scrim"));
     await settle();
     expect(drawerShown(el)).toBe(false);
     expect(document.activeElement).toBe(opener(el));
   });
 
-  test("opens the conversation that the user clicks, and closes", async () => {
+  test("opens the conversation that the user clicks, and closes, marking the open conversation's row as current", async () => {
+    localStorage.setItem(KEY, "c1");
     const state: AssistantState = { conversations: { c1: conversation("Sales", message("u1", "user", text("How are the sales?"))), c2: conversation("Costs", message("u2", "user", text("And the costs?"))) } };
     const { el } = await chat({ state });
 
-    const drawer = openDrawer(el);
-    click([...drawer.querySelectorAll(".blockr-assistant-drawer-select")].find((row) => row.textContent.includes("Costs")) ?? null);
+    const drawer = await openDrawer(el);
+    expect([...drawer.querySelectorAll('[role="row"][aria-current="true"]')].map((row) => row.querySelector(".blockr-assistant-drawer-title")?.textContent)).toEqual(["Sales"]);
+    click(drawerRow(drawer, "Costs"));
     await settle();
 
     expect(drawerShown(el)).toBe(false);
     expect(localStorage.getItem(KEY)).toBe("c2");
     expect(el.querySelector(".blockr-assistant-user-text")?.textContent).toBe("And the costs?");
+    expect((await openDrawer(el)).querySelector('[aria-current="true"] .blockr-assistant-drawer-title')?.textContent).toBe("Costs");
+  });
+
+  test("opens the conversation of the row that has the focus on Enter", async () => {
+    const state: AssistantState = { conversations: { c1: conversation("Sales", message("u1", "user", text("How are the sales?"))), c2: conversation("Costs", message("u2", "user", text("And the costs?"))) } };
+    const { el } = await chat({ state });
+
+    const drawer = await openDrawer(el);
+    const row = drawerRow(drawer, "Costs");
+    act(() => {
+      row?.focus();
+    });
+    await step(() => {
+      pressAndRelease(row ?? drawer, "Enter");
+    });
+    await settle();
+
+    expect(drawerShown(el)).toBe(false);
+    expect(localStorage.getItem(KEY)).toBe("c2");
   });
 
   test("starts a conversation from the greeting, with the picks of the one that was open, once the first message is sent", async () => {
@@ -1435,7 +1616,7 @@ describe("the chat's drawer of conversations", () => {
     const state: AssistantState = { conversations: { c1: { ...conversation("Sales", message("u1", "user")), model: "faux-2", thinking_level: "high" } } };
     const { el, assistant } = await chat({ state, models: ["faux-1", "faux-2"] });
 
-    const drawer = openDrawer(el);
+    const drawer = await openDrawer(el);
     click(drawer.querySelector(".blockr-assistant-drawer-new"));
     await settle();
 
@@ -1455,14 +1636,22 @@ describe("the chat's drawer of conversations", () => {
   });
 
   test("renames a conversation in its row on Enter, and keeps its title on Escape, with the drawer still open", async () => {
-    const { el, assistant, core } = await chat({ state: { conversations: { c1: conversation("Sales", message("u1", "user")) } } });
-    const drawer = openDrawer(el);
+    localStorage.setItem(KEY, "c2");
+    const at = (title: string, updated: string): Conversation => ({ ...conversation(title, message(`u-${title}`, "user")), updated });
+    const { el, assistant, core } = await chat({ state: { conversations: { c1: at("Sales", daysAgo(0)), c2: at("Costs", daysAgo(1)) } } });
+    const drawer = await openDrawer(el);
 
     click(drawer.querySelector('[aria-label="Rename “Sales”"]'));
     const field = renameField(drawer);
     expect(field?.value).toBe("Sales");
     await until(() => document.activeElement === field, "the focus in the field");
     expect([field?.selectionStart, field?.selectionEnd]).toEqual([0, "Sales".length]);
+    // The list moves the focus to no row as the user types, even where the
+    // key starts the title of another row.
+    await step(() => {
+      press(field ?? drawer, "c");
+    });
+    expect(document.activeElement).toBe(field);
     act(() => {
       if (field === null) return;
       type(field, "  Sales   by region ");
@@ -1474,20 +1663,24 @@ describe("the chat's drawer of conversations", () => {
 
     expect(inState(assistant).c1?.title).toBe("Sales by region");
     expect(core.store.canUndo()).toBe(false);
-    expect(rows(drawer)).toEqual(["Sales by region"]);
+    expect(rows(drawer)).toEqual(["Sales by region", "Costs"]);
+    // Enter in the field opens no conversation.
+    expect(drawerShown(el)).toBe(true);
+    expect(localStorage.getItem(KEY)).toBe("c2");
 
     click(drawer.querySelector('[aria-label="Rename “Sales by region”"]'));
+    await until(() => document.activeElement === renameField(drawer), "the focus in the field");
     await step(() => {
       press(renameField(drawer) ?? drawer, "Escape");
     });
     await settle();
-    expect(rows(drawer)).toEqual(["Sales by region"]);
+    expect(rows(drawer)).toEqual(["Sales by region", "Costs"]);
     expect(drawerShown(el)).toBe(true);
   });
 
   test("keeps a conversation's title once the field that renames it loses the focus", async () => {
     const { el, assistant } = await chat({ state: { conversations: { c1: conversation("Sales", message("u1", "user")) } } });
-    const drawer = openDrawer(el);
+    const drawer = await openDrawer(el);
 
     click(drawer.querySelector('[aria-label="Rename “Sales”"]'));
     const field = renameField(drawer);
@@ -1509,7 +1702,7 @@ describe("the chat's drawer of conversations", () => {
   test("deletes a conversation once the user confirms in its row, and the open one opens the greeting", async () => {
     localStorage.setItem(KEY, "c1");
     const { el, assistant } = await chat({ state: { conversations: { c1: conversation("Sales", message("u1", "user")), c2: conversation("Costs", message("u2", "user")) } } });
-    const drawer = openDrawer(el);
+    const drawer = await openDrawer(el);
     expect(shownIcon(drawer.querySelector('[aria-label="Rename “Sales”"]'))).toEqual(Pencil);
     expect(shownIcon(drawer.querySelector('[aria-label="Delete “Sales”"]'))).toEqual(Trash);
 
@@ -1538,9 +1731,11 @@ describe("the chat's drawer of conversations", () => {
     });
     await until(() => assistant.turns.current()?.conversation === "c2", "the turn in c2");
 
-    const drawer = openDrawer(el);
+    const drawer = await openDrawer(el);
     const marked = [...drawer.querySelectorAll(".blockr-assistant-drawer-row")].filter((row) => row.querySelector(".blockr-assistant-drawer-running") !== null);
     expect(marked.map((row) => row.querySelector(".blockr-assistant-drawer-title")?.textContent)).toEqual(["Costs"]);
+    // The mark takes no focus, so it keeps its title, which the browser shows.
+    expect(drawer.querySelector(".blockr-assistant-drawer-running")?.getAttribute("title")).toBe("A turn runs in this conversation");
 
     click(drawer.querySelector('[aria-label="Delete “Costs”"]'));
     click(drawer.querySelector(".blockr-assistant-drawer-confirm-yes"));
@@ -1746,7 +1941,7 @@ describe("the chat's slash commands", { timeout: 20_000 }, () => {
     await until(() => !assistant.compaction.writing("c1"), "the summary");
 
     expect(inState(assistant).c1?.messages.map((m) => m.role)).toEqual(["summary", "user", "assistant"]);
-    expect(el.querySelector(".blockr-assistant-summary summary")?.textContent).toBe("Summary of the earlier messages");
+    expect(foldTitle(el.querySelector(".blockr-assistant-summary .blockr-assistant-fold"))?.textContent).toBe("Summary of the earlier messages");
     expect(el.querySelectorAll(".blockr-assistant-user-text")).toHaveLength(1);
     expect(el.textContent).not.toContain("/compact");
     expect(assistant.turns.current()).toBeUndefined();
@@ -2030,15 +2225,19 @@ describe("the chat's text", () => {
 
   test("opens a link to another site only after a dialog, in a tab of its own", async () => {
     const opened = vi.spyOn(globalThis, "open").mockImplementation(() => null);
-    const { el, assistant } = await chat({ replies: [fauxAssistantMessage("See [the docs](https://example.org/docs).")] });
+    const { el, assistant } = await chat({ replies: [fauxAssistantMessage('See [the docs](https://example.org/docs "The docs of the board").')] });
 
     await step(() => {
       type(field(el), "Where?");
       press(field(el), "Enter");
     });
     await until(() => el.querySelector('.blockr-assistant-markdown[data-status="complete"] a') !== null && assistant.turns.current() === undefined, "the link");
-    const link = el.querySelector(".blockr-assistant-markdown a");
+    const link = el.querySelector<HTMLElement>(".blockr-assistant-markdown a");
+    expect(link?.getAttribute("href")).toBe("https://example.org/docs");
     expect(link?.getAttribute("target")).toBe("_blank");
+    expect(link?.getAttribute("rel")).toBe("noopener noreferrer");
+    // The title that Markdown gives the link shows as blockr.ui's tooltip.
+    expect(await tipOnFocus(link ?? el)).toBe("The docs of the board");
 
     click(link);
     // The dialog opens at the end of the page's body, outside the chat's
@@ -2103,9 +2302,10 @@ describe("the chat's attachments", () => {
     return [...el.querySelectorAll(".blockr-assistant-staged .blockr-assistant-file-name")].map((name) => name.textContent);
   }
 
-  // The files given, as the user picks them with the message field's button.
+  // The files given, as the user picks them with the message field's button,
+  // through the file input that the button opens.
   function pick(el: HTMLElement, ...files: File[]): void {
-    const input = el.querySelector<HTMLInputElement>(".blockr-assistant-picker");
+    const input = el.querySelector<HTMLInputElement>('.blockr-assistant-field input[type="file"]');
     if (input === null) throw new Error("The chat draws no file input.");
     Object.defineProperty(input, "files", { value: files, configurable: true });
     act(() => {
@@ -2184,16 +2384,58 @@ describe("the chat's attachments", () => {
     expect(Object.values(inState(assistant))[0]?.messages[0]?.parts).toEqual([{ type: "attachment", name: "sales.csv", media_type: "text/csv" }]);
   });
 
-  test("removes a staged file with its button", async () => {
-    const { el } = await chat();
+  // The tag of the staged file that has the name given.
+  function stagedTag(el: HTMLElement, name: string): HTMLElement | null {
+    const tags = [...el.querySelectorAll<HTMLElement>('.blockr-assistant-staged [role="row"]')];
+    return tags.find((tag) => tag.querySelector(".blockr-assistant-file-name")?.textContent === name) ?? null;
+  }
 
-    pick(el, png(), csv());
-    await until(() => staged(el).length === 2, "the staged files");
-    expect(shownIcon(el.querySelector('.blockr-assistant-file-remove[aria-label="Remove plot.png"]'))).toEqual(X);
-    click(el.querySelector('.blockr-assistant-file-remove[aria-label="Remove plot.png"]'));
-    await until(() => staged(el).length === 1, "the file to go");
+  test("opens the system's file picker from Attach, for the kinds of file that the field takes, and takes a file that the user picked before", async () => {
+    const { el } = await chat();
+    const opened = picking(csv());
+    const attach = el.querySelector<HTMLButtonElement>(".blockr-assistant-attach");
+
+    click(attach);
+    await until(() => staged(el).length === 1, "the picked file");
+    click(stagedTag(el, "sales.csv")?.querySelector('[slot="remove"]') ?? null);
+    await until(() => staged(el).length === 0, "the file to go");
+    click(attach);
+    await until(() => staged(el).length === 1, "the file picked again");
 
     expect(staged(el)).toEqual(["sales.csv"]);
+    // The file input sits beside the button, in the chat's element.
+    expect(opened).toEqual([
+      { accept: ACCEPT, connected: true },
+      { accept: ACCEPT, connected: true },
+    ]);
+    expect(el.querySelector('input[type="file"]')?.hasAttribute("multiple")).toBe(true);
+  });
+
+  test("shows the staged files as tags, each of which its button removes, or Delete where it has the focus", async () => {
+    const { el } = await chat();
+
+    pick(el, png(), csv(), pdf());
+    await until(() => staged(el).length === 3, "the staged files");
+    expect(el.querySelector('.blockr-assistant-staged [role="grid"]')?.getAttribute("aria-label")).toBe("Files to send");
+    // A tag shows a long name cut short, and keeps the whole name as its title.
+    expect(stagedTag(el, "plot.png")?.querySelector(".blockr-assistant-file-name")?.getAttribute("title")).toBe("plot.png");
+    expect(stagedTag(el, "plot.png")?.querySelector("img")?.getAttribute("src")).toMatch(/^blob:/);
+
+    const remove = stagedTag(el, "plot.png")?.querySelector<HTMLElement>('[slot="remove"]') ?? null;
+    expect(shownIcon(remove)).toEqual(X);
+    click(remove);
+    await until(() => staged(el).length === 2, "the file to go");
+    expect(staged(el)).toEqual(["sales.csv", "report.pdf"]);
+
+    const tag = stagedTag(el, "sales.csv");
+    act(() => {
+      tag?.focus();
+    });
+    await step(() => {
+      press(tag ?? el, "Delete");
+    });
+    await until(() => staged(el).length === 1, "the file to go");
+    expect(staged(el)).toEqual(["report.pdf"]);
   });
 
   test("leaves out a file that the field does not take, and a file that would pass the bound, and says why", async () => {

@@ -9,8 +9,8 @@
 //   each file that it holds, which a click opens large (./files.tsx).
 // - A turn shows as one reply (./messages.ts), whose pieces show in the order
 //   in which they came (./rows.ts): its text as Markdown, its reasoning as a
-//   row that folds, its tool calls as rows (./tools.tsx), and why it failed,
-//   where it failed.
+//   row that folds (./fold.tsx), its tool calls as rows (./tools.tsx), and
+//   why it failed, where it failed.
 // - A summary shows as one row, titled as a summary of the earlier messages,
 //   folded to its title and opening to its text, as the row of a tool call
 //   does (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.4.4#slash-commands).
@@ -24,6 +24,7 @@ import type { ReactElement, ReactNode } from "react";
 import { Button, Icon } from "@blockr/ui";
 import { useChat, useChatActions } from "./context.ts";
 import { SentFiles } from "./files.tsx";
+import { Fold } from "./fold.tsx";
 import { greetingOf } from "./greeting.ts";
 import { useBoard } from "./hooks.ts";
 import { libraries } from "./libraries.ts";
@@ -146,23 +147,29 @@ function Reply(): ReactElement {
 
 const TEXT = { Text: MarkdownText };
 
-// The model's reasoning, as a row that folds, as in today's chat.
+// The model's reasoning, as a row that folds, as in today's chat. Its element
+// carries data-running while the model reasons.
 function Reasoning({ text, running }: { readonly text: string; readonly running: boolean }): ReactElement {
   return (
-    <details className="blockr-assistant-reasoning" data-running={running ? "" : undefined}>
-      <summary>
-        <Chevron />
-        <span className="blockr-assistant-reasoning-label">Reasoning</span>
-      </summary>
+    <Fold
+      className="blockr-assistant-reasoning"
+      data-running={running ? "" : undefined}
+      title={
+        <>
+          <Chevron />
+          <span className="blockr-assistant-reasoning-label">Reasoning</span>
+        </>
+      }
+    >
       <div className="blockr-assistant-reasoning-text">
         <Markdown text={text} running={running} />
       </div>
-    </details>
+    </Fold>
   );
 }
 
-// The chevron before the title of a row that folds, which points down while
-// the row is open, as the stylesheet turns it.
+// The chevron before the title of the reasoning and of a summary, which points
+// down while the row is open, as the stylesheet turns it.
 function Chevron(): ReactElement {
   const { ChevronRight } = libraries();
   return (
@@ -178,15 +185,19 @@ function Summary(): ReactElement {
   const text = parts.flatMap((part) => (part.type === "text" ? [part.text] : [])).join("\n\n");
   return (
     <MessagePrimitive.Root className="blockr-assistant-summary">
-      <details>
-        <summary>
-          <Chevron />
-          Summary of the earlier messages
-        </summary>
+      <Fold
+        className="blockr-assistant-summary-row"
+        title={
+          <>
+            <Chevron />
+            Summary of the earlier messages
+          </>
+        }
+      >
         <div className="blockr-assistant-summary-text">
           <Markdown text={text} />
         </div>
-      </details>
+      </Fold>
     </MessagePrimitive.Root>
   );
 }

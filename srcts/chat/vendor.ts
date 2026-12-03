@@ -9,7 +9,6 @@
 
 export {
   AssistantRuntimeProvider,
-  AttachmentPrimitive,
   AuiIf,
   ComposerPrimitive,
   MessageNotSentError,
@@ -41,8 +40,8 @@ export { default as remarkGfm } from "remark-gfm";
 // - LoaderCircle, Check, X and Minus as the mark of a tool's row: while a call
 //   runs, once every call returned, where one failed, and where the turn ended
 //   before one returned (./tools.tsx).
-// - X on the button that removes a staged file, and on the button that closes
-//   the dialog of a file (./files.tsx).
+// - X on the button that closes the dialog of a file (./files.tsx). The tag of
+//   a staged file draws blockr.ui's own button that removes it.
 // - RotateCcwClock on the footer's button that opens the drawer of
 //   conversations, and ArrowUp and ArrowDown beside the tokens in and out
 //   (./footer.tsx).

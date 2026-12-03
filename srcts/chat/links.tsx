@@ -1,5 +1,8 @@
 // The links in the chat's text, which open in a tab of their own, so that the
 // page, which may hold a board that is not saved, stays as it is.
+// Each is a Link of blockr.ui, an <a> that keeps its href, so that the
+// browser offers what it offers for any link, such as copying it. The title
+// that Markdown gives a link shows as blockr.ui's tooltip (./tooltip.tsx).
 // A link that leads to another site opens only after a dialog, as in today's
 // chat (shinychat's ExternalLinkDialog.tsx at 6cb1417)
 // (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.4.4#the-message-field-and-a-turn):
@@ -15,8 +18,9 @@
 // (./chat.tsx).
 
 import type { ReactElement, ReactNode } from "react";
-import { Button, Dialog, Heading, Modal } from "@blockr/ui";
+import { Button, Dialog, Heading, Link, Modal } from "@blockr/ui";
 import { useChatActions } from "./context.ts";
+import { WithTooltip } from "./tooltip.tsx";
 
 // Whether the user chose to open every link without the dialog, which holds
 // until the page reloads.
@@ -33,23 +37,27 @@ export function leavesSite(href: string, page: string): boolean {
 }
 
 // A link in the chat's text, as Markdown gives it.
+// The click on a link that leads to another site opens the dialog in place of
+// the link. The link hears the click as it goes down to the link, before
+// React Aria does, and prevents its default, so that the browser opens no tab.
+// React Aria's Link takes no onClick of its own, which it calls deprecated.
 export function TextLink({ href, title, children }: { readonly href?: string | undefined; readonly title?: string | undefined; readonly children?: ReactNode }): ReactElement {
   const { openLink } = useChatActions();
-  return (
-    <a
+  const link = (
+    <Link
       href={href}
-      title={title}
       target="_blank"
       rel="noopener noreferrer"
-      onClick={(event) => {
+      onClickCapture={(event) => {
         if (href === undefined || always || !leavesSite(href, globalThis.location.href)) return;
         event.preventDefault();
         openLink(href);
       }}
     >
       {children}
-    </a>
+    </Link>
   );
+  return title === undefined || title === "" ? link : <WithTooltip tooltip={title}>{link}</WithTooltip>;
 }
 
 // The dialog before a link opens another site, open while `url` names the

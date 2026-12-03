@@ -5,9 +5,10 @@
  * which fills the element that a frontend gives mountPlugin(), and the
  * chat's dialogs, `.blockr-assistant-overlay`, which the modal of blockr.ui
  * draws in a portal at the end of the page's body.
- * The chat's buttons and fields are blockr.ui's, which take their colours,
- * borders and radii from the theme variables, while the chat sets their size
- * and type where the chat's rows need them.
+ * The chat's buttons, fields, lists and tags are blockr.ui's, which take their
+ * colours, borders and radii from the theme variables, while the chat sets
+ * their size and type where the chat's rows need them. Their tooltips are
+ * blockr.ui's too, which need no rule of the chat's.
  * The page holds blockr.ui's stylesheet from the start, and core appends this
  * stylesheet after it, so a rule of the chat's wins over a class of
  * blockr.ui's that sets the same property.
@@ -34,8 +35,8 @@
  *   popover-foreground.
  * - An outline or a divider reads border, the edge of a field reads input,
  *   and the focus ring reads ring.
- * - The links read primary-text. The send button reads primary, and its icon
- *   reads primary-foreground.
+ * - The links, which are blockr.ui's, read primary-text. The send button
+ *   reads primary, and its icon reads primary-foreground.
  * - An error takes the colours of destructive, a warning those of warning,
  *   and a message those of primary. Each draws its text in its -text, such as
  *   destructive-text.
@@ -177,7 +178,7 @@
 }
 
 /* What holds the focus takes the focus ring, as the fields of blockr.ui do. */
-:is(.blockr-assistant, .blockr-assistant-overlay) :is(button, summary, select, input):focus-visible {
+:is(.blockr-assistant, .blockr-assistant-overlay) :is(button, select, input):focus-visible {
   outline: 2px solid var(--bk-color-ring);
   outline-offset: 1px;
 }
@@ -242,9 +243,12 @@
  * A file that the user attached, in the message field or in a message that
  * the user sent: an image's thumbnail, or a badge with the file's extension,
  * then the file's name.
+ * A staged file is a tag of blockr.ui's, which ends with blockr.ui's button
+ * that removes it.
  * A sent file whose content the chat holds is a button, which opens it large,
  * and one whose content it lacks is a span, whose name is muted.
- * The button is blockr.ui's, drawn as the span is, so that both look alike.
+ * The tag and the button are blockr.ui's, drawn as the span is, so that all
+ * three look alike.
  */
 .blockr-assistant-file {
   display: inline-flex;
@@ -273,6 +277,19 @@ button.blockr-assistant-file {
 button.blockr-assistant-file:hover {
   background: var(--bk-color-accent);
   color: var(--bk-color-accent-foreground);
+}
+
+/*
+ * A tag's thumbnail and name sit in one element, which blockr.ui's tag cuts
+ * where the tag is too narrow, before its button.
+ */
+.blockr-assistant-file-content {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--bk-spacing) * 1.5);
+  min-width: 0;
+  max-width: 100%;
+  vertical-align: middle;
 }
 
 .blockr-assistant-file-thumb {
@@ -321,28 +338,6 @@ span.blockr-assistant-file .blockr-assistant-file-name {
   color: var(--bk-color-destructive-text);
 }
 
-/* The button that removes a file from the message field. */
-.blockr-assistant-file-remove {
-  display: inline-flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: calc(var(--bk-spacing) * 4);
-  height: calc(var(--bk-spacing) * 4);
-  margin-left: calc(var(--bk-spacing) * -0.5);
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  color: var(--bk-color-muted-foreground);
-  cursor: pointer;
-}
-
-.blockr-assistant-file-remove:hover {
-  background: var(--bk-color-accent);
-  color: var(--bk-color-accent-foreground);
-}
-
 /* A turn: plain prose, with its rows between the paragraphs. */
 .blockr-assistant-reply {
   display: flex;
@@ -380,10 +375,6 @@ span.blockr-assistant-file .blockr-assistant-file-name {
 
 .blockr-assistant-markdown li + li {
   margin-top: calc(var(--bk-spacing) * 0.5);
-}
-
-.blockr-assistant-markdown a {
-  color: var(--bk-color-primary-text);
 }
 
 .blockr-assistant-markdown blockquote {
@@ -474,34 +465,35 @@ span.blockr-assistant-file .blockr-assistant-file-name {
 
 /*
  * The rows that fold: the model's reasoning, each tool's calls and a summary.
- * Each is a row of 30px, which opens below its title.
+ * Each is a Disclosure of blockr.ui's, whose title is a quiet button of
+ * blockr.ui's, as wide as the row and 30px high, which opens the row below it.
  * The title is in the colour of the text, and its muted parts are elements of
  * their own, as the chevron and the reasoning's label are.
+ * It takes the fill of a hover while React Aria marks it hovered, as the
+ * button's own look does, which the chat's colour would override.
  */
-.blockr-assistant :is(.blockr-assistant-reasoning, .blockr-assistant-tool, .blockr-assistant-summary details) > summary {
+.blockr-assistant-fold-title {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: calc(var(--bk-spacing) * 0.5) calc(var(--bk-spacing) * 2);
+  width: 100%;
   min-height: calc(var(--bk-spacing) * 7.5);
   padding: calc(var(--bk-spacing) * 0.5) calc(var(--bk-spacing) * 3);
   border-radius: var(--bk-radius);
   font-size: var(--bk-text-xs);
-  list-style: none;
-  cursor: pointer;
+  line-height: 1.5;
+  text-align: left;
+  color: var(--bk-color-foreground);
   transition: background 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.blockr-assistant :is(.blockr-assistant-reasoning, .blockr-assistant-tool, .blockr-assistant-summary details) > summary::-webkit-details-marker {
-  display: none;
-}
-
-.blockr-assistant :is(.blockr-assistant-reasoning, .blockr-assistant-tool, .blockr-assistant-summary details) > summary:hover {
+.blockr-assistant-fold-title[data-hovered] {
   background: var(--bk-color-accent);
   color: var(--bk-color-accent-foreground);
 }
 
-.blockr-assistant :is(.blockr-assistant-reasoning, .blockr-assistant-tool, .blockr-assistant-summary details) > summary:hover :is(.blockr-assistant-chevron, .blockr-assistant-reasoning-label, .blockr-assistant-tool-count, .blockr-assistant-edit-commands, .blockr-assistant-block[data-removed]) {
+.blockr-assistant-fold-title[data-hovered] :is(.blockr-assistant-chevron, .blockr-assistant-reasoning-label, .blockr-assistant-tool-count, .blockr-assistant-edit-commands, .blockr-assistant-block[data-removed]) {
   color: var(--bk-color-accent-foreground);
 }
 
@@ -516,7 +508,7 @@ span.blockr-assistant-file .blockr-assistant-file-name {
   transition: transform 150ms cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.blockr-assistant :is(.blockr-assistant-reasoning, .blockr-assistant-summary details)[open] > summary > .blockr-assistant-chevron {
+.blockr-assistant-fold[data-expanded] > .blockr-assistant-fold-title > .blockr-assistant-chevron {
   transform: rotate(90deg);
 }
 
@@ -538,7 +530,7 @@ span.blockr-assistant-file .blockr-assistant-file-name {
   color: var(--bk-color-foreground);
 }
 
-.blockr-assistant-summary details > summary {
+.blockr-assistant-summary-row > .blockr-assistant-fold-title {
   font-weight: 500;
 }
 
@@ -588,7 +580,7 @@ span.blockr-assistant-file .blockr-assistant-file-name {
   color: var(--bk-color-destructive);
 }
 
-.blockr-assistant-tool[data-state="failed"] > summary .blockr-assistant-tool-title {
+.blockr-assistant-tool[data-state="failed"] > .blockr-assistant-fold-title .blockr-assistant-tool-title {
   color: var(--bk-color-destructive-text);
 }
 
@@ -873,6 +865,8 @@ span.blockr-assistant-file .blockr-assistant-file-name {
 /*
  * The field holds the files that it stages above a row of the button that
  * attaches files, the text, and the send or stop button.
+ * The tags of the staged files wrap onto more lines, one unit apart, as
+ * blockr.ui's tag group lays them out.
  * It is raised over the chat, with the edge of a field.
  * It is at least as high as its buttons, its padding above and below them and
  * its two borders.
@@ -893,12 +887,6 @@ span.blockr-assistant-file .blockr-assistant-file-name {
   display: flex;
   align-items: flex-end;
   gap: calc(var(--bk-spacing) * 1.5);
-}
-
-.blockr-assistant-staged {
-  display: flex;
-  flex-wrap: wrap;
-  gap: calc(var(--bk-spacing) * 1);
 }
 
 /*
@@ -1035,13 +1023,17 @@ span.blockr-assistant-file .blockr-assistant-file-name {
   cursor: pointer;
 }
 
-/* The button that attaches files draws as the text's muted colour alone. */
+/*
+ * The button that attaches files is a quiet button of blockr.ui's, which draws
+ * as the text's muted colour alone, and takes the fill of a hover while React
+ * Aria marks it hovered.
+ */
 .blockr-assistant-attach {
   background: transparent;
   color: var(--bk-color-muted-foreground);
 }
 
-.blockr-assistant-attach:hover {
+.blockr-assistant-attach[data-hovered] {
   background: var(--bk-color-accent);
   color: var(--bk-color-accent-foreground);
 }
@@ -1493,17 +1485,15 @@ span.blockr-assistant-file .blockr-assistant-file-name {
   font-size: var(--bk-text-sm);
 }
 
+/* The search is blockr.ui's search field, which takes the rest of the row. */
 .blockr-assistant-drawer-search {
   flex: 1 1 auto;
   min-width: 0;
-  min-height: calc(var(--bk-spacing) * 7.5);
-  padding: calc(var(--bk-spacing) * 0.5) calc(var(--bk-spacing) * 2);
-  border: 1px solid var(--bk-color-input);
-  border-radius: calc(var(--bk-radius) * 0.8);
-  background: transparent;
-  font: inherit;
-  font-size: var(--bk-text-sm);
-  color: inherit;
+}
+
+/* The search field of blockr.ui rings its whole box while its text holds the focus. */
+.blockr-assistant-drawer-search input:focus-visible {
+  outline: none;
 }
 
 /*
@@ -1520,78 +1510,57 @@ span.blockr-assistant-file .blockr-assistant-file-name {
   font-size: var(--bk-text-sm);
 }
 
-/* Scrolling the list scrolls nothing behind the drawer. */
+/*
+ * The list is blockr.ui's grid list, whose sections are the groups, each
+ * under its muted label, which blockr.ui's grid list draws as the heading of a
+ * section of blockr.ui's menu. It says that it is empty in muted text.
+ * The list lays the groups out in one column as wide as the list, so that a
+ * long title is cut short rather than widen the column past the drawer.
+ * Scrolling the list scrolls nothing behind the drawer.
+ */
 .blockr-assistant-drawer-list {
   flex: 1 1 auto;
+  grid-template-columns: minmax(0, 1fr);
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 
-.blockr-assistant-drawer-empty {
-  margin: calc(var(--bk-spacing) * 2) 0;
-  color: var(--bk-color-muted-foreground);
+.blockr-assistant-drawer-group + .blockr-assistant-drawer-group {
+  margin-top: calc(var(--bk-spacing) * 2);
 }
 
-.blockr-assistant-drawer-group h3 {
-  margin: calc(var(--bk-spacing) * 2) 0 calc(var(--bk-spacing) * 0.5);
-  font-size: var(--bk-text-xs);
-  font-weight: 500;
-  color: var(--bk-color-muted-foreground);
-}
-
-.blockr-assistant-drawer-group ul {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
+/*
+ * A row is an item of the grid list, which opens its conversation: the title,
+ * the mark of a turn that runs, when the conversation was updated, and the
+ * buttons. A row whose conversation the chat deletes draws at half its
+ * opacity, as blockr.ui's grid list draws a disabled item.
+ */
 .blockr-assistant-drawer-row {
   display: flex;
   align-items: center;
-  gap: calc(var(--bk-spacing) * 0.5);
+  gap: calc(var(--bk-spacing) * 1.5);
   min-height: calc(var(--bk-spacing) * 7.5);
+  padding: calc(var(--bk-spacing) * 0.5) calc(var(--bk-spacing) * 1) calc(var(--bk-spacing) * 0.5) calc(var(--bk-spacing) * 2);
   border-radius: calc(var(--bk-radius) * 0.8);
+  font-size: var(--bk-text-sm);
 }
 
 /*
  * The row under the pointer and the row of the open conversation take the
  * fill of a hover, and the colour of its text, their muted parts included.
+ * The title of the open conversation is of medium weight.
  */
-.blockr-assistant-drawer-row:hover,
-.blockr-assistant-drawer-row[data-open] {
+.blockr-assistant-drawer-row:is([data-hovered], [aria-current]) {
   background: var(--bk-color-accent);
   color: var(--bk-color-accent-foreground);
 }
 
-.blockr-assistant-drawer-row:is(:hover, [data-open]) :is(.blockr-assistant-drawer-time, .blockr-assistant-drawer-confirm) {
+.blockr-assistant-drawer-row:is([data-hovered], [aria-current]) :is(.blockr-assistant-drawer-time, .blockr-assistant-drawer-confirm) {
   color: var(--bk-color-accent-foreground);
 }
 
-.blockr-assistant-drawer-select {
-  display: flex;
-  flex: 1 1 auto;
-  align-items: center;
-  gap: calc(var(--bk-spacing) * 1.5);
-  min-width: 0;
-  min-height: calc(var(--bk-spacing) * 7.5);
-  padding: calc(var(--bk-spacing) * 0.5) calc(var(--bk-spacing) * 2);
-  border: 0;
-  border-radius: calc(var(--bk-radius) * 0.8);
-  background: none;
-  font: inherit;
-  font-size: var(--bk-text-sm);
-  text-align: start;
-  color: inherit;
-  cursor: pointer;
-}
-
-.blockr-assistant-drawer-select:disabled {
-  cursor: default;
-  opacity: 0.5;
-}
-
-.blockr-assistant-drawer-row[data-open] .blockr-assistant-drawer-select {
+.blockr-assistant-drawer-row[aria-current] .blockr-assistant-drawer-title {
   font-weight: 500;
 }
 
