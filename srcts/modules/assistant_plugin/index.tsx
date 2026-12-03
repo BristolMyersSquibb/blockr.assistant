@@ -19,28 +19,25 @@
 //   tells the model (../../prompt), and the turns (../../turns).
 // - Its `ui`, which every frontend places for the assistant, draws the chat
 //   (../../chat) in React, on the one copy of React that core puts on the
-//   page, in a root of its own. Its stylesheet, ./index.css, is bundled beside
-//   the module, where core finds it.
+//   page, in a root of its own, which reactModule() of core's React SDK
+//   mounts.
+//   Its stylesheet, ./index.css, is bundled beside the module, where core
+//   finds it.
 
-import type { JsonSchema, PluginClass, PluginModule } from "@blockr/core";
+import type { JsonSchema, PluginClass } from "@blockr/core";
+import { reactModule } from "@blockr/core/react";
 // The schema of the class's state is the file that the build writes for R,
 // beside the bundle.
 // eslint-disable-next-line no-restricted-imports
 import schema from "../../../inst/js/assistant_plugin.schema.json" with { type: "json" };
 import { openAssistant } from "../../assistant/index.ts";
-import { renderChat } from "../../chat/index.ts";
+import { Panel } from "../../chat/index.ts";
 import { assistantCommands } from "../../commands/index.ts";
 
 export const api = 1;
 
-const ui = {
-  render({ el, core }) {
-    return renderChat({ el, core });
-  },
-} satisfies PluginModule;
-
 export default {
-  ui,
+  ui: reactModule(Panel),
   // TypeScript gives the objects in the JSON's arrays properties that may be
   // undefined, which no Json has, so it does not take the schema for a Json,
   // though it is one.

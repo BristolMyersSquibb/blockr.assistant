@@ -1,3 +1,6 @@
+// srcts/modules/assistant_plugin/index.tsx
+import { reactModule } from "@blockr/core/react";
+
 // inst/js/assistant_plugin.schema.json
 var assistant_plugin_schema_default = {
   $schema: "http://json-schema.org/draft-07/schema#",
@@ -5264,8 +5267,6 @@ function nextAssistant(core) {
 
 // srcts/chat/panel.tsx
 import { useEffect as useEffect5, useState as useState7 } from "react";
-import { flushSync } from "react-dom";
-import { createRoot } from "react-dom/client";
 
 // srcts/chat/chat.tsx
 import { useCallback as useCallback2, useMemo as useMemo6, useRef as useRef2, useState as useState6 } from "react";
@@ -7266,20 +7267,11 @@ function textOf3(message2) {
 
 // srcts/chat/panel.tsx
 import { jsx as jsx14 } from "react/jsx-runtime";
-function renderChat({ el, core }) {
-  preloadCatalogs();
-  const root = createRoot(el);
-  flushSync(() => {
-    root.render(/* @__PURE__ */ jsx14(Panel, { core }));
-  });
-  return () => {
-    root.unmount();
-  };
-}
 function Panel({ core }) {
   const assistant = useAssistant(core);
   const loaded2 = useLibraries(core);
   const levels = useThinkingLevels2(assistant);
+  usePreloadedCatalogs();
   usePreloadedApi(assistant);
   return /* @__PURE__ */ jsx14("div", { className: "blockr-assistant", children: loaded2 === "failed" ? /* @__PURE__ */ jsx14("p", { className: "blockr-assistant-unloaded", children: "The chat could not load. Reload the page to try again." }) : loaded2 && levels && assistant !== void 0 ? /* @__PURE__ */ jsx14(Chat, { core, assistant }, assistantKey(assistant)) : null });
 }
@@ -7342,6 +7334,11 @@ function useThinkingLevels2(assistant) {
   return done;
 }
 var levelsLoaded = /* @__PURE__ */ new WeakSet();
+function usePreloadedCatalogs() {
+  useEffect5(() => {
+    preloadCatalogs();
+  }, []);
+}
 function usePreloadedApi(assistant) {
   useEffect5(() => {
     if (assistant === void 0) return;
@@ -7370,13 +7367,8 @@ function assistantKey(assistant) {
 
 // srcts/modules/assistant_plugin/index.tsx
 var api = 1;
-var ui = {
-  render({ el, core }) {
-    return renderChat({ el, core });
-  }
-};
 var assistant_plugin_default = {
-  ui,
+  ui: reactModule(Panel),
   // TypeScript gives the objects in the JSON's arrays properties that may be
   // undefined, which no Json has, so it does not take the schema for a Json,
   // though it is one.

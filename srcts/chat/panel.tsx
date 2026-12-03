@@ -2,12 +2,14 @@
 // element that a frontend gives mountPlugin(), in React, on the one copy of
 // React that core puts on the page, in a root of its own
 // (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.4.4#the-panel):
-// 1. The panel draws its root before render() returns. The root fills the
-//    element, and the chat sizes itself from it, as a container.
-// 2. It waits for the assistant of the open board, which the class's start
-//    opens, and for the chat's libraries, which the page imports as the chat
-//    first mounts (./libraries.ts).
-// 3. It has the page start to import pi's bundle as it draws its root, beside
+// 1. The class's `ui` is reactModule(Panel) of core's React SDK, which draws
+//    the panel's root before render() returns.
+//    The root fills the element, and the chat sizes itself from it, as a
+//    container.
+// 2. The panel waits for the assistant of the open board, which the class's
+//    start opens, and for the chat's libraries, which the page imports as the
+//    chat first mounts (./libraries.ts).
+// 3. It has the page start to import pi's bundle as it mounts, beside
 //    the libraries, since the bundle holds pi's catalogs (../loop). Once the
 //    assistant has read the deployment's base URL, it has the assistant load
 //    the catalogs, and waits until they have loaded, or failed to, so that the
@@ -23,8 +25,6 @@
 
 import { useEffect, useState } from "react";
 import type { ReactElement } from "react";
-import { flushSync } from "react-dom";
-import { createRoot } from "react-dom/client";
 import type { CoreApi } from "@blockr/core";
 import { assistantOf, nextAssistant } from "../assistant/index.ts";
 import type { Assistant } from "../assistant/index.ts";
@@ -32,22 +32,12 @@ import { preloadApi, preloadCatalogs } from "../loop/index.ts";
 import { Chat } from "./chat.tsx";
 import { librariesLoaded, loadLibraries } from "./libraries.ts";
 
-// Draws the chat in the element, and gives the function that removes it.
-export function renderChat({ el, core }: { readonly el: HTMLElement; readonly core: CoreApi }): () => void {
-  preloadCatalogs();
-  const root = createRoot(el);
-  flushSync(() => {
-    root.render(<Panel core={core} />);
-  });
-  return () => {
-    root.unmount();
-  };
-}
-
-function Panel({ core }: { readonly core: CoreApi }): ReactElement {
+// The panel, which the class's `ui` mounts with reactModule().
+export function Panel({ core }: { readonly core: CoreApi }): ReactElement {
   const assistant = useAssistant(core);
   const loaded = useLibraries(core);
   const levels = useThinkingLevels(assistant);
+  usePreloadedCatalogs();
   usePreloadedApi(assistant);
   return (
     <div className="blockr-assistant">
@@ -135,6 +125,14 @@ function useThinkingLevels(assistant: Assistant | undefined): boolean {
 // The assistants whose thinking levels have loaded the catalogs, or failed to,
 // so that a mount of the chat again draws it at once.
 const levelsLoaded = new WeakSet<Assistant>();
+
+// Has the page start to import pi's bundle, which holds pi's catalogs, as the
+// panel mounts.
+function usePreloadedCatalogs(): void {
+  useEffect(() => {
+    preloadCatalogs();
+  }, []);
+}
 
 // Has the page start to import pi's code for the API of the assistant's
 // deployment, once the assistant has read the deployment. Where the

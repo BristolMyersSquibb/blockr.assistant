@@ -1,13 +1,11 @@
 {
   "assistant_plugin.js": [
+    "@blockr/core/react",
     "@opentelemetry/api",
     "@blockr/core/ids",
     "react",
-    "react-dom",
-    "react-dom/client",
     "@blockr/ui",
-    "react/jsx-runtime",
-    "@blockr/core/react"
+    "react/jsx-runtime"
   ],
   "chat-043820b5.js": [
     "react",

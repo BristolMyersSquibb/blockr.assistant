@@ -2,4 +2,4 @@
 // frontend gives mountPlugin()
 // (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.4.4).
 
-export { renderChat } from "./panel.tsx";
+export { Panel } from "./panel.tsx";
