@@ -64,9 +64,8 @@
 // changed before the edit, of the same block, still reads as theirs.
 
 import type { Block, Board, CoreApi, Delta, Json, Link, Origin, Stack } from "@blockr/core";
-import { own } from "@blockr/core/util";
+import { jsonEqual, listing, own } from "@blockr/core/util";
 import { idForModel } from "../ids/index.ts";
-import { listed } from "../prompt/index.ts";
 import { assistantClassId, newId } from "../state/index.ts";
 import type { ConversationId, Message } from "../state/index.ts";
 import { cutText, readToolCap } from "../tools/index.ts";
@@ -430,8 +429,8 @@ function noteLines(held: Followed, board: Board): string[] {
 function groupLine({ action, label, who, ids, links }: Group): string {
   const one = ids.length === 1;
   const head = one ? label : `${label}s`;
-  const tail = links.length === 0 ? "" : `, with ${one ? "its" : "their"} ${links.length === 1 ? "link" : "links"} ${listed(links)}`;
-  return `- ${head} ${listed(ids)}${tail}: ${action} by ${who}.`;
+  const tail = links.length === 0 ? "" : `, with ${one ? "its" : "their"} ${links.length === 1 ? "link" : "links"} ${listing(links)}`;
+  return `- ${head} ${listing(ids)}${tail}: ${action} by ${who}.`;
 }
 
 // What differs of the entries of a kind that another origin touched, in the
@@ -474,14 +473,14 @@ function differenceOf<T>(shape: Shape<T>, id: string, touched: Touched, before: 
     changed.set(by, held);
   };
   for (const { key, word, read } of shape.properties) {
-    if ((touched.whole !== undefined || touched.properties.has(key)) && !sameJson(read(before), read(after))) differs(touched.properties.get(key), "properties", word);
+    if ((touched.whole !== undefined || touched.properties.has(key)) && !jsonEqual(read(before), read(after))) differs(touched.properties.get(key), "properties", word);
   }
   if (shape.args !== undefined) {
     const was = shape.args(before);
     const is = shape.args(after);
     const args = touched.whole === undefined ? [...touched.args.keys()] : [...new Set([...Object.keys(was), ...Object.keys(is)])];
     for (const arg of args) {
-      if (!sameJson(own(was, arg), own(is, arg))) differs(touched.args.get(arg), "args", arg);
+      if (!jsonEqual(own(was, arg), own(is, arg))) differs(touched.args.get(arg), "args", arg);
     }
   }
   if (changed.size === 0) return undefined;
@@ -491,25 +490,11 @@ function differenceOf<T>(shape: Shape<T>, id: string, touched: Touched, before: 
 // The properties and the args given, as a note names them, as in "name and
 // args n, cols".
 function named(properties: readonly string[], args: readonly string[]): string {
-  return listed([...properties, ...(args.length === 0 ? [] : [`${args.length === 1 ? "arg" : "args"} ${args.join(", ")}`])]);
+  return listing([...properties, ...(args.length === 0 ? [] : [`${args.length === 1 ? "arg" : "args"} ${args.join(", ")}`])]);
 }
 
 // The record without the entry under the key, or the record itself where it
 // holds none.
 function without<T>(record: Readonly<Record<string, T>>, key: string): Readonly<Record<string, T>> {
   return Object.hasOwn(record, key) ? Object.fromEntries(Object.entries(record).filter(([id]) => id !== key)) : record;
-}
-
-// Whether two values are the same JSON.
-function sameJson(a: Json | undefined, b: Json | undefined): boolean {
-  if (a === b) return true;
-  if (a === null || b === null || a === undefined || b === undefined || typeof a !== "object" || typeof b !== "object") return false;
-  if (Array.isArray(a) || Array.isArray(b)) {
-    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
-    const other: readonly Json[] = b;
-    return (a as readonly Json[]).every((item, index) => sameJson(item, other[index]));
-  }
-  const keys = Object.keys(a);
-  const other = b as Readonly<Record<string, Json>>;
-  return keys.length === Object.keys(other).length && keys.every((key) => Object.hasOwn(other, key) && sameJson((a as Readonly<Record<string, Json>>)[key], other[key]));
 }

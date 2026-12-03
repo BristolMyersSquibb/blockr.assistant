@@ -18,6 +18,7 @@
 // loop noted, and so on. The loop leaves a request that holds no PDF as it
 // is.
 
+import { isObject } from "@blockr/core/util";
 import { PDF } from "../attachments/index.ts";
 
 type Block = Readonly<Record<string, unknown>>;
@@ -31,7 +32,7 @@ const UNNAMED = "document.pdf";
 // The request with each PDF in the block of the API given for a file, named
 // by the names given in order, or undefined where the request holds no PDF.
 export function withFiles(api: string, payload: unknown, names: readonly string[]): unknown {
-  if (!isRecord(payload)) return undefined;
+  if (!isObject(payload)) return undefined;
   let next = 0;
   const name = (): string => names[next++] ?? UNNAMED;
   switch (api) {
@@ -54,9 +55,9 @@ function withBlocks(payload: Block, key: string, filed: (block: Block) => Block 
   if (!Array.isArray(items)) return undefined;
   const given = items as readonly unknown[];
   const next = given.map((item) => {
-    if (!isRecord(item) || item.role !== "user" || !Array.isArray(item.content)) return item;
+    if (!isObject(item) || item.role !== "user" || !Array.isArray(item.content)) return item;
     const blocks = item.content as readonly unknown[];
-    const content = blocks.map((block) => (isRecord(block) ? (filed(block) ?? block) : block));
+    const content = blocks.map((block) => (isObject(block) ? (filed(block) ?? block) : block));
     return content.some((block, index) => block !== blocks[index]) ? { ...item, content } : item;
   });
   return next.some((item, index) => item !== given[index]) ? { ...payload, [key]: next } : undefined;
@@ -64,7 +65,7 @@ function withBlocks(payload: Block, key: string, filed: (block: Block) => Block 
 
 function anthropicDocument(block: Block, name: () => string): Block | undefined {
   const source = block.source;
-  if (block.type !== "image" || !isRecord(source) || source.type !== "base64" || source.media_type !== PDF) return undefined;
+  if (block.type !== "image" || !isObject(source) || source.type !== "base64" || source.media_type !== PDF) return undefined;
   const mark = block.cache_control;
   return { type: "document", source: { type: "base64", media_type: PDF, data: source.data }, title: name(), ...(mark === undefined ? {} : { cache_control: mark }) };
 }
@@ -77,11 +78,7 @@ function responsesFile(block: Block, name: () => string): Block | undefined {
 
 function completionsFile(block: Block, name: () => string): Block | undefined {
   const image = block.image_url;
-  const url = isRecord(image) ? image.url : undefined;
+  const url = isObject(image) ? image.url : undefined;
   if (block.type !== "image_url" || typeof url !== "string" || !url.startsWith(PDF_URL)) return undefined;
   return { type: "file", file: { filename: name(), file_data: url } };
-}
-
-function isRecord(value: unknown): value is Block {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }

@@ -31,6 +31,8 @@
 // Behind that message, pi may add a message of the role system, which
 // carries the effort of the reply and holds no block.
 
+import { isObject } from "@blockr/core/util";
+
 // The text of pi's messages as pi sends it: without the halves of a surrogate
 // pair that stand alone, which pi takes out of every text, as its
 // sanitizeSurrogates() does.
@@ -55,10 +57,10 @@ interface Param {
 // move.
 export function markBeforeAppMessage(payload: unknown, text: string, api: string): unknown {
   const markable = MARKABLE.get(api);
-  if (markable === undefined || !isRecord(payload) || !Array.isArray(payload.messages)) return undefined;
+  if (markable === undefined || !isObject(payload) || !Array.isArray(payload.messages)) return undefined;
   const messages = payload.messages as readonly unknown[];
   let at = messages.length - 1;
-  while (at >= 0 && !(isRecord(messages[at]) && (messages[at] as Param).role === "user")) at -= 1;
+  while (at >= 0 && !(isObject(messages[at]) && (messages[at] as Param).role === "user")) at -= 1;
   const app = blocksOf(messages[at]);
   const marked = app?.length === 1 ? app[0] : undefined;
   if (marked?.type !== "text" || marked.text !== text.replace(LONE_SURROGATE, "") || marked.cache_control === undefined) {
@@ -85,12 +87,8 @@ export function markBeforeAppMessage(payload: unknown, text: string, api: string
 // The blocks of a message, those of a text in place of the text, or undefined
 // for what is no message.
 function blocksOf(message: unknown): readonly Block[] | undefined {
-  if (!isRecord(message)) return undefined;
+  if (!isObject(message)) return undefined;
   const { content } = message as Param;
   if (typeof content === "string") return [{ type: "text", text: content }];
-  return Array.isArray(content) && content.every(isRecord) ? content : undefined;
-}
-
-function isRecord(value: unknown): value is Block {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
+  return Array.isArray(content) && content.every(isObject) ? content : undefined;
 }

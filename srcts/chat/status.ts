@@ -12,6 +12,8 @@
 // through the jobs, in both modes
 // (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.7.2#the-defaults).
 
+import { own } from "@blockr/core/util";
+
 // How the dot of a status looks.
 export interface Dot {
   // Whether the dot is filled, or a ring.
@@ -37,7 +39,7 @@ export const DOTS: Readonly<Record<string, Dot>> = {
 
 // The dot of a status, or undefined for one that the table lacks.
 export function dotOf(status: string): Dot | undefined {
-  return Object.hasOwn(DOTS, status) ? DOTS[status] : undefined;
+  return own(DOTS, status);
 }
 
 // The colour of a dot, as CSS.

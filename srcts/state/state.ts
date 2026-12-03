@@ -12,7 +12,7 @@
 //   is left starts on a message that the user sent, or on a summary.
 
 import type { Board, CoreApi, PluginClassId } from "@blockr/core";
-import { isObject } from "@blockr/core/util";
+import { isObject, own } from "@blockr/core/util";
 import type { AssistantState, Conversation, ConversationId, Message, MessageId, ThinkingLevel, Usage } from "./types.ts";
 
 // The package of the assistant's plugin class, under which core registers the
@@ -45,7 +45,7 @@ export function assistantState(board: Board): AssistantState | undefined {
 // id, or undefined.
 export function findConversation(board: Board, id: ConversationId): Conversation | undefined {
   const conversations = assistantState(board)?.conversations;
-  return conversations !== undefined && Object.hasOwn(conversations, id) ? conversations[id] : undefined;
+  return conversations === undefined ? undefined : own(conversations, id);
 }
 
 // The JSON Pointer from the board's root to the segments given, inside the

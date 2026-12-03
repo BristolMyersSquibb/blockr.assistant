@@ -25,6 +25,7 @@
 //    only in assistant_model_settings_failed.
 
 import type { CoreApi, Json } from "@blockr/core";
+import { errorMessage, isObject } from "@blockr/core/util";
 import { heldError } from "../notifications/index.ts";
 import type { HeldError } from "../notifications/index.ts";
 import { failureMessage, sendUntilReplied } from "../requests/index.ts";
@@ -106,7 +107,7 @@ async function readSettings(core: Core, signal: AbortSignal, failed: HeldError):
   try {
     return settingsOf(answer);
   } catch (error) {
-    failed.raise(`${WITHOUT}, since ${error instanceof Error ? error.message : String(error)}`);
+    failed.raise(`${WITHOUT}, since ${errorMessage(error)}`);
     return NONE;
   }
 }
@@ -116,7 +117,7 @@ async function readSettings(core: Core, signal: AbortSignal, failed: HeldError):
 // settings, as for a model whose id the file names alone.
 function settingsOf(reply: Json | Blob): ReadonlyMap<string, ModelSettings> {
   if (reply === null) return NONE;
-  if (!isObject(reply)) throw new TypeError(`${FILE} gives ${shown(reply)}, where it gives each model's settings by the model's id.`);
+  if (reply instanceof Blob || !isObject(reply)) throw new TypeError(`${FILE} gives ${shown(reply)}, where it gives each model's settings by the model's id.`);
   return new Map(Object.entries(reply).map(([id, entry]) => [id, parseEntry(id, entry)]));
 }
 
@@ -187,10 +188,6 @@ function tokens(id: string, name: string, value: Json): number {
 
 function refused(id: string, name: string, value: Json, takes: string): TypeError {
   return new TypeError(`${FILE} gives the model ${id} the ${name} ${shown(value)}, where ${name} takes ${takes}.`);
-}
-
-function isObject(value: Json | Blob): value is Readonly<Record<string, Json>> {
-  return value !== null && typeof value === "object" && !Array.isArray(value) && !(value instanceof Blob);
 }
 
 // A value as the file gives it: the one value of an array of one, as R writes

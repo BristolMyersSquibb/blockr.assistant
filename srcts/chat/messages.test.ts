@@ -1,6 +1,7 @@
 // What the chat hands assistant-ui of a conversation (./messages.ts).
 
 import { describe, expect, test } from "vitest";
+import { own } from "@blockr/core/util";
 import type { Kept } from "../conversations/index.ts";
 import type { Message, Part } from "../state/index.ts";
 import type { Running } from "../turns/index.ts";
@@ -18,7 +19,7 @@ const result = (id: string, text = "[]", more: Partial<Extract<Part, { type: "to
 const note = (id: string): Message => message(id, "user", { type: "changes", text: "The user removed block b." });
 
 function keptBy(kept: Readonly<Record<string, Kept>>): (id: string) => Kept | undefined {
-  return (id) => (Object.hasOwn(kept, id) ? kept[id] : undefined);
+  return (id) => own(kept, id);
 }
 
 const none = keptBy({});

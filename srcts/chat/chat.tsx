@@ -91,6 +91,7 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import type { DragEvent, KeyboardEvent, ReactElement } from "react";
 import type { AppendMessage } from "@assistant-ui/react";
 import type { CoreApi } from "@blockr/core";
+import { asError, own } from "@blockr/core/util";
 import type { Assistant } from "../assistant/index.ts";
 import type { Picks } from "../conversations/index.ts";
 import type { Notes } from "../notes/index.ts";
@@ -186,7 +187,7 @@ export function Chat({ core, assistant }: { readonly core: CoreApi; readonly ass
 
   const logError = useCallback(
     (error: unknown): void => {
-      core.log("blockr.assistant").error(error instanceof Error ? error : new Error(String(error)));
+      core.log("blockr.assistant").error(asError(error));
     },
     [core],
   );
@@ -293,7 +294,7 @@ export function Chat({ core, assistant }: { readonly core: CoreApi; readonly ass
       } catch (error) {
         // The message did not enter the conversation, so assistant-ui puts its
         // text and its files back into the message field.
-        core.log("blockr.assistant").error(error instanceof Error ? error : new Error(String(error)));
+        core.log("blockr.assistant").error(asError(error));
         throw new MessageNotSentError("The message did not enter the conversation.");
       }
     },
@@ -308,7 +309,7 @@ export function Chat({ core, assistant }: { readonly core: CoreApi; readonly ass
       core,
       send: (text) => {
         send(text).catch((error: unknown) => {
-          core.log("blockr.assistant").error(error instanceof Error ? error : new Error(String(error)));
+          core.log("blockr.assistant").error(asError(error));
         });
       },
       runCommand,
@@ -322,7 +323,7 @@ export function Chat({ core, assistant }: { readonly core: CoreApi; readonly ass
           setFilesNote(await addFiles(composer, files));
         };
         adding.current = adding.current.then(add).catch((error: unknown) => {
-          core.log("blockr.assistant").error(error instanceof Error ? error : new Error(String(error)));
+          core.log("blockr.assistant").error(asError(error));
         });
       },
       openFile: setFile,
@@ -345,7 +346,7 @@ export function Chat({ core, assistant }: { readonly core: CoreApi; readonly ass
       compacting,
       waiting,
       history,
-      titleOf: (id) => (Object.hasOwn(all, id) ? all[id]?.title : undefined),
+      titleOf: (id) => own(all, id)?.title,
       filesNote,
       skills,
       commandNote,

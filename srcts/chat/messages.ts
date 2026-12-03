@@ -29,6 +29,7 @@
 // assistant-ui converts only what changed as a reply streams.
 
 import type { ThreadMessageLike } from "@assistant-ui/react";
+import { own } from "@blockr/core/util";
 import type { Kept, KeptFile, KeptImage } from "../conversations/index.ts";
 import type { Answered, Streamed } from "../loop/index.ts";
 import { isNote } from "../state/index.ts";
@@ -210,7 +211,7 @@ function resultsOf(turn: Turn): ReadonlyMap<string, { readonly result: ShownResu
     const images = turn.kept[index]?.images ?? {};
     for (const part of message.parts) {
       if (part.type !== "tool_result") continue;
-      const kept = Object.hasOwn(images, part.id) ? (images[part.id] ?? []) : [];
+      const kept = own(images, part.id) ?? [];
       results.set(part.id, { result: { text: part.text, images: kept, count: part.images ?? 0 }, error: part.error === true });
     }
   }

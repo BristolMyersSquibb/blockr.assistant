@@ -30,6 +30,7 @@
 // No read meets a failed list, since the chat then knows no skill to read.
 
 import type { CoreApi, Id, Json, PluginClassId, RegistryId } from "@blockr/core";
+import { isObject } from "@blockr/core/util";
 import { heldError } from "../notifications/index.ts";
 import { answeredText, answeredTexts, appPackages, failureMessage, sendUntilReplied } from "../requests/index.ts";
 import { assistantClassId } from "../state/index.ts";
@@ -134,7 +135,7 @@ function classIds(core: Pick<Core, "id">, fields: Readonly<Record<string, Json>>
     throw new TypeError(`R's reply to list_skills gives a skill's ${name} as ${JSON.stringify(given ?? null)}, where it gives a list of classes.`);
   }
   return (given as readonly Json[]).map((entry) => {
-    const record = entry !== null && typeof entry === "object" && !Array.isArray(entry) ? (entry as Readonly<Record<string, Json>>) : {};
+    const record = isObject(entry) ? entry : {};
     const pkg = record.package === null && name === "blocks" ? null : single(record.package);
     const id = single(record.id);
     if (pkg === undefined || id === undefined || Object.keys(record).length !== 2) {

@@ -8,5 +8,5 @@ export { createDescribe } from "./describe.ts";
 export type { PluginLines } from "./describe.ts";
 export { createPrompt } from "./prompt.ts";
 export type { Prompt, PromptOptions } from "./prompt.ts";
-export { createTemplate, fillTemplate, listed, SECTIONS, TEMPLATE } from "./template.ts";
+export { createTemplate, fillTemplate, SECTIONS, TEMPLATE } from "./template.ts";
 export type { Template } from "./template.ts";
