@@ -447,13 +447,18 @@ where the board does not fit its cap, that a request that names no
 block is most likely about the block that has focus, that a note says
 what others changed, and that what the user changed is what the user
 wants \cr
+Ids of classes, commands and board options \tab none \tab
+That the app names each block class, plugin class, command and board
+option by its package and its id, and that a text writes the two as
+\code{package::id} and a tool call as an object of the two \cr
 Statuses \tab none \tab
 What each status marker in the Board section means \cr
 Look, don't guess \tab none \tab
 That summaries are cut short, so it reads what it relies on rather
 than guessing \cr
 Edits \tab none \tab
-That ids never change, and that changing one needs the user's yes \cr
+That no edit changes the id of a block, a link or a stack, and that it
+asks the user before it removes one and adds it again under a new id \cr
 Plugins and board options \tab none \tab
 The app's plugins and the board options that its packages define,
 which do not change while the board is open \cr
