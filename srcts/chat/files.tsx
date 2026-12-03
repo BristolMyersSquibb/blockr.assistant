@@ -2,6 +2,11 @@
 // (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.4.4#attachments):
 // - The message field shows each file that it stages, an image as a
 //   thumbnail and any other file by its name, with a button that removes it.
+//   The files are the tags of a TagGroup of blockr.ui, which the arrow keys
+//   move through. Delete or Backspace removes the tag that has the focus, as
+//   its button does.
+//   A tag shows a long name cut short, and keeps the whole name as the title
+//   of the name (./tooltip.tsx).
 // - A message that the user sent shows each of its files in the same way.
 //   A click opens the file large in a dialog, as today's chat does
 //   (shinychat's AttachmentLightbox.tsx at 6cb1417): an image at its own
@@ -18,42 +23,53 @@
 // It keeps today's size, up to 960 pixels wide and the window's height less
 // 32 pixels, which is larger than blockr.ui's modal is otherwise.
 // A sent file whose content the chat holds is a Button of blockr.ui, which
-// opens the file.
+// opens the file. It shows blockr.ui's tooltip, which says that it opens the
+// file, as the dialog's close button shows one too (./tooltip.tsx).
 
 import { memo, useEffect, useMemo, useState } from "react";
 import type { ReactElement } from "react";
 import type { Attachment } from "@assistant-ui/react";
-import { Button, Dialog, Heading, Icon, Modal } from "@blockr/ui";
+import { Button, Dialog, Heading, Icon, Modal, Tag, TagGroup } from "@blockr/ui";
 import { kindOf, PDF } from "../attachments/index.ts";
 import type { KeptFile } from "../conversations/index.ts";
 import { useChatActions } from "./context.ts";
 import { libraries } from "./libraries.ts";
 import type { SentFile } from "./messages.ts";
+import { WithTooltip } from "./tooltip.tsx";
 
-// The files that the message field stages.
+// The files that the message field stages, as the tags of a TagGroup, which
+// remove a file from the field.
 export function StagedFiles(): ReactElement | null {
-  const { ComposerPrimitive, useAuiState } = libraries();
-  const staged = useAuiState(({ composer }) => composer.attachments.length);
-  if (staged === 0) return null;
+  const { useAui, useAuiState } = libraries();
+  const aui = useAui();
+  const staged = useAuiState(({ composer }) => composer.attachments);
+  if (staged.length === 0) return null;
   return (
-    <div className="blockr-assistant-staged">
-      <ComposerPrimitive.Attachments>{({ attachment }) => <StagedFile attachment={attachment} />}</ComposerPrimitive.Attachments>
-    </div>
+    <TagGroup
+      aria-label="Files to send"
+      className="blockr-assistant-staged"
+      items={staged}
+      onRemove={(keys) => {
+        for (const key of keys) void aui.composer.attachment({ id: String(key) }).remove();
+      }}
+    >
+      {(attachment) => <StagedFile attachment={attachment} />}
+    </TagGroup>
   );
 }
 
 function StagedFile({ attachment }: { readonly attachment: Attachment }): ReactElement {
-  const { AttachmentPrimitive, X } = libraries();
   const mediaType = attachment.contentType ?? attachment.file?.type ?? "";
   const url = useObjectUrl(kindOf(mediaType) === "image" ? attachment.file : undefined);
   return (
-    <AttachmentPrimitive.Root className="blockr-assistant-file" title={attachment.name}>
-      <FileMark name={attachment.name} mediaType={mediaType} url={url} />
-      <span className="blockr-assistant-file-name">{attachment.name}</span>
-      <AttachmentPrimitive.Remove className="blockr-assistant-file-remove" title={`Remove ${attachment.name}`} aria-label={`Remove ${attachment.name}`}>
-        <Icon icon={X} size={12} />
-      </AttachmentPrimitive.Remove>
-    </AttachmentPrimitive.Root>
+    <Tag id={attachment.id} textValue={attachment.name} className="blockr-assistant-file">
+      <span className="blockr-assistant-file-content">
+        <FileMark name={attachment.name} mediaType={mediaType} url={url} />
+        <span className="blockr-assistant-file-name" title={attachment.name}>
+          {attachment.name}
+        </span>
+      </span>
+    </Tag>
   );
 }
 
@@ -92,16 +108,18 @@ function Sent({ file }: { readonly file: SentFile }): ReactElement {
     );
   }
   return (
-    <Button
-      variant="secondary"
-      className="blockr-assistant-file"
-      onPress={() => {
-        openFile({ name: file.name, mediaType: file.media_type, content });
-      }}
-    >
-      {mark}
-      {name}
-    </Button>
+    <WithTooltip tooltip={`Open ${file.name}`}>
+      <Button
+        variant="secondary"
+        className="blockr-assistant-file"
+        onPress={() => {
+          openFile({ name: file.name, mediaType: file.media_type, content });
+        }}
+      >
+        {mark}
+        {name}
+      </Button>
+    </WithTooltip>
   );
 }
 
@@ -141,9 +159,11 @@ export const FileDialog = memo(function FileDialog({ file, onClose }: { readonly
           <Heading slot="title" level={2}>
             {file.name}
           </Heading>
-          <Button variant="quiet" className="blockr-assistant-file-view-close" aria-label="Close" onPress={onClose}>
-            <Icon icon={X} />
-          </Button>
+          <WithTooltip tooltip="Close">
+            <Button variant="quiet" className="blockr-assistant-file-view-close" aria-label="Close" onPress={onClose}>
+              <Icon icon={X} />
+            </Button>
+          </WithTooltip>
         </div>
         <div className="blockr-assistant-file-view-body">
           <FileView file={file} url={url} />

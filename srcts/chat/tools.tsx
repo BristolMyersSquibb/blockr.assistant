@@ -1,7 +1,8 @@
 // The rows of a reply's tool calls
 // (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.4.4#tool-calls).
 // A row shows the calls of a run to one tool (./rows.ts), folded to its title,
-// and opens to each call's args and result.
+// and opens to each call's args and result. It is a row that folds
+// (./fold.tsx), whose element carries the row's state in data-state.
 // - A call that runs shows as running.
 // - A call whose result is marked as an error shows as failed.
 // - A call that has no result and that the turn does not wait for, as in a
@@ -19,6 +20,7 @@ import { Icon } from "@blockr/ui";
 import { ENDED } from "../loop/index.ts";
 import { useChat, useChatActions } from "./context.ts";
 import { editView } from "./edit.ts";
+import { Fold } from "./fold.tsx";
 import { useBoard } from "./hooks.ts";
 import { libraries } from "./libraries.ts";
 import type { EditView, ReviewedBlock } from "./edit.ts";
@@ -49,19 +51,24 @@ function ToolRow({ row }: { readonly row: Row }): ReactElement {
   const edits = EDITS.has(row.tool) ? <Edits calls={row.calls} /> : null;
 
   return (
-    <details className="blockr-assistant-tool" data-state={state}>
-      <summary>
-        <StateMark state={state} />
-        <span className="blockr-assistant-tool-title">{toolTitle(row.tool)}</span>
-        {row.calls.length > 1 ? <span className="blockr-assistant-tool-count">{row.calls.length}</span> : null}
-        {edits}
-      </summary>
+    <Fold
+      className="blockr-assistant-tool"
+      data-state={state}
+      title={
+        <>
+          <StateMark state={state} />
+          <span className="blockr-assistant-tool-title">{toolTitle(row.tool)}</span>
+          {row.calls.length > 1 ? <span className="blockr-assistant-tool-count">{row.calls.length}</span> : null}
+          {edits}
+        </>
+      }
+    >
       <div className="blockr-assistant-tool-calls">
         {row.calls.map((call, index) => (
           <CallDetails key={call.id} call={call} state={states[index] ?? "done"} />
         ))}
       </div>
-    </details>
+    </Fold>
   );
 }
 
@@ -100,7 +107,9 @@ function Edits({ calls }: { readonly calls: readonly Call[] }): ReactElement {
   );
 }
 
-// A block of an edit's review, with its status dot.
+// A block of an edit's review, with its status dot. It keeps its title, which
+// names its status, since it takes no focus inside the row's title
+// (./tooltip.tsx).
 function Block({ block }: { readonly block: EditView["blocks"][number] }): ReactElement {
   const dot = block.status === undefined ? undefined : dotOf(block.status);
   const style = dot === undefined ? undefined : ({ "--blockr-assistant-dot": dotColor(dot) } as CSSProperties);
@@ -149,7 +158,7 @@ function Result({ call, state }: { readonly call: Call; readonly state: CallStat
 }
 
 // The mark of a row's state, an icon of Lucide's, which the stylesheet spins
-// while a call runs.
+// while a call runs. It keeps its title, as a block of the edit does.
 function StateMark({ state }: { readonly state: CallState }): ReactElement {
   const { Check, LoaderCircle, Minus, X } = libraries();
   const { icon, label } = {

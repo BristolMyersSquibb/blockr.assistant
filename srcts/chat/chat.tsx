@@ -368,11 +368,23 @@ export function Chat({ core, assistant }: { readonly core: CoreApi; readonly ass
     // the modal stops the Escape that closes it and prevents its default.
     // Escape in a pick of the footer closes its list alone, since the pick
     // prevents the default too.
+    // Escape while a tooltip shows hides the tooltip alone, since React Aria
+    // takes the key at the document before the chat hears it (./tooltip.tsx).
     event.preventDefault();
     turns.stop();
   };
 
-  // Files dropped anywhere on the chat go to the message field.
+  // Files dropped anywhere on the chat go to the message field, which shows an
+  // outline while the user drags files over the chat.
+  // The chat hears a drag that carries files alone, and leaves every other
+  // drag to the browser and the frontend, such as text that the user drags
+  // into the message field, or a panel's tab that the dock moves.
+  // So it takes no DropZone of blockr.ui. React Aria's DropZone, and the
+  // useDrop that it is built on, prevent the default of every drag event over
+  // their element and stop it there, whatever the user drags, and can tell
+  // what is dragged only by its media types, as text/plain for a text file
+  // and for text alike. Over the whole chat, the DropZone would also add a
+  // button to the order of Tab, which a click on the chat's text would focus.
   const dragOver = (event: DragEvent<HTMLDivElement>): void => {
     if (!event.dataTransfer.types.includes("Files")) return;
     event.preventDefault();

@@ -5268,7 +5268,7 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 
 // srcts/chat/chat.tsx
-import { useCallback as useCallback2, useMemo as useMemo6, useRef as useRef3, useState as useState6 } from "react";
+import { useCallback as useCallback2, useMemo as useMemo6, useRef as useRef2, useState as useState6 } from "react";
 
 // srcts/chat/attach.ts
 function attachmentAdapter() {
@@ -5330,7 +5330,7 @@ function stagedBytes(field) {
 
 // srcts/chat/composer.tsx
 import { useId, useLayoutEffect, useMemo as useMemo2, useRef, useState as useState2 } from "react";
-import { Button as Button2, Icon as Icon2 } from "@blockr/ui";
+import { Button as Button2, FileTrigger, Icon as Icon2 } from "@blockr/ui";
 
 // srcts/chat/context.ts
 import { createContext, useContext } from "react";
@@ -5349,13 +5349,13 @@ function useChat() {
 
 // srcts/chat/files.tsx
 import { memo, useEffect, useMemo, useState } from "react";
-import { Button, Dialog, Heading, Icon, Modal } from "@blockr/ui";
+import { Button, Dialog, Heading, Icon, Modal, Tag, TagGroup } from "@blockr/ui";
 
 // srcts/chat/libraries.ts
 var loading2;
 var loaded;
 function loadLibraries() {
-  loading2 ??= import("./chat-600f04d0.js").then(
+  loading2 ??= import("./chat-043820b5.js").then(
     (libraries2) => {
       loaded = libraries2;
       return libraries2;
@@ -5375,36 +5375,56 @@ function libraries() {
   return loaded;
 }
 
-// srcts/chat/files.tsx
+// srcts/chat/tooltip.tsx
+import { Tooltip, TooltipTrigger } from "@blockr/ui";
 import { jsx, jsxs } from "react/jsx-runtime";
-function StagedFiles() {
-  const { ComposerPrimitive, useAuiState } = libraries();
-  const staged = useAuiState(({ composer }) => composer.attachments.length);
-  if (staged === 0) return null;
-  return /* @__PURE__ */ jsx("div", { className: "blockr-assistant-staged", children: /* @__PURE__ */ jsx(ComposerPrimitive.Attachments, { children: ({ attachment }) => /* @__PURE__ */ jsx(StagedFile, { attachment }) }) });
-}
-function StagedFile({ attachment }) {
-  const { AttachmentPrimitive, X } = libraries();
-  const mediaType = attachment.contentType ?? attachment.file?.type ?? "";
-  const url = useObjectUrl(kindOf(mediaType) === "image" ? attachment.file : void 0);
-  return /* @__PURE__ */ jsxs(AttachmentPrimitive.Root, { className: "blockr-assistant-file", title: attachment.name, children: [
-    /* @__PURE__ */ jsx(FileMark, { name: attachment.name, mediaType, url }),
-    /* @__PURE__ */ jsx("span", { className: "blockr-assistant-file-name", children: attachment.name }),
-    /* @__PURE__ */ jsx(AttachmentPrimitive.Remove, { className: "blockr-assistant-file-remove", title: `Remove ${attachment.name}`, "aria-label": `Remove ${attachment.name}`, children: /* @__PURE__ */ jsx(Icon, { icon: X, size: 12 }) })
+function WithTooltip({ tooltip, children }) {
+  return /* @__PURE__ */ jsxs(TooltipTrigger, { children: [
+    children,
+    /* @__PURE__ */ jsx(Tooltip, { children: tooltip })
   ] });
 }
+
+// srcts/chat/files.tsx
+import { jsx as jsx2, jsxs as jsxs2 } from "react/jsx-runtime";
+function StagedFiles() {
+  const { useAui, useAuiState } = libraries();
+  const aui = useAui();
+  const staged = useAuiState(({ composer }) => composer.attachments);
+  if (staged.length === 0) return null;
+  return /* @__PURE__ */ jsx2(
+    TagGroup,
+    {
+      "aria-label": "Files to send",
+      className: "blockr-assistant-staged",
+      items: staged,
+      onRemove: (keys2) => {
+        for (const key of keys2) void aui.composer.attachment({ id: String(key) }).remove();
+      },
+      children: (attachment) => /* @__PURE__ */ jsx2(StagedFile, { attachment })
+    }
+  );
+}
+function StagedFile({ attachment }) {
+  const mediaType = attachment.contentType ?? attachment.file?.type ?? "";
+  const url = useObjectUrl(kindOf(mediaType) === "image" ? attachment.file : void 0);
+  return /* @__PURE__ */ jsx2(Tag, { id: attachment.id, textValue: attachment.name, className: "blockr-assistant-file", children: /* @__PURE__ */ jsxs2("span", { className: "blockr-assistant-file-content", children: [
+    /* @__PURE__ */ jsx2(FileMark, { name: attachment.name, mediaType, url }),
+    /* @__PURE__ */ jsx2("span", { className: "blockr-assistant-file-name", title: attachment.name, children: attachment.name })
+  ] }) });
+}
 function SentFiles({ files }) {
-  return /* @__PURE__ */ jsx("ul", { className: "blockr-assistant-files", children: files.map((file, index) => /* @__PURE__ */ jsx("li", { children: /* @__PURE__ */ jsx(Sent, { file }) }, index)) });
+  return /* @__PURE__ */ jsx2("ul", { className: "blockr-assistant-files", children: files.map((file, index) => /* @__PURE__ */ jsx2("li", { children: /* @__PURE__ */ jsx2(Sent, { file }) }, index)) });
 }
 function Sent({ file }) {
   const { openFile } = useChatActions();
   const content = file.file !== void 0 && !("refused" in file.file) ? file.file : void 0;
   const url = useObjectUrl(content !== void 0 && kindOf(file.media_type) === "image" ? content.blob : void 0);
-  const mark = /* @__PURE__ */ jsx(FileMark, { name: file.name, mediaType: file.media_type, url });
-  const name = /* @__PURE__ */ jsx("span", { className: "blockr-assistant-file-name", children: file.name });
+  const mark = /* @__PURE__ */ jsx2(FileMark, { name: file.name, mediaType: file.media_type, url });
+  const name = /* @__PURE__ */ jsx2("span", { className: "blockr-assistant-file-name", children: file.name });
   if (content === void 0) {
     const refused2 = file.file !== void 0 && "refused" in file.file;
-    return /* @__PURE__ */ jsxs(
+    return /* @__PURE__ */ jsxs2(
       "span",
       {
         className: "blockr-assistant-file",
@@ -5413,12 +5433,12 @@ function Sent({ file }) {
         children: [
           mark,
           name,
-          refused2 ? /* @__PURE__ */ jsx("span", { className: "blockr-assistant-file-note", children: "Refused" }) : null
+          refused2 ? /* @__PURE__ */ jsx2("span", { className: "blockr-assistant-file-note", children: "Refused" }) : null
         ]
       }
     );
   }
-  return /* @__PURE__ */ jsxs(
+  return /* @__PURE__ */ jsx2(WithTooltip, { tooltip: `Open ${file.name}`, children: /* @__PURE__ */ jsxs2(
     Button,
     {
       variant: "secondary",
@@ -5431,17 +5451,17 @@ function Sent({ file }) {
         name
       ]
     }
-  );
+  ) });
 }
 function FileMark({ name, mediaType, url }) {
-  if (url !== void 0) return /* @__PURE__ */ jsx("img", { className: "blockr-assistant-file-thumb", src: url, alt: "" });
-  return /* @__PURE__ */ jsx("span", { className: "blockr-assistant-file-badge", children: badgeOf(name, mediaType) });
+  if (url !== void 0) return /* @__PURE__ */ jsx2("img", { className: "blockr-assistant-file-thumb", src: url, alt: "" });
+  return /* @__PURE__ */ jsx2("span", { className: "blockr-assistant-file-badge", children: badgeOf(name, mediaType) });
 }
 var FileDialog = memo(function FileDialog2({ file, onClose }) {
   const url = useObjectUrl(file === void 0 || kindOf(file.mediaType) === "text" ? void 0 : file.content.blob);
   if (file === void 0) return null;
   const { X } = libraries();
-  return /* @__PURE__ */ jsx(
+  return /* @__PURE__ */ jsx2(
     Modal,
     {
       isOpen: true,
@@ -5450,22 +5470,22 @@ var FileDialog = memo(function FileDialog2({ file, onClose }) {
         if (!isOpen) onClose();
       },
       className: "blockr-assistant-overlay blockr-assistant-file-dialog",
-      children: /* @__PURE__ */ jsxs(Dialog, { className: "blockr-assistant-file-view", children: [
-        /* @__PURE__ */ jsxs("div", { className: "blockr-assistant-file-view-head", children: [
-          /* @__PURE__ */ jsx(Heading, { slot: "title", level: 2, children: file.name }),
-          /* @__PURE__ */ jsx(Button, { variant: "quiet", className: "blockr-assistant-file-view-close", "aria-label": "Close", onPress: onClose, children: /* @__PURE__ */ jsx(Icon, { icon: X }) })
+      children: /* @__PURE__ */ jsxs2(Dialog, { className: "blockr-assistant-file-view", children: [
+        /* @__PURE__ */ jsxs2("div", { className: "blockr-assistant-file-view-head", children: [
+          /* @__PURE__ */ jsx2(Heading, { slot: "title", level: 2, children: file.name }),
+          /* @__PURE__ */ jsx2(WithTooltip, { tooltip: "Close", children: /* @__PURE__ */ jsx2(Button, { variant: "quiet", className: "blockr-assistant-file-view-close", "aria-label": "Close", onPress: onClose, children: /* @__PURE__ */ jsx2(Icon, { icon: X }) }) })
         ] }),
-        /* @__PURE__ */ jsx("div", { className: "blockr-assistant-file-view-body", children: /* @__PURE__ */ jsx(FileView, { file, url }) })
+        /* @__PURE__ */ jsx2("div", { className: "blockr-assistant-file-view-body", children: /* @__PURE__ */ jsx2(FileView, { file, url }) })
       ] })
     }
   );
 });
 function FileView({ file, url }) {
   const kind = kindOf(file.mediaType);
-  if (kind === "text") return /* @__PURE__ */ jsx(FileText, { file: file.content.blob });
+  if (kind === "text") return /* @__PURE__ */ jsx2(FileText, { file: file.content.blob });
   if (url === void 0) return null;
-  if (kind === "image") return /* @__PURE__ */ jsx("img", { className: "blockr-assistant-file-image", src: url, alt: file.name });
-  return /* @__PURE__ */ jsx("iframe", { className: "blockr-assistant-file-pdf", src: url, title: file.name });
+  if (kind === "image") return /* @__PURE__ */ jsx2("img", { className: "blockr-assistant-file-image", src: url, alt: file.name });
+  return /* @__PURE__ */ jsx2("iframe", { className: "blockr-assistant-file-pdf", src: url, title: file.name });
 }
 function FileText({ file }) {
   const [read, setRead] = useState(void 0);
@@ -5479,7 +5499,7 @@ function FileText({ file }) {
     };
   }, [file]);
   if (read?.file !== file) return null;
-  return /* @__PURE__ */ jsx("pre", { className: "blockr-assistant-file-text", children: read.text === "" ? "(The file is empty.)" : read.text });
+  return /* @__PURE__ */ jsx2("pre", { className: "blockr-assistant-file-text", children: read.text === "" ? "(The file is empty.)" : read.text });
 }
 function useObjectUrl(blob) {
   const url = useMemo(() => blob === void 0 || typeof URL.createObjectURL !== "function" ? void 0 : URL.createObjectURL(blob), [blob]);
@@ -5544,8 +5564,9 @@ function callable(skills) {
 }
 
 // srcts/chat/composer.tsx
-import { jsx as jsx2, jsxs as jsxs2 } from "react/jsx-runtime";
+import { jsx as jsx3, jsxs as jsxs3 } from "react/jsx-runtime";
 var PLACEHOLDER = "Ask about your board";
+var ACCEPTED = ACCEPT.split(",");
 var FIRST = { text: "", index: 0 };
 function Composer() {
   const { ArrowUp, ComposerPrimitive, Paperclip, Square, useAui, useAuiState } = libraries();
@@ -5554,7 +5575,6 @@ function Composer() {
   const aui = useAui();
   const text3 = useAuiState(({ composer }) => composer.text);
   const field = useRef(null);
-  const picker = useRef(null);
   const list = useRef(null);
   const [recalled, setRecalled] = useState2(void 0);
   const listId = useId();
@@ -5664,13 +5684,13 @@ function Composer() {
   const sendLabel = noKey ? "Sends once you enter your key" : turnLabel;
   const commandWaits = command2 !== void 0 && waits(command2, { running: running !== void 0, noKey });
   const commandLabel = !commandWaits ? "Send" : running === void 0 ? "Sends once you enter your key" : turnLabel;
-  return /* @__PURE__ */ jsxs2(ComposerPrimitive.Root, { className: "blockr-assistant-composer", children: [
-    waitsFor === void 0 ? null : /* @__PURE__ */ jsxs2("p", { className: "blockr-assistant-composer-note", children: [
+  return /* @__PURE__ */ jsxs3(ComposerPrimitive.Root, { className: "blockr-assistant-composer", children: [
+    waitsFor === void 0 ? null : /* @__PURE__ */ jsxs3("p", { className: "blockr-assistant-composer-note", children: [
       "A turn runs in \u201C",
       waitsFor,
       "\u201D."
     ] }),
-    listed3 === void 0 ? null : /* @__PURE__ */ jsx2(
+    listed3 === void 0 ? null : /* @__PURE__ */ jsx3(
       "ul",
       {
         ref: list,
@@ -5681,7 +5701,7 @@ function Composer() {
         onMouseDown: (event) => {
           event.preventDefault();
         },
-        children: listed3.length === 0 ? /* @__PURE__ */ jsx2("li", { className: "blockr-assistant-commands-none", role: "presentation", children: "No matching commands" }) : listed3.map((each, i) => /* @__PURE__ */ jsxs2(
+        children: listed3.length === 0 ? /* @__PURE__ */ jsx3("li", { className: "blockr-assistant-commands-none", role: "presentation", children: "No matching commands" }) : listed3.map((each, i) => /* @__PURE__ */ jsxs3(
           "li",
           {
             id: optionId(each.name),
@@ -5695,51 +5715,33 @@ function Composer() {
               setHighlighted({ text: text3, index: i });
             },
             children: [
-              /* @__PURE__ */ jsxs2("span", { className: "blockr-assistant-command-name", children: [
+              /* @__PURE__ */ jsxs3("span", { className: "blockr-assistant-command-name", children: [
                 "/",
                 each.name
               ] }),
-              /* @__PURE__ */ jsx2("span", { className: "blockr-assistant-command-description", children: each.description })
+              /* @__PURE__ */ jsx3("span", { className: "blockr-assistant-command-description", children: each.description })
             ]
           },
           each.name
         ))
       }
     ),
-    /* @__PURE__ */ jsxs2("div", { className: "blockr-assistant-field", children: [
-      /* @__PURE__ */ jsx2(StagedFiles, {}),
-      /* @__PURE__ */ jsxs2("div", { className: "blockr-assistant-field-row", children: [
-        /* @__PURE__ */ jsx2(
-          "input",
+    /* @__PURE__ */ jsxs3("div", { className: "blockr-assistant-field", children: [
+      /* @__PURE__ */ jsx3(StagedFiles, {}),
+      /* @__PURE__ */ jsxs3("div", { className: "blockr-assistant-field-row", children: [
+        /* @__PURE__ */ jsx3(
+          FileTrigger,
           {
-            ref: picker,
-            type: "file",
-            className: "blockr-assistant-picker",
-            multiple: true,
-            accept: ACCEPT,
-            hidden: true,
-            tabIndex: -1,
-            onChange: (event) => {
-              const files = [...event.currentTarget.files ?? []];
-              event.currentTarget.value = "";
+            acceptedFileTypes: ACCEPTED,
+            allowsMultiple: true,
+            onSelect: (picked3) => {
+              const files = [...picked3 ?? []];
               if (files.length > 0) addFiles2(files);
-            }
-          }
-        ),
-        /* @__PURE__ */ jsx2(
-          "button",
-          {
-            type: "button",
-            className: "blockr-assistant-attach",
-            title: "Attach files",
-            "aria-label": "Attach files",
-            onClick: () => {
-              picker.current?.click();
             },
-            children: /* @__PURE__ */ jsx2(Icon2, { icon: Paperclip })
+            children: /* @__PURE__ */ jsx3(WithTooltip, { tooltip: "Attach files", children: /* @__PURE__ */ jsx3(Button2, { variant: "quiet", className: "blockr-assistant-attach", "aria-label": "Attach files", children: /* @__PURE__ */ jsx3(Icon2, { icon: Paperclip }) }) })
           }
         ),
-        /* @__PURE__ */ jsx2(
+        /* @__PURE__ */ jsx3(
           ComposerPrimitive.Input,
           {
             asChild: true,
@@ -5758,10 +5760,10 @@ function Composer() {
             addAttachmentOnPaste: false,
             submitMode: "enter",
             cancelOnEscape: false,
-            children: /* @__PURE__ */ jsx2("textarea", { ref: field, rows: 1 })
+            children: /* @__PURE__ */ jsx3("textarea", { ref: field, rows: 1 })
           }
         ),
-        runsHere && running !== void 0 ? /* @__PURE__ */ jsx2(
+        runsHere && running !== void 0 ? /* @__PURE__ */ jsx3(WithTooltip, { tooltip: running.stopping ? "Stopping" : "Stop", children: /* @__PURE__ */ jsx3(
           Button2,
           {
             variant: "primary",
@@ -5769,9 +5771,9 @@ function Composer() {
             isPending: running.stopping,
             "aria-label": running.stopping ? "Stopping" : "Stop",
             onPress: stop,
-            children: /* @__PURE__ */ jsx2(Icon2, { icon: Square })
+            children: /* @__PURE__ */ jsx3(Icon2, { icon: Square })
           }
-        ) : command2 !== void 0 ? /* @__PURE__ */ jsx2(
+        ) }) : command2 !== void 0 ? /* @__PURE__ */ jsx3(WithTooltip, { tooltip: commandLabel, children: /* @__PURE__ */ jsx3(
           Button2,
           {
             variant: "primary",
@@ -5781,30 +5783,28 @@ function Composer() {
             onPress: () => {
               run(command2, text3);
             },
-            children: /* @__PURE__ */ jsx2(Icon2, { icon: ArrowUp })
+            children: /* @__PURE__ */ jsx3(Icon2, { icon: ArrowUp })
           }
-        ) : /* @__PURE__ */ jsx2(ComposerPrimitive.Send, { className: "blockr-assistant-send", title: sendLabel, "aria-label": sendLabel, children: /* @__PURE__ */ jsx2(Icon2, { icon: ArrowUp }) })
+        ) }) : /* @__PURE__ */ jsx3(ComposerPrimitive.Send, { className: "blockr-assistant-send", title: sendLabel, "aria-label": sendLabel, children: /* @__PURE__ */ jsx3(Icon2, { icon: ArrowUp }) })
       ] })
     ] }),
-    filesNote === void 0 ? null : /* @__PURE__ */ jsx2("p", { className: "blockr-assistant-files-note", role: "status", children: filesNote }),
-    commandNote === void 0 ? null : /* @__PURE__ */ jsx2("p", { className: "blockr-assistant-command-note", role: "status", children: commandNote })
+    filesNote === void 0 ? null : /* @__PURE__ */ jsx3("p", { className: "blockr-assistant-files-note", role: "status", children: filesNote }),
+    commandNote === void 0 ? null : /* @__PURE__ */ jsx3("p", { className: "blockr-assistant-command-note", role: "status", children: commandNote })
   ] });
 }
 
 // srcts/chat/drawer.tsx
-import { useEffect as useEffect2, useId as useId2, useMemo as useMemo3, useRef as useRef2, useState as useState3 } from "react";
-import { Button as Button3, Icon as Icon3, TextField } from "@blockr/ui";
-import { jsx as jsx3, jsxs as jsxs3 } from "react/jsx-runtime";
+import { useEffect as useEffect2, useId as useId2, useMemo as useMemo3, useState as useState3 } from "react";
+import { Button as Button3, GridList, GridListHeader, GridListItem, GridListSection, Icon as Icon3, SearchField, TextField } from "@blockr/ui";
+import { Fragment, jsx as jsx4, jsxs as jsxs4 } from "react/jsx-runtime";
 var DAY = 24 * 60 * 60 * 1e3;
 function Drawer(props) {
   const { onClose, opener, conversations, open: open2, running } = props;
   const { Plus, X } = libraries();
-  const search = useRef2(null);
   const heading = useId2();
   const [query, setQuery] = useState3("");
   useEffect2(() => {
     const button = opener.current;
-    search.current?.focus();
     return () => {
       button?.focus();
     };
@@ -5816,147 +5816,136 @@ function Drawer(props) {
     event.preventDefault();
     onClose();
   };
-  return /* @__PURE__ */ jsxs3("div", { className: "blockr-assistant-drawer", onKeyDown: keys2, children: [
-    /* @__PURE__ */ jsx3("div", { className: "blockr-assistant-drawer-scrim", onClick: onClose }),
-    /* @__PURE__ */ jsxs3("section", { className: "blockr-assistant-drawer-sheet", role: "dialog", "aria-labelledby": heading, children: [
-      /* @__PURE__ */ jsxs3("div", { className: "blockr-assistant-drawer-top", children: [
-        /* @__PURE__ */ jsx3("h2", { id: heading, children: "Conversations" }),
-        /* @__PURE__ */ jsx3(Button3, { variant: "quiet", className: "blockr-assistant-drawer-close", "aria-label": "Close", onPress: onClose, children: /* @__PURE__ */ jsx3(Icon3, { icon: X }) })
+  return /* @__PURE__ */ jsxs4("div", { className: "blockr-assistant-drawer", onKeyDown: keys2, children: [
+    /* @__PURE__ */ jsx4("div", { className: "blockr-assistant-drawer-scrim", onClick: onClose }),
+    /* @__PURE__ */ jsxs4("section", { className: "blockr-assistant-drawer-sheet", role: "dialog", "aria-labelledby": heading, children: [
+      /* @__PURE__ */ jsxs4("div", { className: "blockr-assistant-drawer-top", children: [
+        /* @__PURE__ */ jsx4("h2", { id: heading, children: "Conversations" }),
+        /* @__PURE__ */ jsx4(WithTooltip, { tooltip: "Close", children: /* @__PURE__ */ jsx4(Button3, { variant: "quiet", className: "blockr-assistant-drawer-close", "aria-label": "Close", onPress: onClose, children: /* @__PURE__ */ jsx4(Icon3, { icon: X }) }) })
       ] }),
-      /* @__PURE__ */ jsxs3("div", { className: "blockr-assistant-drawer-tools", children: [
-        /* @__PURE__ */ jsxs3(Button3, { variant: "secondary", className: "blockr-assistant-drawer-new", onPress: props.onNew, children: [
-          /* @__PURE__ */ jsx3(Icon3, { icon: Plus }),
+      /* @__PURE__ */ jsxs4("div", { className: "blockr-assistant-drawer-tools", children: [
+        /* @__PURE__ */ jsxs4(Button3, { variant: "secondary", className: "blockr-assistant-drawer-new", onPress: props.onNew, children: [
+          /* @__PURE__ */ jsx4(Icon3, { icon: Plus }),
           "New"
         ] }),
-        /* @__PURE__ */ jsx3(
-          "input",
-          {
-            ref: search,
-            type: "search",
-            className: "blockr-assistant-drawer-search",
-            placeholder: "Search\u2026",
-            "aria-label": "Search conversations",
-            value: query,
-            onChange: (event) => {
-              setQuery(event.currentTarget.value);
-            }
-          }
-        )
+        /* @__PURE__ */ jsx4(SearchField, { className: "blockr-assistant-drawer-search", placeholder: "Search\u2026", "aria-label": "Search conversations", value: query, onChange: setQuery, autoFocus: true })
       ] }),
-      /* @__PURE__ */ jsxs3("div", { className: "blockr-assistant-drawer-list", children: [
-        groups.length === 0 ? /* @__PURE__ */ jsx3("p", { className: "blockr-assistant-drawer-empty", children: empty ? "No conversations yet" : "No conversations found" }) : null,
-        groups.map(({ label, items }) => /* @__PURE__ */ jsxs3("div", { className: "blockr-assistant-drawer-group", children: [
-          /* @__PURE__ */ jsx3("h3", { children: label }),
-          /* @__PURE__ */ jsx3("ul", { children: items.map(([id, conversation2]) => /* @__PURE__ */ jsx3(
-            Row,
-            {
-              id,
-              conversation: conversation2,
-              open: id === open2,
-              running: id === running,
-              onSelect: props.onSelect,
-              onRename: props.onRename,
-              onDelete: props.onDelete
-            },
-            id
-          )) })
-        ] }, label))
-      ] })
+      /* @__PURE__ */ jsx4(
+        GridList,
+        {
+          className: "blockr-assistant-drawer-list",
+          "aria-labelledby": heading,
+          keyboardNavigationBehavior: "tab",
+          onAction: (key) => {
+            props.onSelect(String(key));
+          },
+          renderEmptyState: () => empty ? "No conversations yet" : "No conversations found",
+          children: groups.map(({ label, items }) => /* @__PURE__ */ jsxs4(GridListSection, { className: "blockr-assistant-drawer-group", children: [
+            /* @__PURE__ */ jsx4(GridListHeader, { className: "blockr-assistant-drawer-group-label", children: label }),
+            items.map(([id, conversation2]) => /* @__PURE__ */ jsx4(
+              Row,
+              {
+                id,
+                conversation: conversation2,
+                open: id === open2,
+                running: id === running,
+                onRename: props.onRename,
+                onDelete: props.onDelete,
+                onKeyDown: keys2
+              },
+              id
+            ))
+          ] }, label))
+        }
+      )
     ] })
   ] });
 }
-function Row({ id, conversation: conversation2, open: open2, running, onSelect, onRename, onDelete }) {
+function Row({ id, conversation: conversation2, open: open2, running, onRename, onDelete, onKeyDown }) {
   const { Check, Pencil, Trash, X } = libraries();
   const [mode, setMode] = useState3("shown");
-  if (mode === "renaming") {
-    return /* @__PURE__ */ jsx3("li", { className: "blockr-assistant-drawer-row", "data-open": open2 ? "" : void 0, children: /* @__PURE__ */ jsx3(
-      Rename,
-      {
-        title: conversation2.title,
-        onDone: (title2) => {
-          if (title2 !== void 0 && title2 !== conversation2.title) onRename(id, title2);
-          setMode("shown");
-        }
-      }
-    ) });
-  }
-  return /* @__PURE__ */ jsxs3("li", { className: "blockr-assistant-drawer-row", "data-open": open2 ? "" : void 0, children: [
-    /* @__PURE__ */ jsxs3(
-      "button",
-      {
-        type: "button",
-        className: "blockr-assistant-drawer-select",
-        "aria-current": open2 ? "true" : void 0,
-        disabled: mode === "deleting",
-        onClick: () => {
-          onSelect(id);
-        },
-        children: [
-          /* @__PURE__ */ jsx3("span", { className: "blockr-assistant-drawer-title", children: conversation2.title }),
-          running ? /* @__PURE__ */ jsx3("span", { className: "blockr-assistant-drawer-running", role: "img", "aria-label": "A turn runs", title: "A turn runs in this conversation" }) : null,
-          /* @__PURE__ */ jsx3("span", { className: "blockr-assistant-drawer-time", children: formatUpdated(conversation2.updated) })
-        ]
-      }
-    ),
-    mode === "shown" ? /* @__PURE__ */ jsxs3("span", { className: "blockr-assistant-drawer-actions", children: [
-      /* @__PURE__ */ jsx3(
-        Button3,
+  return /* @__PURE__ */ jsx4(
+    GridListItem,
+    {
+      id,
+      textValue: conversation2.title,
+      className: "blockr-assistant-drawer-row",
+      isDisabled: mode === "deleting",
+      render: (row) => /* @__PURE__ */ jsx4("div", { ...row, "aria-current": open2 ? "true" : void 0 }),
+      children: mode === "renaming" ? /* @__PURE__ */ jsx4(
+        Rename,
         {
-          variant: "quiet",
-          "aria-label": `Rename \u201C${conversation2.title}\u201D`,
-          onPress: () => {
-            setMode("renaming");
-          },
-          children: /* @__PURE__ */ jsx3(Icon3, { icon: Pencil })
-        }
-      ),
-      /* @__PURE__ */ jsx3(
-        Button3,
-        {
-          variant: "quiet",
-          "aria-label": `Delete \u201C${conversation2.title}\u201D`,
-          onPress: () => {
-            setMode("confirming");
-          },
-          children: /* @__PURE__ */ jsx3(Icon3, { icon: Trash })
-        }
-      )
-    ] }) : mode === "confirming" ? /* @__PURE__ */ jsxs3("span", { className: "blockr-assistant-drawer-confirm", children: [
-      "Delete?",
-      /* @__PURE__ */ jsx3(
-        Button3,
-        {
-          variant: "quiet",
-          className: "blockr-assistant-drawer-confirm-yes",
-          "aria-label": `Delete \u201C${conversation2.title}\u201D`,
-          onPress: () => {
-            setMode("deleting");
-            onDelete(id).catch(() => {
-              setMode("shown");
-            });
-          },
-          children: /* @__PURE__ */ jsx3(Icon3, { icon: Check })
-        }
-      ),
-      /* @__PURE__ */ jsx3(
-        Button3,
-        {
-          variant: "quiet",
-          className: "blockr-assistant-drawer-confirm-no",
-          "aria-label": `Keep \u201C${conversation2.title}\u201D`,
-          autoFocus: true,
-          onPress: () => {
+          title: conversation2.title,
+          onDone: (title2) => {
+            if (title2 !== void 0 && title2 !== conversation2.title) onRename(id, title2);
             setMode("shown");
-          },
-          children: /* @__PURE__ */ jsx3(Icon3, { icon: X })
+          }
         }
-      )
-    ] }) : /* @__PURE__ */ jsx3("span", { className: "blockr-assistant-drawer-confirm", children: "Deleting\u2026" })
-  ] });
+      ) : /* @__PURE__ */ jsxs4(Fragment, { children: [
+        /* @__PURE__ */ jsx4("span", { className: "blockr-assistant-drawer-title", title: conversation2.title, children: conversation2.title }),
+        running ? /* @__PURE__ */ jsx4("span", { className: "blockr-assistant-drawer-running", role: "img", "aria-label": "A turn runs", title: "A turn runs in this conversation" }) : null,
+        /* @__PURE__ */ jsx4("span", { className: "blockr-assistant-drawer-time", children: formatUpdated(conversation2.updated) }),
+        mode === "shown" ? /* @__PURE__ */ jsxs4("span", { className: "blockr-assistant-drawer-actions", onKeyDown, children: [
+          /* @__PURE__ */ jsx4(WithTooltip, { tooltip: "Rename", children: /* @__PURE__ */ jsx4(
+            Button3,
+            {
+              variant: "quiet",
+              "aria-label": `Rename \u201C${conversation2.title}\u201D`,
+              onPress: () => {
+                setMode("renaming");
+              },
+              children: /* @__PURE__ */ jsx4(Icon3, { icon: Pencil })
+            }
+          ) }),
+          /* @__PURE__ */ jsx4(WithTooltip, { tooltip: "Delete", children: /* @__PURE__ */ jsx4(
+            Button3,
+            {
+              variant: "quiet",
+              "aria-label": `Delete \u201C${conversation2.title}\u201D`,
+              onPress: () => {
+                setMode("confirming");
+              },
+              children: /* @__PURE__ */ jsx4(Icon3, { icon: Trash })
+            }
+          ) })
+        ] }) : mode === "confirming" ? /* @__PURE__ */ jsxs4("span", { className: "blockr-assistant-drawer-confirm", onKeyDown, children: [
+          "Delete?",
+          /* @__PURE__ */ jsx4(WithTooltip, { tooltip: "Delete", children: /* @__PURE__ */ jsx4(
+            Button3,
+            {
+              variant: "quiet",
+              className: "blockr-assistant-drawer-confirm-yes",
+              "aria-label": `Delete \u201C${conversation2.title}\u201D`,
+              onPress: () => {
+                setMode("deleting");
+                onDelete(id).catch(() => {
+                  setMode("shown");
+                });
+              },
+              children: /* @__PURE__ */ jsx4(Icon3, { icon: Check })
+            }
+          ) }),
+          /* @__PURE__ */ jsx4(WithTooltip, { tooltip: "Keep", children: /* @__PURE__ */ jsx4(
+            Button3,
+            {
+              variant: "quiet",
+              className: "blockr-assistant-drawer-confirm-no",
+              "aria-label": `Keep \u201C${conversation2.title}\u201D`,
+              autoFocus: true,
+              onPress: () => {
+                setMode("shown");
+              },
+              children: /* @__PURE__ */ jsx4(Icon3, { icon: X })
+            }
+          ) })
+        ] }) : /* @__PURE__ */ jsx4("span", { className: "blockr-assistant-drawer-confirm", children: "Deleting\u2026" })
+      ] })
+    }
+  );
 }
 function Rename({ title: title2, onDone }) {
   const [draft, setDraft] = useState3(title2);
-  return /* @__PURE__ */ jsx3(
+  return /* @__PURE__ */ jsx4(
     TextField,
     {
       className: "blockr-assistant-drawer-rename",
@@ -6009,15 +5998,15 @@ function formatUpdated(updated, now = /* @__PURE__ */ new Date()) {
 
 // srcts/chat/footer.tsx
 import { Button as Button4, ComboBox, ComboBoxItem, Icon as Icon4 } from "@blockr/ui";
-import { jsx as jsx4, jsxs as jsxs4 } from "react/jsx-runtime";
+import { jsx as jsx5, jsxs as jsxs5 } from "react/jsx-runtime";
 function Footer({ usage, picks, offered: offered2, levelsOf, onPick, onPickLevel, opener, onDrawer }) {
   const { RotateCcwClock } = libraries();
   const next = offered2 === void 0 ? void 0 : resolveModel(offered2, picks.model);
-  return /* @__PURE__ */ jsxs4("div", { className: "blockr-assistant-footer", children: [
-    /* @__PURE__ */ jsx4(Button4, { variant: "quiet", className: "blockr-assistant-footer-button", "aria-label": "Conversations", ref: opener, onPress: onDrawer, children: /* @__PURE__ */ jsx4(Icon4, { icon: RotateCcwClock }) }),
-    offered2 === void 0 || next === void 0 ? null : /* @__PURE__ */ jsx4(Model, { pick: picks.model, next, offered: offered2, onPick }),
-    next === void 0 || levelsOf === void 0 ? null : /* @__PURE__ */ jsx4(Level, { levels: levelsOf(next, picks.thinkingLevel, offered2?.settings?.get(next)), onPick: onPickLevel }),
-    /* @__PURE__ */ jsx4(Meter, { usage })
+  return /* @__PURE__ */ jsxs5("div", { className: "blockr-assistant-footer", children: [
+    /* @__PURE__ */ jsx5(WithTooltip, { tooltip: "Conversations", children: /* @__PURE__ */ jsx5(Button4, { variant: "quiet", className: "blockr-assistant-footer-button", "aria-label": "Conversations", ref: opener, onPress: onDrawer, children: /* @__PURE__ */ jsx5(Icon4, { icon: RotateCcwClock }) }) }),
+    offered2 === void 0 || next === void 0 ? null : /* @__PURE__ */ jsx5(Model, { pick: picks.model, next, offered: offered2, onPick }),
+    next === void 0 || levelsOf === void 0 ? null : /* @__PURE__ */ jsx5(Level, { levels: levelsOf(next, picks.thinkingLevel, offered2?.settings?.get(next)), onPick: onPickLevel }),
+    /* @__PURE__ */ jsx5(Meter, { usage })
   ] });
 }
 function Model({
@@ -6029,12 +6018,12 @@ function Model({
   const unoffered = pick !== null && pick !== next ? pick : void 0;
   const choosable = !offered2.named || offered2.models.length > 1;
   if (!choosable && unoffered === void 0) return null;
-  return /* @__PURE__ */ jsxs4("div", { className: "blockr-assistant-model", children: [
-    unoffered === void 0 ? null : /* @__PURE__ */ jsxs4("span", { className: "blockr-assistant-model-unoffered", title: `The app does not offer ${unoffered}, so the calls go to ${next}.`, children: [
-      /* @__PURE__ */ jsx4("s", { children: unoffered }),
-      /* @__PURE__ */ jsx4("span", { className: "blockr-assistant-hidden", children: ", which the app does not offer, so the calls go to" })
+  return /* @__PURE__ */ jsxs5("div", { className: "blockr-assistant-model", children: [
+    unoffered === void 0 ? null : /* @__PURE__ */ jsxs5("span", { className: "blockr-assistant-model-unoffered", title: `The app does not offer ${unoffered}, so the calls go to ${next}.`, children: [
+      /* @__PURE__ */ jsx5("s", { children: unoffered }),
+      /* @__PURE__ */ jsx5("span", { className: "blockr-assistant-hidden", children: ", which the app does not offer, so the calls go to" })
     ] }),
-    choosable ? /* @__PURE__ */ jsx4(
+    choosable ? /* @__PURE__ */ jsx5(
       ComboBox,
       {
         "aria-label": "Model",
@@ -6045,14 +6034,14 @@ function Model({
           if (key !== null) onPick(String(key));
         },
         defaultItems: offered2.models.map((id) => ({ id })),
-        children: (option) => /* @__PURE__ */ jsx4(ComboBoxItem, { id: option.id, children: option.id })
+        children: (option) => /* @__PURE__ */ jsx5(ComboBoxItem, { id: option.id, children: option.id })
       }
-    ) : /* @__PURE__ */ jsx4("span", { className: "blockr-assistant-model-name", children: next })
+    ) : /* @__PURE__ */ jsx5("span", { className: "blockr-assistant-model-name", children: next })
   ] });
 }
 function Level({ levels, onPick }) {
   if (levels.levels.length < 2) return null;
-  return /* @__PURE__ */ jsx4(
+  return /* @__PURE__ */ jsx5(
     ComboBox,
     {
       "aria-label": "Thinking level",
@@ -6064,7 +6053,7 @@ function Level({ levels, onPick }) {
         if (level2 !== void 0) onPick(level2);
       },
       defaultItems: levels.levels.map((id) => ({ id })),
-      children: (option) => /* @__PURE__ */ jsx4(ComboBoxItem, { id: option.id, children: option.id })
+      children: (option) => /* @__PURE__ */ jsx5(ComboBoxItem, { id: option.id, children: option.id })
     }
   );
 }
@@ -6072,15 +6061,15 @@ function Meter({ usage }) {
   const { ArrowDown, ArrowUp } = libraries();
   const input = (usage?.input ?? 0).toLocaleString();
   const output = (usage?.output ?? 0).toLocaleString();
-  return /* @__PURE__ */ jsxs4("p", { className: "blockr-assistant-meter", children: [
-    /* @__PURE__ */ jsxs4("span", { title: `Input tokens (this conversation): ${input}`, children: [
-      /* @__PURE__ */ jsx4(Icon4, { icon: ArrowUp, size: 12 }),
-      /* @__PURE__ */ jsx4("span", { className: "blockr-assistant-hidden", children: "Input tokens: " }),
+  return /* @__PURE__ */ jsxs5("p", { className: "blockr-assistant-meter", children: [
+    /* @__PURE__ */ jsxs5("span", { title: `Input tokens (this conversation): ${input}`, children: [
+      /* @__PURE__ */ jsx5(Icon4, { icon: ArrowUp, size: 12 }),
+      /* @__PURE__ */ jsx5("span", { className: "blockr-assistant-hidden", children: "Input tokens: " }),
       input
     ] }),
-    /* @__PURE__ */ jsxs4("span", { title: `Output tokens (this conversation): ${output}`, children: [
-      /* @__PURE__ */ jsx4(Icon4, { icon: ArrowDown, size: 12 }),
-      /* @__PURE__ */ jsx4("span", { className: "blockr-assistant-hidden", children: "Output tokens: " }),
+    /* @__PURE__ */ jsxs5("span", { title: `Output tokens (this conversation): ${output}`, children: [
+      /* @__PURE__ */ jsx5(Icon4, { icon: ArrowDown, size: 12 }),
+      /* @__PURE__ */ jsx5("span", { className: "blockr-assistant-hidden", children: "Output tokens: " }),
       output
     ] })
   ] });
@@ -6153,11 +6142,11 @@ var NO_SKILLS = [];
 // srcts/chat/key.tsx
 import { useId as useId3 } from "react";
 import { Button as Button5, TextField as TextField2 } from "@blockr/ui";
-import { jsx as jsx5, jsxs as jsxs5 } from "react/jsx-runtime";
+import { jsx as jsx6, jsxs as jsxs6 } from "react/jsx-runtime";
 function KeyForm() {
   const { keyField } = useChat();
   if (keyField === void 0) return null;
-  return /* @__PURE__ */ jsx5(Field, { field: keyField }, keyField.state.kind);
+  return /* @__PURE__ */ jsx6(Field, { field: keyField }, keyField.state.kind);
 }
 function Field({ field }) {
   const { giveKey } = useChatActions();
@@ -6169,12 +6158,12 @@ function Field({ field }) {
     const key = typeof given2 === "string" ? given2.trim() : "";
     if (key !== "") giveKey(key);
   };
-  return /* @__PURE__ */ jsxs5("form", { className: "blockr-assistant-key", "data-asks": state.kind, "data-openrouter": openRouterLogin?.kind, onSubmit: submit, children: [
-    /* @__PURE__ */ jsx5("p", { id: note2, className: "blockr-assistant-key-note", role: alerts(field) ? "alert" : void 0, children: noteOf(field) }),
-    openRouterLogin === void 0 ? null : /* @__PURE__ */ jsx5(OpenRouterButton, { login: openRouterLogin }),
-    /* @__PURE__ */ jsxs5("div", { className: "blockr-assistant-key-field", children: [
-      /* @__PURE__ */ jsx5("input", { type: "text", name: "username", value: field.host, autoComplete: "username", readOnly: true, hidden: true }),
-      /* @__PURE__ */ jsx5(
+  return /* @__PURE__ */ jsxs6("form", { className: "blockr-assistant-key", "data-asks": state.kind, "data-openrouter": openRouterLogin?.kind, onSubmit: submit, children: [
+    /* @__PURE__ */ jsx6("p", { id: note2, className: "blockr-assistant-key-note", role: alerts(field) ? "alert" : void 0, children: noteOf(field) }),
+    openRouterLogin === void 0 ? null : /* @__PURE__ */ jsx6(OpenRouterButton, { login: openRouterLogin }),
+    /* @__PURE__ */ jsxs6("div", { className: "blockr-assistant-key-field", children: [
+      /* @__PURE__ */ jsx6("input", { type: "text", name: "username", value: field.host, autoComplete: "username", readOnly: true, hidden: true }),
+      /* @__PURE__ */ jsx6(
         TextField2,
         {
           className: "blockr-assistant-key-input",
@@ -6188,14 +6177,14 @@ function Field({ field }) {
           spellCheck: "false"
         }
       ),
-      /* @__PURE__ */ jsx5(Button5, { type: "submit", variant: "primary", children: "Use key" })
+      /* @__PURE__ */ jsx6(Button5, { type: "submit", variant: "primary", children: "Use key" })
     ] })
   ] });
 }
 function OpenRouterButton({ login }) {
   const { logInWithOpenRouter } = useChatActions();
   const exchanging = login.kind === "exchanging";
-  return /* @__PURE__ */ jsx5(Button5, { variant: "secondary", className: "blockr-assistant-openrouter", isDisabled: exchanging, onPress: logInWithOpenRouter, children: exchanging ? "Logging in\u2026" : "Log in with OpenRouter" });
+  return /* @__PURE__ */ jsx6(Button5, { variant: "secondary", className: "blockr-assistant-openrouter", isDisabled: exchanging, onPress: logInWithOpenRouter, children: exchanging ? "Logging in\u2026" : "Log in with OpenRouter" });
 }
 function alerts({ state, openRouterLogin }) {
   return state.kind !== "missing" || openRouterLogin?.kind === "blocked" || openRouterLogin?.kind === "failed";
@@ -6218,8 +6207,8 @@ function keepsOf(kept, appHost, key) {
 }
 
 // srcts/chat/links.tsx
-import { Button as Button6, Dialog as Dialog2, Heading as Heading2, Modal as Modal2 } from "@blockr/ui";
-import { jsx as jsx6, jsxs as jsxs6 } from "react/jsx-runtime";
+import { Button as Button6, Dialog as Dialog2, Heading as Heading2, Link, Modal as Modal2 } from "@blockr/ui";
+import { jsx as jsx7, jsxs as jsxs7 } from "react/jsx-runtime";
 var always = false;
 function leavesSite(href, page2) {
   try {
@@ -6231,14 +6220,13 @@ function leavesSite(href, page2) {
 }
 function TextLink({ href, title: title2, children }) {
   const { openLink } = useChatActions();
-  return /* @__PURE__ */ jsx6(
-    "a",
+  const link = /* @__PURE__ */ jsx7(
+    Link,
     {
       href,
-      title: title2,
       target: "_blank",
       rel: "noopener noreferrer",
-      onClick: (event) => {
+      onClickCapture: (event) => {
         if (href === void 0 || always || !leavesSite(href, globalThis.location.href)) return;
         event.preventDefault();
         openLink(href);
@@ -6246,6 +6234,7 @@ function TextLink({ href, title: title2, children }) {
       children
     }
   );
+  return title2 === void 0 || title2 === "" ? link : /* @__PURE__ */ jsx7(WithTooltip, { tooltip: title2, children: link });
 }
 function LinkDialog({ url, onClose }) {
   if (url === void 0) return null;
@@ -6254,7 +6243,7 @@ function LinkDialog({ url, onClose }) {
     globalThis.open(url, "_blank", "noopener,noreferrer");
     onClose();
   };
-  return /* @__PURE__ */ jsx6(
+  return /* @__PURE__ */ jsx7(
     Modal2,
     {
       isOpen: true,
@@ -6262,12 +6251,12 @@ function LinkDialog({ url, onClose }) {
         if (!isOpen) onClose();
       },
       className: "blockr-assistant-overlay blockr-assistant-dialog",
-      children: /* @__PURE__ */ jsxs6(Dialog2, { children: [
-        /* @__PURE__ */ jsx6(Heading2, { slot: "title", level: 2, children: "External Link" }),
-        /* @__PURE__ */ jsx6("p", { children: "This link will take you to an external website:" }),
-        /* @__PURE__ */ jsx6("p", { className: "blockr-assistant-dialog-url", children: url }),
-        /* @__PURE__ */ jsxs6("div", { className: "blockr-assistant-dialog-buttons", children: [
-          /* @__PURE__ */ jsx6(
+      children: /* @__PURE__ */ jsxs7(Dialog2, { children: [
+        /* @__PURE__ */ jsx7(Heading2, { slot: "title", level: 2, children: "External Link" }),
+        /* @__PURE__ */ jsx7("p", { children: "This link will take you to an external website:" }),
+        /* @__PURE__ */ jsx7("p", { className: "blockr-assistant-dialog-url", children: url }),
+        /* @__PURE__ */ jsxs7("div", { className: "blockr-assistant-dialog-buttons", children: [
+          /* @__PURE__ */ jsx7(
             Button6,
             {
               variant: "quiet",
@@ -6278,7 +6267,7 @@ function LinkDialog({ url, onClose }) {
               children: "Always open external links"
             }
           ),
-          /* @__PURE__ */ jsx6(
+          /* @__PURE__ */ jsx7(
             Button6,
             {
               variant: "primary",
@@ -6290,7 +6279,7 @@ function LinkDialog({ url, onClose }) {
               children: "Open Link"
             }
           ),
-          /* @__PURE__ */ jsx6(Button6, { variant: "secondary", className: "blockr-assistant-dialog-cancel", onPress: onClose, children: "Cancel" })
+          /* @__PURE__ */ jsx7(Button6, { variant: "secondary", className: "blockr-assistant-dialog-cancel", onPress: onClose, children: "Cancel" })
         ] })
       ] })
     }
@@ -6440,10 +6429,10 @@ function same(a, b) {
 
 // srcts/chat/notifications.tsx
 import { useNotified } from "@blockr/core/react";
-import { jsx as jsx7 } from "react/jsx-runtime";
+import { jsx as jsx8 } from "react/jsx-runtime";
 function Notifications({ core }) {
   const notifications = useNotified(core, { plugin: assistantClassId(core) });
-  return /* @__PURE__ */ jsx7("div", { className: "blockr-assistant-notifications", "aria-live": "polite", children: notifications.length === 0 ? null : /* @__PURE__ */ jsx7("ul", { "aria-label": "Notifications", children: notifications.map(({ id, severity, message: message2 }) => /* @__PURE__ */ jsx7("li", { className: "blockr-assistant-notification", "data-severity": severity, children: plainText(message2) }, id)) }) });
+  return /* @__PURE__ */ jsx8("div", { className: "blockr-assistant-notifications", "aria-live": "polite", children: notifications.length === 0 ? null : /* @__PURE__ */ jsx8("ul", { "aria-label": "Notifications", children: notifications.map(({ id, severity, message: message2 }) => /* @__PURE__ */ jsx8("li", { className: "blockr-assistant-notification", "data-severity": severity, children: plainText(message2) }, id)) }) });
 }
 var ANSI = /(?:\u001b\[|\u009b)[0-?]*[ -/]*[@-~]|\u001b\][^\u0007\u001b]*(?:\u0007|\u001b\\)/g;
 function plainText(message2) {
@@ -6488,7 +6477,17 @@ async function sendMessage(assistant, open2, text3, files, picks, opened2, skill
 
 // srcts/chat/transcript.tsx
 import { useMemo as useMemo5 } from "react";
-import { Button as Button8, Icon as Icon6 } from "@blockr/ui";
+import { Button as Button9, Icon as Icon6 } from "@blockr/ui";
+
+// srcts/chat/fold.tsx
+import { Button as Button7, Disclosure, DisclosurePanel } from "@blockr/ui";
+import { jsx as jsx9, jsxs as jsxs8 } from "react/jsx-runtime";
+function Fold({ className, title: title2, children, ...data }) {
+  return /* @__PURE__ */ jsxs8(Disclosure, { className: `blockr-assistant-fold ${className}`, ...data, children: [
+    /* @__PURE__ */ jsx9(Button7, { slot: "trigger", variant: "quiet", className: "blockr-assistant-fold-title", children: title2 }),
+    /* @__PURE__ */ jsx9(DisclosurePanel, { className: "blockr-assistant-fold-panel", children })
+  ] });
+}
 
 // srcts/chat/greeting.ts
 var EMPTY = {
@@ -6507,8 +6506,8 @@ function greetingOf(board) {
 
 // srcts/chat/markdown.tsx
 import { useEffect as useEffect4, useState as useState5 } from "react";
-import { Button as Button7 } from "@blockr/ui";
-import { jsx as jsx8, jsxs as jsxs7 } from "react/jsx-runtime";
+import { Button as Button8 } from "@blockr/ui";
+import { jsx as jsx10, jsxs as jsxs9 } from "react/jsx-runtime";
 var COPIED_MS = 2e3;
 var COMPONENTS = {
   a: TextLink,
@@ -6519,14 +6518,14 @@ var plugins;
 function MarkdownText() {
   const { MarkdownTextPrimitive, remarkGfm } = libraries();
   plugins ??= [remarkGfm];
-  return /* @__PURE__ */ jsx8(MarkdownTextPrimitive, { className: "blockr-assistant-markdown", remarkPlugins: plugins, smooth: false, components: COMPONENTS });
+  return /* @__PURE__ */ jsx10(MarkdownTextPrimitive, { className: "blockr-assistant-markdown", remarkPlugins: plugins, smooth: false, components: COMPONENTS });
 }
 function Markdown({ text: text3, running = false }) {
   const { TextMessagePartProvider } = libraries();
-  return /* @__PURE__ */ jsx8(TextMessagePartProvider, { text: text3, isRunning: running, children: /* @__PURE__ */ jsx8(MarkdownText, {}) });
+  return /* @__PURE__ */ jsx10(TextMessagePartProvider, { text: text3, isRunning: running, children: /* @__PURE__ */ jsx10(MarkdownText, {}) });
 }
 function Table({ children }) {
-  return /* @__PURE__ */ jsx8("div", { className: "blockr-assistant-table", children: /* @__PURE__ */ jsx8("table", { children }) });
+  return /* @__PURE__ */ jsx10("div", { className: "blockr-assistant-table", children: /* @__PURE__ */ jsx10("table", { children }) });
 }
 function CodeHeader({ language, code }) {
   const [copied, setCopied] = useState5(false);
@@ -6539,10 +6538,10 @@ function CodeHeader({ language, code }) {
       clearTimeout(timer);
     };
   }, [copied]);
-  return /* @__PURE__ */ jsxs7("div", { className: "blockr-assistant-code-header", children: [
-    /* @__PURE__ */ jsx8("span", { children: language ?? "" }),
-    /* @__PURE__ */ jsx8(
-      Button7,
+  return /* @__PURE__ */ jsxs9("div", { className: "blockr-assistant-code-header", children: [
+    /* @__PURE__ */ jsx10("span", { children: language ?? "" }),
+    /* @__PURE__ */ jsx10(
+      Button8,
       {
         variant: "quiet",
         className: "blockr-assistant-copy",
@@ -6686,25 +6685,30 @@ function dotColor(dot) {
 }
 
 // srcts/chat/tools.tsx
-import { Fragment, jsx as jsx9, jsxs as jsxs8 } from "react/jsx-runtime";
+import { Fragment as Fragment2, jsx as jsx11, jsxs as jsxs10 } from "react/jsx-runtime";
 var EDITS = /* @__PURE__ */ new Set(["edit", "undo_edit"]);
 function ToolRows({ rows }) {
-  return /* @__PURE__ */ jsx9("div", { className: "blockr-assistant-tools", children: rows.map((row) => /* @__PURE__ */ jsx9(ToolRow, { row }, row.calls[0]?.id ?? row.tool)) });
+  return /* @__PURE__ */ jsx11("div", { className: "blockr-assistant-tools", children: rows.map((row) => /* @__PURE__ */ jsx11(ToolRow, { row }, row.calls[0]?.id ?? row.tool)) });
 }
 function ToolRow({ row }) {
   const { waiting: waiting2 } = useChat();
   const states = row.calls.map((call) => stateOf(call, waiting2));
   const state = rowState(states);
-  const edits = EDITS.has(row.tool) ? /* @__PURE__ */ jsx9(Edits, { calls: row.calls }) : null;
-  return /* @__PURE__ */ jsxs8("details", { className: "blockr-assistant-tool", "data-state": state, children: [
-    /* @__PURE__ */ jsxs8("summary", { children: [
-      /* @__PURE__ */ jsx9(StateMark, { state }),
-      /* @__PURE__ */ jsx9("span", { className: "blockr-assistant-tool-title", children: toolTitle(row.tool) }),
-      row.calls.length > 1 ? /* @__PURE__ */ jsx9("span", { className: "blockr-assistant-tool-count", children: row.calls.length }) : null,
-      edits
-    ] }),
-    /* @__PURE__ */ jsx9("div", { className: "blockr-assistant-tool-calls", children: row.calls.map((call, index) => /* @__PURE__ */ jsx9(CallDetails, { call, state: states[index] ?? "done" }, call.id)) })
-  ] });
+  const edits = EDITS.has(row.tool) ? /* @__PURE__ */ jsx11(Edits, { calls: row.calls }) : null;
+  return /* @__PURE__ */ jsx11(
+    Fold,
+    {
+      className: "blockr-assistant-tool",
+      "data-state": state,
+      title: /* @__PURE__ */ jsxs10(Fragment2, { children: [
+        /* @__PURE__ */ jsx11(StateMark, { state }),
+        /* @__PURE__ */ jsx11("span", { className: "blockr-assistant-tool-title", children: toolTitle(row.tool) }),
+        row.calls.length > 1 ? /* @__PURE__ */ jsx11("span", { className: "blockr-assistant-tool-count", children: row.calls.length }) : null,
+        edits
+      ] }),
+      children: /* @__PURE__ */ jsx11("div", { className: "blockr-assistant-tool-calls", children: row.calls.map((call, index) => /* @__PURE__ */ jsx11(CallDetails, { call, state: states[index] ?? "done" }, call.id)) })
+    }
+  );
 }
 function Edits({ calls }) {
   const { core } = useChatActions();
@@ -6714,10 +6718,10 @@ function Edits({ calls }) {
   const blocks = /* @__PURE__ */ new Map();
   for (const view of views) for (const block of view.blocks) blocks.set(block.id, block);
   const refused2 = views.flatMap((view) => view.refused === void 0 ? [] : [view.refused]);
-  return /* @__PURE__ */ jsxs8("span", { className: "blockr-assistant-edit", children: [
-    commands.length > 0 ? /* @__PURE__ */ jsx9("span", { className: "blockr-assistant-edit-commands", children: commands.join(", ") }) : null,
-    blocks.size > 0 ? /* @__PURE__ */ jsx9("span", { className: "blockr-assistant-edit-blocks", children: [...blocks.values()].map((block) => /* @__PURE__ */ jsx9(Block, { block }, block.id)) }) : null,
-    refused2.map((refusal, index) => /* @__PURE__ */ jsxs8("span", { className: "blockr-assistant-edit-refused", children: [
+  return /* @__PURE__ */ jsxs10("span", { className: "blockr-assistant-edit", children: [
+    commands.length > 0 ? /* @__PURE__ */ jsx11("span", { className: "blockr-assistant-edit-commands", children: commands.join(", ") }) : null,
+    blocks.size > 0 ? /* @__PURE__ */ jsx11("span", { className: "blockr-assistant-edit-blocks", children: [...blocks.values()].map((block) => /* @__PURE__ */ jsx11(Block, { block }, block.id)) }) : null,
+    refused2.map((refusal, index) => /* @__PURE__ */ jsxs10("span", { className: "blockr-assistant-edit-refused", children: [
       refusal.command === void 0 ? "Refused" : `Refused by ${refusal.command}`,
       refusal.failures.length > 0 ? `: ${refusal.failures.join(" ")}` : ""
     ] }, index))
@@ -6726,26 +6730,26 @@ function Edits({ calls }) {
 function Block({ block }) {
   const dot = block.status === void 0 ? void 0 : dotOf(block.status);
   const style = dot === void 0 ? void 0 : { "--blockr-assistant-dot": dotColor(dot) };
-  return /* @__PURE__ */ jsxs8("span", { className: "blockr-assistant-block", "data-removed": block.removed ? "" : void 0, title: block.removed ? `${block.name} left the board` : dot?.tooltip, children: [
-    dot === void 0 ? null : /* @__PURE__ */ jsx9("span", { className: "blockr-assistant-dot", "data-filled": dot.filled ? "" : void 0, style }),
-    /* @__PURE__ */ jsx9("span", { className: "blockr-assistant-block-name", children: block.name })
+  return /* @__PURE__ */ jsxs10("span", { className: "blockr-assistant-block", "data-removed": block.removed ? "" : void 0, title: block.removed ? `${block.name} left the board` : dot?.tooltip, children: [
+    dot === void 0 ? null : /* @__PURE__ */ jsx11("span", { className: "blockr-assistant-dot", "data-filled": dot.filled ? "" : void 0, style }),
+    /* @__PURE__ */ jsx11("span", { className: "blockr-assistant-block-name", children: block.name })
   ] });
 }
 function CallDetails({ call, state }) {
-  return /* @__PURE__ */ jsxs8("div", { className: "blockr-assistant-call", "data-state": state, children: [
-    /* @__PURE__ */ jsx9("div", { className: "blockr-assistant-call-label", children: "Args" }),
-    /* @__PURE__ */ jsx9("pre", { className: "blockr-assistant-call-args", children: argsText(call.args) }),
-    /* @__PURE__ */ jsx9("div", { className: "blockr-assistant-call-label", children: "Result" }),
-    /* @__PURE__ */ jsx9(Result, { call, state })
+  return /* @__PURE__ */ jsxs10("div", { className: "blockr-assistant-call", "data-state": state, children: [
+    /* @__PURE__ */ jsx11("div", { className: "blockr-assistant-call-label", children: "Args" }),
+    /* @__PURE__ */ jsx11("pre", { className: "blockr-assistant-call-args", children: argsText(call.args) }),
+    /* @__PURE__ */ jsx11("div", { className: "blockr-assistant-call-label", children: "Result" }),
+    /* @__PURE__ */ jsx11(Result, { call, state })
   ] });
 }
 function Result({ call, state }) {
-  if (state === "running") return /* @__PURE__ */ jsx9("p", { className: "blockr-assistant-call-note", children: "Running" });
-  if (state === "ended" || call.result === void 0) return /* @__PURE__ */ jsx9("p", { className: "blockr-assistant-call-note", children: ENDED });
+  if (state === "running") return /* @__PURE__ */ jsx11("p", { className: "blockr-assistant-call-note", children: "Running" });
+  if (state === "ended" || call.result === void 0) return /* @__PURE__ */ jsx11("p", { className: "blockr-assistant-call-note", children: ENDED });
   const { text: text3, images, count } = call.result;
-  return /* @__PURE__ */ jsxs8(Fragment, { children: [
-    text3 === "" ? null : /* @__PURE__ */ jsx9("pre", { className: "blockr-assistant-call-result", children: text3 }),
-    images.map((image2, index) => /* @__PURE__ */ jsx9(
+  return /* @__PURE__ */ jsxs10(Fragment2, { children: [
+    text3 === "" ? null : /* @__PURE__ */ jsx11("pre", { className: "blockr-assistant-call-result", children: text3 }),
+    images.map((image2, index) => /* @__PURE__ */ jsx11(
       "img",
       {
         className: "blockr-assistant-call-image",
@@ -6754,7 +6758,7 @@ function Result({ call, state }) {
       },
       index
     )),
-    images.length === 0 && count > 0 ? /* @__PURE__ */ jsx9("p", { className: "blockr-assistant-call-note", children: count === 1 ? "The result had an image, which the board does not keep." : `The result had ${String(count)} images, which the board does not keep.` }) : null
+    images.length === 0 && count > 0 ? /* @__PURE__ */ jsx11("p", { className: "blockr-assistant-call-note", children: count === 1 ? "The result had an image, which the board does not keep." : `The result had ${String(count)} images, which the board does not keep.` }) : null
   ] });
 }
 function StateMark({ state }) {
@@ -6765,7 +6769,7 @@ function StateMark({ state }) {
     failed: { icon: X, label: "Failed" },
     ended: { icon: Minus, label: "Ended before it returned" }
   }[state];
-  return /* @__PURE__ */ jsx9("span", { className: "blockr-assistant-tool-mark", "data-state": state, title: label, children: /* @__PURE__ */ jsx9(Icon5, { icon, size: 12, label }) });
+  return /* @__PURE__ */ jsx11("span", { className: "blockr-assistant-tool-mark", "data-state": state, title: label, children: /* @__PURE__ */ jsx11(Icon5, { icon, size: 12, label }) });
 }
 function stateOf(call, waiting2) {
   if (call.result === void 0) return waiting2.has(call.id) ? "running" : "ended";
@@ -6782,15 +6786,15 @@ function argsText(args) {
 }
 
 // srcts/chat/transcript.tsx
-import { jsx as jsx10, jsxs as jsxs9 } from "react/jsx-runtime";
+import { Fragment as Fragment3, jsx as jsx12, jsxs as jsxs11 } from "react/jsx-runtime";
 function Transcript() {
   const { ArrowDown, AuiIf, ThreadPrimitive } = libraries();
-  return /* @__PURE__ */ jsxs9(ThreadPrimitive.Viewport, { className: "blockr-assistant-transcript", children: [
-    /* @__PURE__ */ jsx10(AuiIf, { condition: isEmpty, children: /* @__PURE__ */ jsx10(Greeting, {}) }),
-    /* @__PURE__ */ jsx10(ThreadPrimitive.Messages, { children: drawMessage }),
-    /* @__PURE__ */ jsx10(Working, {}),
-    /* @__PURE__ */ jsx10(Compacting, {}),
-    /* @__PURE__ */ jsx10("div", { className: "blockr-assistant-transcript-end", children: /* @__PURE__ */ jsx10(ThreadPrimitive.ScrollToBottom, { className: "blockr-assistant-to-bottom", title: "Scroll to the newest message", "aria-label": "Scroll to the newest message", children: /* @__PURE__ */ jsx10(Icon6, { icon: ArrowDown }) }) })
+  return /* @__PURE__ */ jsxs11(ThreadPrimitive.Viewport, { className: "blockr-assistant-transcript", children: [
+    /* @__PURE__ */ jsx12(AuiIf, { condition: isEmpty, children: /* @__PURE__ */ jsx12(Greeting, {}) }),
+    /* @__PURE__ */ jsx12(ThreadPrimitive.Messages, { children: drawMessage }),
+    /* @__PURE__ */ jsx12(Working, {}),
+    /* @__PURE__ */ jsx12(Compacting, {}),
+    /* @__PURE__ */ jsx12("div", { className: "blockr-assistant-transcript-end", children: /* @__PURE__ */ jsx12(ThreadPrimitive.ScrollToBottom, { className: "blockr-assistant-to-bottom", title: "Scroll to the newest message", "aria-label": "Scroll to the newest message", children: /* @__PURE__ */ jsx12(Icon6, { icon: ArrowDown }) }) })
   ] });
 }
 function isEmpty(state) {
@@ -6799,11 +6803,11 @@ function isEmpty(state) {
 function drawMessage({ message: message2 }) {
   switch (message2.role) {
     case "user":
-      return /* @__PURE__ */ jsx10(UserMessage, {});
+      return /* @__PURE__ */ jsx12(UserMessage, {});
     case "system":
-      return /* @__PURE__ */ jsx10(Summary, {});
+      return /* @__PURE__ */ jsx12(Summary, {});
     default:
-      return /* @__PURE__ */ jsx10(Reply, {});
+      return /* @__PURE__ */ jsx12(Reply, {});
   }
 }
 function Greeting() {
@@ -6811,11 +6815,11 @@ function Greeting() {
   const { noKey, running } = useChat();
   const board = useBoard(core);
   const { lead, note: note2, suggestions } = greetingOf(board);
-  return /* @__PURE__ */ jsxs9("div", { className: "blockr-assistant-greeting", children: [
-    /* @__PURE__ */ jsx10("h3", { children: lead }),
-    /* @__PURE__ */ jsx10("p", { children: note2 }),
-    /* @__PURE__ */ jsx10("ul", { className: "blockr-assistant-suggestions", children: suggestions.map((suggestion) => /* @__PURE__ */ jsx10("li", { children: /* @__PURE__ */ jsx10(
-      Button8,
+  return /* @__PURE__ */ jsxs11("div", { className: "blockr-assistant-greeting", children: [
+    /* @__PURE__ */ jsx12("h3", { children: lead }),
+    /* @__PURE__ */ jsx12("p", { children: note2 }),
+    /* @__PURE__ */ jsx12("ul", { className: "blockr-assistant-suggestions", children: suggestions.map((suggestion) => /* @__PURE__ */ jsx12("li", { children: /* @__PURE__ */ jsx12(
+      Button9,
       {
         variant: "secondary",
         className: "blockr-assistant-suggestion",
@@ -6833,9 +6837,9 @@ function UserMessage() {
   const parts = useAuiState(({ message: message2 }) => message2.parts);
   const text3 = parts.flatMap((part) => part.type === "text" ? [part.text] : []).join("\n\n");
   const files = parts.flatMap((part) => part.type === "data" && part.name === ATTACHMENT ? [sentFile(part.data)] : []);
-  return /* @__PURE__ */ jsxs9(MessagePrimitive.Root, { className: "blockr-assistant-user", children: [
-    text3 === "" ? null : /* @__PURE__ */ jsx10("div", { className: "blockr-assistant-user-text", children: text3 }),
-    files.length === 0 ? null : /* @__PURE__ */ jsx10(SentFiles, { files })
+  return /* @__PURE__ */ jsxs11(MessagePrimitive.Root, { className: "blockr-assistant-user", children: [
+    text3 === "" ? null : /* @__PURE__ */ jsx12("div", { className: "blockr-assistant-user-text", children: text3 }),
+    files.length === 0 ? null : /* @__PURE__ */ jsx12(SentFiles, { files })
   ] });
 }
 function Reply() {
@@ -6843,64 +6847,73 @@ function Reply() {
   const parts = useAuiState(({ message: message2 }) => message2.parts);
   const running = useAuiState(({ message: message2 }) => message2.status?.type === "running");
   const segments = useMemo5(() => segmentsOf(parts), [parts]);
-  return /* @__PURE__ */ jsx10(MessagePrimitive.Root, { className: "blockr-assistant-reply", children: segments.map((segment) => {
+  return /* @__PURE__ */ jsx12(MessagePrimitive.Root, { className: "blockr-assistant-reply", children: segments.map((segment) => {
     switch (segment.kind) {
       case "text":
-        return /* @__PURE__ */ jsx10(MessagePrimitive.PartByIndex, { index: segment.index, components: TEXT }, `text-${String(segment.index)}`);
+        return /* @__PURE__ */ jsx12(MessagePrimitive.PartByIndex, { index: segment.index, components: TEXT }, `text-${String(segment.index)}`);
       case "reasoning": {
         const part = parts[segment.index];
         const text3 = part?.type === "reasoning" ? part.text : "";
         const last = segment.index === parts.length - 1;
-        return /* @__PURE__ */ jsx10(Reasoning, { text: text3, running: running && last }, `reasoning-${String(segment.index)}`);
+        return /* @__PURE__ */ jsx12(Reasoning, { text: text3, running: running && last }, `reasoning-${String(segment.index)}`);
       }
       case "tools":
-        return /* @__PURE__ */ jsx10(ToolRows, { rows: segment.rows }, `tools-${segment.rows[0]?.calls[0]?.id ?? ""}`);
+        return /* @__PURE__ */ jsx12(ToolRows, { rows: segment.rows }, `tools-${segment.rows[0]?.calls[0]?.id ?? ""}`);
       case "failure":
-        return /* @__PURE__ */ jsx10("p", { className: "blockr-assistant-failure", role: "alert", children: segment.text }, "failure");
+        return /* @__PURE__ */ jsx12("p", { className: "blockr-assistant-failure", role: "alert", children: segment.text }, "failure");
     }
   }) });
 }
 var TEXT = { Text: MarkdownText };
 function Reasoning({ text: text3, running }) {
-  return /* @__PURE__ */ jsxs9("details", { className: "blockr-assistant-reasoning", "data-running": running ? "" : void 0, children: [
-    /* @__PURE__ */ jsxs9("summary", { children: [
-      /* @__PURE__ */ jsx10(Chevron, {}),
-      /* @__PURE__ */ jsx10("span", { className: "blockr-assistant-reasoning-label", children: "Reasoning" })
-    ] }),
-    /* @__PURE__ */ jsx10("div", { className: "blockr-assistant-reasoning-text", children: /* @__PURE__ */ jsx10(Markdown, { text: text3, running }) })
-  ] });
+  return /* @__PURE__ */ jsx12(
+    Fold,
+    {
+      className: "blockr-assistant-reasoning",
+      "data-running": running ? "" : void 0,
+      title: /* @__PURE__ */ jsxs11(Fragment3, { children: [
+        /* @__PURE__ */ jsx12(Chevron, {}),
+        /* @__PURE__ */ jsx12("span", { className: "blockr-assistant-reasoning-label", children: "Reasoning" })
+      ] }),
+      children: /* @__PURE__ */ jsx12("div", { className: "blockr-assistant-reasoning-text", children: /* @__PURE__ */ jsx12(Markdown, { text: text3, running }) })
+    }
+  );
 }
 function Chevron() {
   const { ChevronRight } = libraries();
-  return /* @__PURE__ */ jsx10("span", { className: "blockr-assistant-chevron", children: /* @__PURE__ */ jsx10(Icon6, { icon: ChevronRight, size: 12 }) });
+  return /* @__PURE__ */ jsx12("span", { className: "blockr-assistant-chevron", children: /* @__PURE__ */ jsx12(Icon6, { icon: ChevronRight, size: 12 }) });
 }
 function Summary() {
   const { MessagePrimitive, useAuiState } = libraries();
   const parts = useAuiState(({ message: message2 }) => message2.parts);
   const text3 = parts.flatMap((part) => part.type === "text" ? [part.text] : []).join("\n\n");
-  return /* @__PURE__ */ jsx10(MessagePrimitive.Root, { className: "blockr-assistant-summary", children: /* @__PURE__ */ jsxs9("details", { children: [
-    /* @__PURE__ */ jsxs9("summary", { children: [
-      /* @__PURE__ */ jsx10(Chevron, {}),
-      "Summary of the earlier messages"
-    ] }),
-    /* @__PURE__ */ jsx10("div", { className: "blockr-assistant-summary-text", children: /* @__PURE__ */ jsx10(Markdown, { text: text3 }) })
-  ] }) });
+  return /* @__PURE__ */ jsx12(MessagePrimitive.Root, { className: "blockr-assistant-summary", children: /* @__PURE__ */ jsx12(
+    Fold,
+    {
+      className: "blockr-assistant-summary-row",
+      title: /* @__PURE__ */ jsxs11(Fragment3, { children: [
+        /* @__PURE__ */ jsx12(Chevron, {}),
+        "Summary of the earlier messages"
+      ] }),
+      children: /* @__PURE__ */ jsx12("div", { className: "blockr-assistant-summary-text", children: /* @__PURE__ */ jsx12(Markdown, { text: text3 }) })
+    }
+  ) });
 }
 function Working() {
   const { running, runsHere, waiting: waiting2, compacting } = useChat();
   if (running === void 0 || !runsHere || running.stopping || compacting) return null;
   const streamed = running.reply !== void 0 && (running.reply.parts.length > 0 || running.reply.reasoning.length > 0);
   if (streamed || waiting2.size > 0) return null;
-  return /* @__PURE__ */ jsxs9("p", { className: "blockr-assistant-working", "aria-label": "The assistant is working", children: [
-    /* @__PURE__ */ jsx10("span", {}),
-    /* @__PURE__ */ jsx10("span", {}),
-    /* @__PURE__ */ jsx10("span", {})
+  return /* @__PURE__ */ jsxs11("p", { className: "blockr-assistant-working", "aria-label": "The assistant is working", children: [
+    /* @__PURE__ */ jsx12("span", {}),
+    /* @__PURE__ */ jsx12("span", {}),
+    /* @__PURE__ */ jsx12("span", {})
   ] });
 }
 function Compacting() {
   const { compacting } = useChat();
   if (!compacting) return null;
-  return /* @__PURE__ */ jsx10("p", { className: "blockr-assistant-compacting", role: "status", children: "Writing a summary of the earlier messages" });
+  return /* @__PURE__ */ jsx12("p", { className: "blockr-assistant-compacting", role: "status", children: "Writing a summary of the earlier messages" });
 }
 function sentFile(data) {
   const given2 = typeof data === "object" && data !== null ? data : {};
@@ -6912,7 +6925,7 @@ function sentFile(data) {
 }
 
 // srcts/chat/chat.tsx
-import { jsx as jsx11, jsxs as jsxs10 } from "react/jsx-runtime";
+import { jsx as jsx13, jsxs as jsxs12 } from "react/jsx-runtime";
 function Chat({ core, assistant }) {
   const { AssistantRuntimeProvider, MessageNotSentError, useExternalStoreRuntime } = libraries();
   const { conversations, turns, models, compaction } = assistant;
@@ -6926,7 +6939,7 @@ function Chat({ core, assistant }) {
   const [chosen, setChosen] = useState6(storedConversation);
   const [nextPicks, setNextPicks] = useNextPicks(assistant);
   const [drawer, setDrawer] = useState6(false);
-  const opener = useRef3(null);
+  const opener = useRef2(null);
   const [link, setLink] = useState6(void 0);
   const [file, setFile] = useState6(void 0);
   const [filesNote, setFilesNote] = useState6(void 0);
@@ -6934,7 +6947,7 @@ function Chat({ core, assistant }) {
   const skills = useSkills(assistant.skills);
   const [dragging, setDragging] = useState6(false);
   const attachments = useMemo6(() => attachmentAdapter(), []);
-  const adding = useRef3(Promise.resolve());
+  const adding = useRef2(Promise.resolve());
   const open2 = chosen !== void 0 && Object.hasOwn(all, chosen) ? chosen : void 0;
   const conversation2 = open2 === void 0 ? void 0 : all[open2];
   const messages = conversation2?.messages ?? NO_MESSAGES;
@@ -7130,7 +7143,7 @@ function Chat({ core, assistant }) {
     event.preventDefault();
     actions.addFiles([...event.dataTransfer.files]);
   };
-  return /* @__PURE__ */ jsx11(AssistantRuntimeProvider, { runtime, children: /* @__PURE__ */ jsx11(ChatActionsContext, { value: actions, children: /* @__PURE__ */ jsx11(ChatStateContext, { value: state, children: /* @__PURE__ */ jsxs10(
+  return /* @__PURE__ */ jsx13(AssistantRuntimeProvider, { runtime, children: /* @__PURE__ */ jsx13(ChatActionsContext, { value: actions, children: /* @__PURE__ */ jsx13(ChatStateContext, { value: state, children: /* @__PURE__ */ jsxs12(
     "div",
     {
       className: "blockr-assistant-chat",
@@ -7140,12 +7153,12 @@ function Chat({ core, assistant }) {
       onDragLeave: dragLeave,
       onDrop: drop,
       children: [
-        /* @__PURE__ */ jsxs10("div", { className: "blockr-assistant-chat-main", inert: drawer, children: [
-          /* @__PURE__ */ jsx11(Transcript, {}),
-          /* @__PURE__ */ jsx11(Notifications, { core }),
-          /* @__PURE__ */ jsx11(KeyForm, {}),
-          /* @__PURE__ */ jsx11(Composer, {}),
-          /* @__PURE__ */ jsx11(
+        /* @__PURE__ */ jsxs12("div", { className: "blockr-assistant-chat-main", inert: drawer, children: [
+          /* @__PURE__ */ jsx13(Transcript, {}),
+          /* @__PURE__ */ jsx13(Notifications, { core }),
+          /* @__PURE__ */ jsx13(KeyForm, {}),
+          /* @__PURE__ */ jsx13(Composer, {}),
+          /* @__PURE__ */ jsx13(
             Footer,
             {
               usage: conversation2?.usage,
@@ -7161,7 +7174,7 @@ function Chat({ core, assistant }) {
             }
           )
         ] }),
-        drawer ? /* @__PURE__ */ jsx11(
+        drawer ? /* @__PURE__ */ jsx13(
           Drawer,
           {
             onClose: () => {
@@ -7182,7 +7195,7 @@ function Chat({ core, assistant }) {
             onDelete: remove
           }
         ) : null,
-        /* @__PURE__ */ jsx11(
+        /* @__PURE__ */ jsx13(
           LinkDialog,
           {
             url: link,
@@ -7191,7 +7204,7 @@ function Chat({ core, assistant }) {
             }
           }
         ),
-        /* @__PURE__ */ jsx11(FileDialog, { file, onClose: closeFile })
+        /* @__PURE__ */ jsx13(FileDialog, { file, onClose: closeFile })
       ]
     }
   ) }) }) });
@@ -7252,12 +7265,12 @@ function textOf3(message2) {
 }
 
 // srcts/chat/panel.tsx
-import { jsx as jsx12 } from "react/jsx-runtime";
+import { jsx as jsx14 } from "react/jsx-runtime";
 function renderChat({ el, core }) {
   preloadCatalogs();
   const root = createRoot(el);
   flushSync(() => {
-    root.render(/* @__PURE__ */ jsx12(Panel, { core }));
+    root.render(/* @__PURE__ */ jsx14(Panel, { core }));
   });
   return () => {
     root.unmount();
@@ -7268,7 +7281,7 @@ function Panel({ core }) {
   const loaded2 = useLibraries(core);
   const levels = useThinkingLevels2(assistant);
   usePreloadedApi(assistant);
-  return /* @__PURE__ */ jsx12("div", { className: "blockr-assistant", children: loaded2 === "failed" ? /* @__PURE__ */ jsx12("p", { className: "blockr-assistant-unloaded", children: "The chat could not load. Reload the page to try again." }) : loaded2 && levels && assistant !== void 0 ? /* @__PURE__ */ jsx12(Chat, { core, assistant }, assistantKey(assistant)) : null });
+  return /* @__PURE__ */ jsx14("div", { className: "blockr-assistant", children: loaded2 === "failed" ? /* @__PURE__ */ jsx14("p", { className: "blockr-assistant-unloaded", children: "The chat could not load. Reload the page to try again." }) : loaded2 && levels && assistant !== void 0 ? /* @__PURE__ */ jsx14(Chat, { core, assistant }, assistantKey(assistant)) : null });
 }
 function useAssistant(core) {
   const [assistant, setAssistant] = useState7(() => open(assistantOf(core)));
