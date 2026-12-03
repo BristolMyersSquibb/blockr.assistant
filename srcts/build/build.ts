@@ -83,6 +83,9 @@
 //   into LICENSES beside them, as blockr.core's build writes its own
 //   (BristolMyersSquibb/blockr.core#650), since none of the bundled files
 //   keeps its license.
+//   The build writes it with `licenses()` from `@blockr/ui/build`,
+//   from the npm packages that `bundledPackages()` of the same entry gives
+//   for each bundle of vendored parts.
 //   It has a line for each package from node_modules, with its version, its
 //   author where its package.json names one, and the files that hold its
 //   code. The text of a license follows the lines that share it.
@@ -120,12 +123,11 @@
 // file that it no longer writes.
 
 import { createHash } from "node:crypto";
-import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { preset, typeSchemas } from "@blockr/core/build";
-import { staticImports, themeCheck, vendorCheck } from "@blockr/ui/build";
+import { bundledPackages, inputPackage, licenses, staticImports, themeCheck, vendorCheck } from "@blockr/ui/build";
 import * as esbuild from "esbuild";
 
 // Builds the client of the package at `root` and gives the files it wrote,
@@ -138,7 +140,13 @@ export async function build(root: string): Promise<string[]> {
   const schema = await stateSchema(root, out);
   const vendored = new Map<string, Vendored>();
   for (const [name, vendor] of VENDORED) vendored.set(join(root, vendor), await vendorBundle(root, out, name, join(root, vendor)));
-  const licensed = await licenses(root, out, new Map([...vendored.values()].map(({ file, metafile }) => [file, metafile])));
+  // The npm packages whose code each bundle of vendored parts holds, by the
+  // path of the bundle.
+  // The build of a bundle names its output after its entry, as vendor.js.
+  // So the packages of that output go under the file that vendorBundle()
+  // wrote.
+  const bundled = new Map([...vendored.values()].map(({ file, metafile }) => [join(out, file), [...bundledPackages(metafile, root).values()].flat()]));
+  const licensed = await licenses(out, bundled, { kept: join(root, "srcts", "build", "licenses") });
   const module = join(root, "srcts", "modules", "assistant_plugin");
 
   const results = [
@@ -173,7 +181,7 @@ export async function build(root: string): Promise<string[]> {
     ...openRouter,
     schema,
     ...[...vendored.values()].map(({ file }) => relative(root, join(out, file))),
-    licensed,
+    ...(licensed === undefined ? [] : [relative(root, licensed)]),
     await preloadList(root, out, results.map((result) => result.metafile), vendored.values()),
   ].sort();
 }
@@ -280,7 +288,7 @@ async function vendorBundle(root: string, out: string, name: string, vendor: str
   }
   const packages = await vendorPackages(root);
   const imported = (result.metafile.inputs[relative(root, vendor)]?.imports ?? []).filter((entry) => entry.original !== ICONS);
-  const strays = [...new Set(imported.flatMap((entry) => packageOf(entry.path) ?? []))].filter((stray) => !packages.includes(stray));
+  const strays = [...new Set(imported.flatMap((entry) => inputPackage(entry.path) ?? []))].filter((stray) => !packages.includes(stray));
   if (strays.length > 0) {
     throw new Error(`The file ${relative(root, vendor)} imports ${strays.join(", ")}, which package.json does not list in dependencies.`);
   }
@@ -299,97 +307,6 @@ async function vendorPackages(root: string): Promise<string[]> {
     readonly dependencies?: Readonly<Record<string, string>>;
   };
   return Object.keys(manifest.dependencies ?? {});
-}
-
-// The npm package of a file in node_modules, as @earendil-works/pi-ai for
-// node_modules/@earendil-works/pi-ai/dist/models.js, or undefined for a file
-// from elsewhere.
-function packageOf(path: string): string | undefined {
-  const at = path.lastIndexOf("node_modules/");
-  if (at === -1) return undefined;
-  const [first = "", second = ""] = path.slice(at + "node_modules/".length).split("/");
-  return first.startsWith("@") ? `${first}/${second}` : first;
-}
-
-// The parts of a package's package.json that LICENSES names.
-interface Manifest {
-  readonly name: string;
-  readonly version: string;
-  readonly author?: string | { readonly name?: string };
-}
-
-// Writes the licenses of what the files in `out` hold from other projects
-// into `out`, as LICENSES, and gives its path from `root`.
-// For each file, `held` gives the metafile of the build that wrote it, which
-// names the packages from node_modules whose code the file holds.
-async function licenses(root: string, out: string, held: ReadonlyMap<string, esbuild.Metafile>): Promise<string> {
-  const holders = new Map<string, string[]>();
-  for (const [file, metafile] of held) {
-    for (const dir of packageDirs(metafile)) holders.set(dir, [...(holders.get(dir) ?? []), file]);
-  }
-
-  const kept = join(root, "srcts", "build", "licenses");
-  const entries = await Promise.all(
-    [...holders].map(async ([dir, files]) => {
-      const where = listing(files.sort());
-      const manifest = JSON.parse(await readFile(join(root, dir, "package.json"), "utf8")) as Manifest;
-      const own = await licenseTexts(join(root, dir));
-      const texts = own.length > 0 ? own : await licenseTexts(join(kept, manifest.name));
-      if (texts.length === 0) {
-        throw new Error(
-          `The code of ${manifest.name} in ${where} comes with no license: neither its directory in node_modules nor srcts/build/licenses/${manifest.name} holds a license file.`,
-        );
-      }
-      const author = authorName(manifest);
-      return { line: `${manifest.name} ${manifest.version}${author === undefined ? "" : `, by ${author}`}, in ${where}`, text: texts.join("\n\n") };
-    }),
-  );
-
-  // Each license once, after the lines of the packages that share it, in the
-  // order of the packages' names.
-  const byLicense = new Map<string, string[]>();
-  for (const { line, text } of entries.sort((a, b) => (a.line < b.line ? -1 : 1))) {
-    byLicense.set(text, [...(byLicense.get(text) ?? []), line]);
-  }
-  const file = join(out, "LICENSES");
-  await writeFile(file, [...byLicense].map(([text, lines]) => `${lines.join("\n")}\n\n${text}\n`).join(`\n${"-".repeat(78)}\n\n`));
-  return relative(root, file);
-}
-
-// The directory of each package from node_modules whose code the build that
-// gave the metafile put into its file, from the root of the package.
-// A module that puts no code into the file counts for none: one that only
-// passes on another's exports, such as `@blockr/ui/icons`, which passes on
-// Lucide's icons, and one whose code esbuild drops as unused.
-function packageDirs(metafile: esbuild.Metafile): Set<string> {
-  return new Set(
-    Object.values(metafile.outputs).flatMap(({ inputs }) =>
-      Object.entries(inputs).flatMap(([input, { bytesInOutput }]) => {
-        const dir = bytesInOutput === 0 ? undefined : /^(.*node_modules\/(?:@[^/]+\/)?[^/]+)\//.exec(input)?.[1];
-        return dir === undefined ? [] : [dir];
-      }),
-    ),
-  );
-}
-
-// The text of each license file in a package's directory, such as LICENSE or
-// LICENSE.md, or none where the directory holds none or does not exist.
-async function licenseTexts(dir: string): Promise<string[]> {
-  if (!existsSync(dir)) return [];
-  const files = (await readdir(dir)).filter((file) => /^(licen[cs]e|copying)/i.test(file)).sort();
-  return Promise.all(files.map(async (file) => (await readFile(join(dir, file), "utf8")).replace(/\r\n/g, "\n").trimEnd()));
-}
-
-// The author that a package's package.json names, without an email or a URL.
-function authorName(manifest: Manifest): string | undefined {
-  const name = typeof manifest.author === "string" ? manifest.author.replace(/\s*[<(].*$/, "") : manifest.author?.name;
-  return name === undefined || name === "" ? undefined : name;
-}
-
-// The items as a list in prose, as "a, b and c".
-function listing(items: readonly string[]): string {
-  if (items.length <= 1) return items.join("");
-  return `${items.slice(0, -1).join(", ")} and ${items.at(-1) ?? ""}`;
 }
 
 // Leaves each import of a file of VENDORED, as the loop's of
