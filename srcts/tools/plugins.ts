@@ -16,12 +16,13 @@
 //   and then under the class's id.
 
 import type { Json, PluginClassId } from "@blockr/core";
+import { own } from "@blockr/core/util";
 import { object } from "../commands/index.ts";
 import { idOf, idSchema } from "../ids/index.ts";
 import type { IdRecord } from "../ids/index.ts";
 import { assistantClassId } from "../state/index.ts";
 import { readToolCap } from "./caps.ts";
-import { own, skillsNaming } from "./context.ts";
+import { skillsNaming } from "./context.ts";
 import type { ToolContext } from "./context.ts";
 import { bounded, cutText } from "./cut.ts";
 import { noPlugin } from "./failures.ts";

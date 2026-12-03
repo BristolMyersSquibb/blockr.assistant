@@ -11,7 +11,8 @@
 //   never drops the last exchange, however many messages that holds. So what
 //   is left starts on a message that the user sent, or on a summary.
 
-import type { Board, CoreApi, Json, PluginClassId } from "@blockr/core";
+import type { Board, CoreApi, PluginClassId } from "@blockr/core";
+import { isObject, own } from "@blockr/core/util";
 import type { AssistantState, Conversation, ConversationId, Message, MessageId, ThinkingLevel, Usage } from "./types.ts";
 
 // The package of the assistant's plugin class, under which core registers the
@@ -44,7 +45,7 @@ export function assistantState(board: Board): AssistantState | undefined {
 // id, or undefined.
 export function findConversation(board: Board, id: ConversationId): Conversation | undefined {
   const conversations = assistantState(board)?.conversations;
-  return conversations !== undefined && Object.hasOwn(conversations, id) ? conversations[id] : undefined;
+  return conversations === undefined ? undefined : own(conversations, id);
 }
 
 // The JSON Pointer from the board's root to the segments given, inside the
@@ -141,8 +142,4 @@ export function messagesToDrop(messages: readonly Message[], keep: number): numb
 // Whether a message opens an exchange: one that the user sent, or a summary.
 export function opensExchange(message: Message): boolean {
   return message.role === "summary" || (message.role === "user" && !isNote(message));
-}
-
-function isObject(value: Json | undefined): value is Readonly<Record<string, Json>> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }

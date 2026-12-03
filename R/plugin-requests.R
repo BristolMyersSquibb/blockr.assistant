@@ -27,7 +27,7 @@ request_describe_result <- function(reads) {
 # each a PNG as a base64 string.
 request_inspect_results <- function(code, reads, width = NULL, height = NULL) {
 
-  if (board_locked()) {
+  if (blockr_flag("locked", FALSE)) {
     blockr_abort(
       "The board is locked, so the assistant runs no R code of its own.",
       class = "locked_board"
@@ -107,20 +107,6 @@ cut_output <- function(lines) {
     ),
     whole_lines = TRUE
   )
-}
-
-# Whether the board lock is on, as core reads the blockr option `locked`:
-# an environment variable gives a string, which R reads as `as.logical()`
-# does.
-board_locked <- function() {
-
-  x <- blockr_option("locked", FALSE)
-
-  if (is.character(x)) {
-    x <- as.logical(trimws(x))
-  }
-
-  isTRUE(x)
 }
 
 # Each skill of the app's packages and of the deployment, in the order that

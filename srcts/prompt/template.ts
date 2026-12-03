@@ -36,6 +36,7 @@
 //    only in assistant_template_failed.
 
 import type { CoreApi } from "@blockr/core";
+import { listing } from "@blockr/core/util";
 import { answeredText, failureMessage, sendUntilReplied } from "../requests/index.ts";
 import { assistantClassId } from "../state/index.ts";
 import build from "./build.md" with { type: "text" };
@@ -107,13 +108,8 @@ async function readTemplate(core: Core, signal: AbortSignal): Promise<string> {
 
 // Why a deployment's template fails, which names the ids given.
 function unknownSections(ids: readonly string[]): string {
-  const named = listed(ids.map((id) => `<<${id}>>`));
+  const named = listing(ids.map((id) => `<<${id}>>`));
   const which = ids.length === 1 ? "an id that is no section" : "ids that are no sections";
   const written = ids.some((id) => WRITTEN.has(id)) ? " The plugin adds the skills, the board and the focus itself, whatever the template holds." : "";
-  return `The template that the blockr option assistant_template names puts in ${named}, ${which} of blockr.assistant's template, whose sections are ${listed([...SECTIONS.keys()])}.${written}`;
-}
-
-// The words given as a list in a sentence, as "a, b and c".
-export function listed(words: readonly string[]): string {
-  return words.length <= 1 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words.at(-1) ?? ""}`;
+  return `The template that the blockr option assistant_template names puts in ${named}, ${which} of blockr.assistant's template, whose sections are ${listing([...SECTIONS.keys()])}.${written}`;
 }

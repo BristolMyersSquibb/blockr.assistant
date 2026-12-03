@@ -23,6 +23,7 @@
 //   plugin reads R's error.
 
 import type { CoreApi, Json, Notification, RequestError, RequestOpts } from "@blockr/core";
+import { errorMessage } from "@blockr/core/util";
 import { assistantClassId } from "../state/index.ts";
 
 // R's answer to one of the assistant's requests, and the notifications of R's
@@ -114,7 +115,7 @@ export function failureMessage(error: unknown): string {
     const said = error.conditions.filter((condition) => condition.severity === "error").map((condition) => condition.message);
     if (said.length > 0) return said.join("\n");
   }
-  return error instanceof Error ? error.message : String(error);
+  return errorMessage(error);
 }
 
 function isArray(value: Json | Blob): value is readonly Json[] {

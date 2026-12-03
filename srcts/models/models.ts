@@ -44,6 +44,7 @@
 // (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.4.4#the-model).
 
 import type { CoreApi } from "@blockr/core";
+import { errorMessage } from "@blockr/core/util";
 import type { Deployment } from "../deployment/index.ts";
 import type { ListedSettings } from "../model-settings/index.ts";
 import { heldError } from "../notifications/index.ts";
@@ -235,7 +236,7 @@ export function createModels(
       try {
         deployment = await options.deployment;
       } catch (error) {
-        return { kind: "failed", message: `The assistant cannot call a model: ${error instanceof Error ? error.message : String(error)}` };
+        return { kind: "failed", message: `The assistant cannot call a model: ${errorMessage(error)}` };
       }
       return askList(deployment, key, fetch, signal);
     },

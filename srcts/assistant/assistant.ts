@@ -55,6 +55,7 @@
 // in pi's bundle, which the calls take from there (../loop).
 
 import type { CoreApi } from "@blockr/core";
+import { asError } from "@blockr/core/util";
 import { createCompaction } from "../compaction/index.ts";
 import type { Compaction } from "../compaction/index.ts";
 import { createConversations } from "../conversations/index.ts";
@@ -138,7 +139,7 @@ const waiting = new WeakMap<CoreApi, Set<(assistant: Assistant) => void>>();
 export function openAssistant(core: CoreApi, signal: AbortSignal, options: AssistantOptions = {}): Assistant {
   const conversations = createConversations(core, signal);
   conversations.opened.catch((error: unknown) => {
-    core.log("blockr.assistant").error(error instanceof Error ? error : new Error(String(error)));
+    core.log("blockr.assistant").error(asError(error));
   });
   const skills = createSkills(core, signal);
   const prompt = createPrompt(core, { skills, template: createTemplate(core, signal), describe: createDescribe(core, signal) });

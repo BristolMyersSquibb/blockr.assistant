@@ -47,6 +47,7 @@
 // either, since the models raised why already.
 
 import type { CoreApi } from "@blockr/core";
+import { errorMessage } from "@blockr/core/util";
 import type { Conversations } from "../conversations/index.ts";
 import type { ModelReply } from "../loop/index.ts";
 import { heldError } from "../notifications/index.ts";
@@ -181,7 +182,7 @@ export function createCompaction(core: CoreApi, signal: AbortSignal, options: Co
       withdraw(conversation);
       return true;
     } catch (error) {
-      if (!stopped()) warn(conversation, error instanceof Error ? error.message : String(error));
+      if (!stopped()) warn(conversation, errorMessage(error));
       return false;
     } finally {
       writes.delete(conversation);

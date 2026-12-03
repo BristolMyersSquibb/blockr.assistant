@@ -21,6 +21,7 @@
 
 import type { Board, CoreApi } from "@blockr/core";
 import { idText } from "@blockr/core/ids";
+import { isObject, own } from "@blockr/core/util";
 import { idOf } from "../ids/index.ts";
 import type { IdRecord } from "../ids/index.ts";
 
@@ -107,7 +108,7 @@ function idRecordOf(value: unknown): IdRecord | undefined {
 }
 
 function nameOf(id: string, board: Board): string {
-  const block = Object.hasOwn(board.blocks, id) ? board.blocks[id] : undefined;
+  const block = own(board.blocks, id);
   return block === undefined || block.name === "" ? id : block.name;
 }
 
@@ -115,14 +116,14 @@ function parsed(text: string | undefined): Readonly<Record<string, unknown>> | u
   if (text === undefined) return undefined;
   try {
     const value: unknown = JSON.parse(text);
-    return typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Readonly<Record<string, unknown>>) : undefined;
+    return isObject(value) ? value : undefined;
   } catch {
     return undefined;
   }
 }
 
 function object(value: unknown): Readonly<Record<string, unknown>> {
-  return typeof value === "object" && value !== null && !Array.isArray(value) ? (value as Readonly<Record<string, unknown>>) : {};
+  return isObject(value) ? value : {};
 }
 
 function strings(value: unknown): string[] {

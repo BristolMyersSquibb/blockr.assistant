@@ -46,6 +46,7 @@
 // as its provider has it.
 
 import type { Api, Model } from "@earendil-works/pi-ai";
+import { own } from "@blockr/core/util";
 import type { ListedSettings, ModelSettings } from "../model-settings/index.ts";
 import type { ThinkingLevel } from "../state/index.ts";
 import type { Connection } from "./loop.ts";
@@ -257,7 +258,7 @@ function knownModel(pi: CatalogParts["pi"], id: string): Model<Api> | undefined 
 function gatewayModel(parts: CatalogParts, baseUrl: string, id: string): Model<Api> | undefined {
   const host = gatewayOf(baseUrl);
   const catalog = host === undefined ? undefined : parts.gateways.get(host);
-  return catalog !== undefined && Object.hasOwn(catalog, id) ? catalog[id] : undefined;
+  return catalog === undefined ? undefined : own(catalog, id);
 }
 
 // The host of the base URL, where it is that of a gateway whose catalog pi

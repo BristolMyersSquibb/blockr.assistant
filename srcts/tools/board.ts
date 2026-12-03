@@ -4,9 +4,9 @@
 // Each reads the board as it is now. The tool describe_stack cuts its text at
 // assistant_summary_max_chars, as today's does (R/tools-read.R at fcbdb27).
 
+import { own } from "@blockr/core/util";
 import { object } from "../commands/index.ts";
 import { readToolCap } from "./caps.ts";
-import { own } from "./context.ts";
 import type { ToolContext } from "./context.ts";
 import { cutText } from "./cut.ts";
 import { noStack } from "./failures.ts";

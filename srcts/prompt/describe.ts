@@ -26,10 +26,10 @@
 
 import type { CoreApi, Json, ModuleId, PluginClassId } from "@blockr/core";
 import { idText } from "@blockr/core/ids";
+import { errorMessage, isObject, own } from "@blockr/core/util";
 import { heldError } from "../notifications/index.ts";
 import type { HeldError } from "../notifications/index.ts";
 import { assistantClassId } from "../state/index.ts";
-import { own } from "../tools/index.ts";
 
 // What of CoreApi the lines read.
 export type Core = Pick<CoreApi, "store" | "plugins" | "module" | "notifications" | "id">;
@@ -72,7 +72,7 @@ export function createDescribe(core: Core, signal: AbortSignal): () => Promise<r
         failed.get(id)?.withdraw();
         return lines.length === 0 ? [] : [{ plugin: id, name, lines }];
       } catch (error) {
-        failure(id).raise(`The Board section leaves out what the plugin ${name} says about its state. ${error instanceof Error ? error.message : String(error)}`);
+        failure(id).raise(`The Board section leaves out what the plugin ${name} says about its state. ${errorMessage(error)}`);
         return [];
       }
     });
@@ -100,14 +100,14 @@ type Loaded = { readonly id: ModuleId; readonly exports: unknown } | { readonly 
 function linesOf(found: Loaded, plugin: PluginClassId, state: Json): readonly string[] {
   if ("error" in found) throw found.error;
   const named = idText(found.id);
-  const given = isRecord(found.exports) ? found.exports.default : undefined;
-  const describe = isRecord(given) ? given.describe : undefined;
+  const given = isObject(found.exports) ? found.exports.default : undefined;
+  const describe = isObject(given) ? given.describe : undefined;
   if (typeof describe !== "function") throw new Error(`The module ${named} gives no function describe() in its default export.`);
   let lines: unknown;
   try {
     lines = describe.call(given, plugin, state);
   } catch (error) {
-    throw new Error(`The describe() of the module ${named} failed: ${error instanceof Error ? error.message : String(error)}`, { cause: error });
+    throw new Error(`The describe() of the module ${named} failed: ${errorMessage(error)}`, { cause: error });
   }
   if (!Array.isArray(lines) || !lines.every((line) => typeof line === "string")) {
     throw new Error(`The describe() of the module ${named} returned ${shown(lines)}, where it returns an array of strings.`);
@@ -122,8 +122,4 @@ function shown(value: unknown): string {
   // its type leaves out.
   const text = (JSON.stringify(value) as string | undefined) ?? String(value);
   return text.length > 100 ? `${text.slice(0, 100)}…` : text;
-}
-
-function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }

@@ -18,6 +18,8 @@
 // - A paste of more than 1,000 characters becomes a text file named
 //   "Pasted Text", as today.
 
+import { listing, own } from "@blockr/core/util";
+
 // What the loop and the chat do with a file: send and show an image as an
 // image, a PDF as a PDF, and a text file as its text.
 export type FileKind = "image" | "pdf" | "text";
@@ -83,7 +85,7 @@ export function kindOf(mediaType: string): FileKind | undefined {
 export function mediaTypeOf(file: { readonly name: string; readonly type: string }): string | undefined {
   if (IMAGES.includes(file.type) || file.type === PDF) return file.type;
   const extension = extensionOf(file.name);
-  if (extension !== "") return Object.hasOwn(TEXT_EXTENSIONS, extension) ? TEXT_EXTENSIONS[extension] : undefined;
+  if (extension !== "") return own(TEXT_EXTENSIONS, extension);
   return TEXTS.has(file.type) ? file.type : undefined;
 }
 
@@ -105,8 +107,7 @@ export function scaledSize(width: number, height: number, bound = MAX_EDGE): { r
 // The names of files, each in quotes, as a list in prose, such as "a.png",
 // "b.pdf" and "c.csv".
 export function namesOf(names: readonly string[]): string {
-  const quoted = names.map((name) => `"${name}"`);
-  return quoted.length <= 1 ? quoted.join("") : `${quoted.slice(0, -1).join(", ")} and ${quoted.at(-1) ?? ""}`;
+  return listing(names.map((name) => `"${name}"`));
 }
 
 // The file that a long paste becomes.

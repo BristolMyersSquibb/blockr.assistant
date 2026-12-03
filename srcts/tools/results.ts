@@ -17,10 +17,10 @@
 // - The result gives the warnings and messages of R's reply after what R
 //   answered (./conditions.ts).
 
+import { own } from "@blockr/core/util";
 import { object } from "../commands/index.ts";
 import { answeredObject, answeredText, answeredTexts } from "../requests/index.ts";
 import { toolRequest, withConditions } from "./conditions.ts";
-import { own } from "./context.ts";
 import type { ToolContext } from "./context.ts";
 import { noBlock, noBlocks } from "./failures.ts";
 import { tool } from "./tool.ts";

@@ -17,9 +17,10 @@
 //   id within the package.
 
 import type { Json } from "@blockr/core";
+import { own } from "@blockr/core/util";
 import { object } from "../commands/index.ts";
 import { readToolCap } from "./caps.ts";
-import { own, skillsNaming } from "./context.ts";
+import { skillsNaming } from "./context.ts";
 import type { ToolContext } from "./context.ts";
 import { bounded, cutText, leaveOutLong } from "./cut.ts";
 import { noBlock } from "./failures.ts";

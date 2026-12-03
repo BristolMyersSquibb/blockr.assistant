@@ -126,7 +126,7 @@ describe("the assistant's plugin class", () => {
 
     let cleanup = (): void => undefined;
     act(() => {
-      cleanup = assistant.default.ui.render({ el, core, plugin: ASSISTANT, signal: new AbortController().signal });
+      cleanup = assistant.default.ui.render({ el, core });
     });
     expect(el.firstElementChild?.className).toBe("blockr-assistant");
 

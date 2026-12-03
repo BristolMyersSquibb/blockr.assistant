@@ -16,8 +16,8 @@
 //   own.
 
 import type { BlockId, Board, CoreApi, Delta } from "@blockr/core";
+import { own } from "@blockr/core/util";
 import { assistantClassId, at } from "../state/index.ts";
-import { own } from "./context.ts";
 
 // The path of the assistant's state in the board.
 const OWN_STATE = at();

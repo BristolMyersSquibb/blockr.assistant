@@ -28,7 +28,6 @@ import { TITLE_PROMPT } from "../titles/index.ts";
 import { createVisitorKey } from "../visitor-key/index.ts";
 import type { VisitorKey } from "../visitor-key/index.ts";
 import { loadLibraries } from "./libraries.ts";
-import { renderChat } from "./panel.tsx";
 
 // React warns where an update in a test runs outside act().
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -180,7 +179,7 @@ async function chat(options: Options = {}) {
   document.body.append(el);
   let remove = (): void => undefined;
   act(() => {
-    remove = renderChat({ el, core: stubbed.core });
+    remove = assistantModule.default.ui.render({ el, core: stubbed.core });
   });
   await settle();
 
@@ -732,7 +731,7 @@ describe("the chat's notifications", () => {
 
     let again = (): void => undefined;
     act(() => {
-      again = renderChat({ el, core });
+      again = assistantModule.default.ui.render({ el, core });
     });
     onTestFinished(() => {
       act(again);
@@ -1206,7 +1205,7 @@ describe("the chat while a turn runs", () => {
 
     let again = (): void => undefined;
     act(() => {
-      again = renderChat({ el, core });
+      again = assistantModule.default.ui.render({ el, core });
     });
     await settle();
     expect(el.querySelector(".blockr-assistant-reply")?.textContent).toBe("The reply that streams while no panel shows.");

@@ -184,6 +184,16 @@ test_that("inspect_results reads the lock of an environment variable", {
   )
 })
 
+test_that("inspect_results refuses a lock that is neither TRUE nor FALSE", {
+
+  withr::local_options(blockr.locked = 1)
+
+  expect_error(
+    call_request("inspect_results", code = "1 + 1"),
+    class = "locked_invalid"
+  )
+})
+
 test_that("inspect_results takes its code as one string", {
 
   expect_error(
