@@ -108,6 +108,7 @@
 // which holds them.
 
 import type { CoreApi } from "@blockr/core";
+import { errorMessage } from "@blockr/core/util";
 import { namesOf } from "../attachments/index.ts";
 import type { Conversations, KeptFile } from "../conversations/index.ts";
 import type { Compaction } from "../compaction/index.ts";
@@ -121,7 +122,7 @@ import type { ConversationId } from "../state/index.ts";
 import type { Tool } from "../tools/index.ts";
 import { holdLock, pageLocks } from "./lock.ts";
 import type { Locks } from "./lock.ts";
-import { messageOf, prepareCall } from "./prepare.ts";
+import { prepareCall } from "./prepare.ts";
 import type { CallOptions, Carried } from "./prepare.ts";
 
 export interface TurnsOptions extends CallOptions {
@@ -329,7 +330,7 @@ export function createTurns(core: CoreApi, signal: AbortSignal, options: TurnsOp
     } catch (error) {
       turn.writes = false;
       turn.controller.abort(GONE);
-      core.log("blockr.assistant").warn(`The assistant stopped its turn, since its conversation took no more messages: ${messageOf(error)}`);
+      core.log("blockr.assistant").warn(`The assistant stopped its turn, since its conversation took no more messages: ${errorMessage(error)}`);
     }
   }
 
@@ -407,7 +408,7 @@ export function createTurns(core: CoreApi, signal: AbortSignal, options: TurnsOp
     try {
       systemPrompt = await options.prompt.system();
     } catch (error) {
-      if (!closed()) fail(turn.conversation, `The assistant cannot write its system prompt: ${messageOf(error)}`);
+      if (!closed()) fail(turn.conversation, `The assistant cannot write its system prompt: ${errorMessage(error)}`);
       return;
     }
     if (stopped(turn)) return;
@@ -470,7 +471,7 @@ export function createTurns(core: CoreApi, signal: AbortSignal, options: TurnsOp
       try {
         await runTurn(turn);
       } catch (error) {
-        if (!closed()) fail(conversation, `The assistant's turn failed: ${messageOf(error)}`);
+        if (!closed()) fail(conversation, `The assistant's turn failed: ${errorMessage(error)}`);
       } finally {
         release();
         signal.removeEventListener("abort", close);

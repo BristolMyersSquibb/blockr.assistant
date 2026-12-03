@@ -45,6 +45,7 @@
 // inputs that the model takes, or no true or false, says nothing. OpenAI's
 // entries give none of them.
 
+import { errorMessage } from "@blockr/core/util";
 import type { Deployment } from "../deployment/index.ts";
 import { refusesHeader } from "../gateways/index.ts";
 import type { ListedSettings } from "../model-settings/index.ts";
@@ -102,7 +103,7 @@ export async function askList(deployment: Deployment, key: string | undefined, f
   try {
     response = await fetch(url, { headers: listHeaders(deployment, key), signal });
   } catch (error) {
-    return none(`it could not reach the list of models at ${url}: ${messageOf(error)}`);
+    return none(`it could not reach the list of models at ${url}: ${errorMessage(error)}`);
   }
 
   if (response.status === 401 || response.status === 403) {
@@ -117,7 +118,7 @@ export async function askList(deployment: Deployment, key: string | undefined, f
     const body: unknown = await response.json();
     entries = isRecord(body) ? body.data : undefined;
   } catch (error) {
-    return none(`the answer at ${url} is no list of models: ${messageOf(error)}`);
+    return none(`the answer at ${url} is no list of models: ${errorMessage(error)}`);
   }
   if (!Array.isArray(entries)) {
     return none(`the answer at ${url} holds no list of models in its data. An app on such a base URL names its models in the blockr option assistant_models.`);
@@ -239,8 +240,4 @@ async function answerOf(response: Response): Promise<string> {
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
 }

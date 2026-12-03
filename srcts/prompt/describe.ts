@@ -26,10 +26,10 @@
 
 import type { CoreApi, Json, ModuleId, PluginClassId } from "@blockr/core";
 import { idText } from "@blockr/core/ids";
+import { own } from "@blockr/core/util";
 import { heldError } from "../notifications/index.ts";
 import type { HeldError } from "../notifications/index.ts";
 import { assistantClassId } from "../state/index.ts";
-import { own } from "../tools/index.ts";
 
 // What of CoreApi the lines read.
 export type Core = Pick<CoreApi, "store" | "plugins" | "module" | "notifications" | "id">;

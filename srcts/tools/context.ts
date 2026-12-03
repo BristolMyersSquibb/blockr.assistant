@@ -12,11 +12,6 @@ export interface ToolContext {
   readonly skills: Skills;
 }
 
-// The value that the record holds under the key as its own, or undefined.
-export function own<T>(record: Readonly<Record<string, T>>, key: string): T | undefined {
-  return Object.hasOwn(record, key) ? record[key] : undefined;
-}
-
 // The ids of the assistant's own commands, as core gives them, which the
 // tools leave out and the edit tool refuses, since only the assistant's chat
 // and loop change its conversations.

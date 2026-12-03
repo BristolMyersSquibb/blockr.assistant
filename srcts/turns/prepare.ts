@@ -33,6 +33,7 @@
 // where the deployment offers no model, or where the loop's code or the
 // catalogs fail to load.
 
+import { errorMessage } from "@blockr/core/util";
 import type { Deployment } from "../deployment/index.ts";
 import type { CallModel, Catalogs, Connection, Loop } from "../loop/index.ts";
 import type { ModelSettingsFile } from "../model-settings/index.ts";
@@ -104,7 +105,7 @@ export async function prepareCall(
   try {
     deployment = await options.deployment;
   } catch (error) {
-    return failed(`The assistant cannot call a model: ${messageOf(error)}`);
+    return failed(`The assistant cannot call a model: ${errorMessage(error)}`);
   }
   if (deployment.credential.kind === "visitor" && keyOf(options.key.current()) === undefined) return failed(NO_KEY);
 
@@ -119,7 +120,7 @@ export async function prepareCall(
   try {
     [catalogs, loop] = await Promise.all([options.catalogs(deployment.baseUrl), options.load(deployment)]);
   } catch (error) {
-    return failed(`The assistant could not load the code that runs its turns: ${messageOf(error)}`);
+    return failed(`The assistant could not load the code that runs its turns: ${errorMessage(error)}`);
   }
   if (stopped()) return STOPPED;
   const settings = await options.settings.checked((id) => catalogs.inCatalog(id));
@@ -173,8 +174,4 @@ function connectionOf(deployment: Deployment, visitor: VisitorKey, carried: (key
         },
       };
   }
-}
-
-export function messageOf(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
 }

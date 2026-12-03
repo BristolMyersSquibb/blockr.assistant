@@ -31,10 +31,11 @@
 // notification. The plugin logs why.
 
 import type { CoreApi } from "@blockr/core";
+import { errorMessage } from "@blockr/core/util";
 import type { Conversations } from "../conversations/index.ts";
 import { isNote, joinText, NEW_CONVERSATION } from "../state/index.ts";
 import type { ConversationId, Message } from "../state/index.ts";
-import { messageOf, prepareCall } from "../turns/index.ts";
+import { prepareCall } from "../turns/index.ts";
 import type { CallOptions, Turns } from "../turns/index.ts";
 
 // What shinychat tells the model that titles a conversation
@@ -87,7 +88,7 @@ export function titleConversations(core: Pick<CoreApi, "log">, signal: AbortSign
     asked.add(conversation);
     title(conversation, excerpt).catch((error: unknown) => {
       if (closed()) return;
-      core.log("blockr.assistant").warn(`The assistant could not title the conversation "${conversation}": ${messageOf(error)}`);
+      core.log("blockr.assistant").warn(`The assistant could not title the conversation "${conversation}": ${errorMessage(error)}`);
     });
   }
 

@@ -1,6 +1,7 @@
 {
   "assistant_plugin.js": [
     "@blockr/core/react",
+    "@blockr/core/util",
     "@opentelemetry/api",
     "@blockr/core/ids",
     "react",

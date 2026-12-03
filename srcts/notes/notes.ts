@@ -64,11 +64,12 @@
 // changed before the edit, of the same block, still reads as theirs.
 
 import type { Block, Board, CoreApi, Delta, Json, Link, Origin, Stack } from "@blockr/core";
+import { own } from "@blockr/core/util";
 import { idForModel } from "../ids/index.ts";
 import { listed } from "../prompt/index.ts";
 import { assistantClassId, newId } from "../state/index.ts";
 import type { ConversationId, Message } from "../state/index.ts";
-import { cutText, own, readToolCap } from "../tools/index.ts";
+import { cutText, readToolCap } from "../tools/index.ts";
 import preamble from "./preamble.md" with { type: "text" };
 
 export interface Notes {

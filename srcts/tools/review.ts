@@ -50,12 +50,12 @@
 import { context } from "@opentelemetry/api";
 import type { Context } from "@opentelemetry/api";
 import type { BlockId, BlockStatus, Board, Condition, CoreApi, Json, Notification } from "@blockr/core";
+import { own } from "@blockr/core/util";
 import { answeredObject, answeredText, failureMessage, isRequestError, isSessionEnded } from "../requests/index.ts";
 import { readToolCap } from "./caps.ts";
 import { addedAndRemoved, changedBlocks } from "./changes.ts";
 import type { Heard } from "./changes.ts";
 import { toolRequest, withConditions } from "./conditions.ts";
-import { own } from "./context.ts";
 import { cutText, leaveOutLong } from "./cut.ts";
 import { conditionList } from "./statuses.ts";
 import { json } from "./tool.ts";
