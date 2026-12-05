@@ -7369,12 +7369,50 @@ function assistantKey(assistant) {
 // srcts/modules/assistant_plugin/index.tsx
 var api = 1;
 var assistant_plugin_default = {
+  /**
+   * The assistant's chat, which every frontend places for the assistant.
+   * The chat draws in React, on the one copy of React that core puts on the
+   * page.
+   * The function reactModule() of core's React SDK mounts it in a root of its
+   * own.
+   * The build bundles its stylesheet beside the module, where core finds it.
+   */
   ui: reactModule(Panel),
-  // TypeScript gives the objects in the JSON's arrays properties that may be
-  // undefined, which no Json has, so it does not take the schema for a Json,
-  // though it is one.
-  state: { schema: assistant_plugin_schema_default, default: { conversations: {} } },
+  /**
+   * The assistant's state, its conversations.
+   * The board holds the state under the class's package and id.
+   */
+  state: {
+    // TypeScript gives the objects in the JSON's arrays properties that may be
+    // undefined, which no Json has, so it does not take the schema for a Json,
+    // though it is one.
+    /**
+     * The JSON Schema of the state.
+     * The build generates it from the state's types, and writes it beside the
+     * module, where R reads it too.
+     */
+    schema: assistant_plugin_schema_default,
+    /** The state that the assistant starts with on a board that opens without it. */
+    default: {
+      /**
+       * The conversations by their ids.
+       * The default holds none.
+       */
+      conversations: {}
+    }
+  },
+  /**
+   * The assistant's commands, one for each change to its state.
+   * Core registers them with the class, under the class's package.
+   */
   commands: assistantCommands,
+  /**
+   * Opens the assistant of the board that opens.
+   * The assistant lasts until the next board opens, when the signal aborts.
+   * It runs each turn from here, rather than from the chat, so that a turn goes
+   * on when the chat's panel closes
+   * (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.12#running-a-plugin).
+   */
   start({ core, signal }) {
     openAssistant(core, signal);
     return void 0;
