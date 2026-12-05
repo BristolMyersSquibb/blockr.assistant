@@ -19,8 +19,8 @@
 //    start to import pi's code for the deployment's API, which the calls
 //    take, so that the first call need not wait for it. The panel does not
 //    wait for that code.
-// 5. Then it draws the chat. As the next board opens, it draws the chat again
-//    for that board's assistant.
+// 5. Then it draws the chat. The panel lasts as long as its board: as the
+//    next board opens, core ends the panel, and the frontend mounts a new one.
 // Where the libraries fail to load, the panel says so and logs why.
 
 import { useEffect, useState } from "react";
