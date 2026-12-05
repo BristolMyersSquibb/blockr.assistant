@@ -21,7 +21,8 @@ The guide [The client of blockr.core][core-client] lists core's guides and maps 
 
 Each directory of `srcts/` is a module.
 A lint rule in [`eslint.config.ts`][eslint] has every file outside a module import it through its `index.ts`, so the `index.ts` of a module names what it offers.
-The directory `modules/` is the exception, since it holds the module that core mounts, which no other module imports.
+The directory `modules/` is the exception, since it holds the module that core mounts.
+Only the tests and their helpers import that module, to start it as core would.
 
 ### The plugin and its turns
 
@@ -30,7 +31,7 @@ The directory `modules/` is the exception, since it holds the module that core m
 | [`modules/assistant_plugin/`][modules] | The module of the plugin class `assistant_plugin`, which core mounts, with its stylesheet. |
 | [`assistant/`][assistant] | The assistant of the open board, which the class's start opens as each board opens. |
 | [`turns/`][turns] | The turns, one at a time on the board, and how each prepares its calls. |
-| [`loop/`][loop] | The loop, which runs a turn on pi's agent loop, and makes the calls that write a summary or a title. It is the only code that imports pi. |
+| [`loop/`][loop] | The loop, which runs a turn on pi's agent loop, and makes the calls that write a summary or a title. Apart from the tests and their helpers, it is the only code that imports pi. |
 | [`compaction/`][compaction] | The summaries that take the place of a conversation's older messages. |
 | [`titles/`][titles] | The titles of the conversations, which the model writes in a call beside the turns. |
 | [`notes/`][notes] | The notes of what others changed in the board since a conversation's previous call. |
@@ -77,7 +78,8 @@ The directory `modules/` is the exception, since it holds the module that core m
 | [`testing/`][testing] | The helpers of the tests: the plugin class on core's CoreApi for tests, the mock of the APIs and the record of spans. |
 
 The R side of the package is small.
-The constructor `new_assistant_plugin()` makes the plugin, and the method of `plugin_requests()` for the class answers the assistant's requests, in [`R/plugin-requests.R`][plugin-requests-r].
+The constructor `new_assistant_plugin()` makes the plugin, in [`R/assistant-plugin.R`][assistant-plugin-r].
+The method of `plugin_requests()` for the class answers the assistant's requests, in [`R/plugin-requests.R`][plugin-requests-r].
 The generic `describe_result()` writes what the model reads of a block's result.
 
 ### What the build writes
@@ -96,7 +98,7 @@ The build owns `inst/js`, and empties it first.
 | `api-anthropic-messages-<hash>.js`, `api-openai-completions-<hash>.js`, `api-openai-responses-<hash>.js` | The files `srcts/loop/vendor-*.ts` of the three APIs, minified, each with pi's code for its API | The loop, which imports the file of the deployment's API alone |
 | `catalog-openrouter-<hash>.js`, `catalog-vercel-<hash>.js` | `srcts/loop/vendor-openrouter.ts` and `srcts/loop/vendor-vercel.ts`, minified | The loop, which imports one of them if the base URL is that gateway's |
 | `chat-<hash>.js` | `srcts/chat/vendor.ts`, minified: assistant-ui, its Markdown, remark-gfm, and the icons of Lucide that the chat draws | The chat, which imports it as it first mounts |
-| `openrouter.html` | `srcts/openrouter/openrouter.html`, as it stands | The window of OpenRouter's login, which OpenRouter sends back to it |
+| `openrouter.html` | `srcts/openrouter/openrouter.html`, with its script tag pointed at `openrouter-<hash>.js` | The window of OpenRouter's login, which OpenRouter sends back to it |
 | `openrouter-<hash>.js` | `srcts/openrouter/callback.ts`, unminified | `openrouter.html` |
 | `preload.json` | What each file imports up front, through `staticImports()` of `@blockr/ui/build` | Core's R code, which names those files in the head of the page |
 | `LICENSES` | The npm packages whose code the files hold, through `licenses()` of `@blockr/ui/build` | The readers of the package |
@@ -159,9 +161,11 @@ sequenceDiagram
 
 When the next board opens:
 
-1. Core aborts the signal, and the assistant of the old board writes nothing more.
-2. Core calls the class's start again, on the new board's CoreApi.
-3. The panel draws the chat again for the new board's assistant.
+1. Core aborts the old board's signal, and the old board's assistant writes nothing more.
+   Core also ends the frontend, with the chat's panel and everything else that the frontend mounted.
+2. The new board's frontend mounts a new panel through `mountPlugin()`, on the new board's CoreApi.
+3. Core calls the class's start again, which opens the new board's assistant.
+4. The new panel gets that assistant, and draws the chat as steps 6 and 7 above describe.
 
 The visitor's key and OpenRouter's login stay, since the page keeps them for the visitor rather than for the board.
 
@@ -208,7 +212,8 @@ sequenceDiagram
 5. The turn prepares its calls:
    - The calls go to the deployment's base URL, in the API that it speaks, with the deployment's key or the visitor's.
    - They talk to the model that the conversation picked, if the deployment offers it, and to the default otherwise.
-   - The model takes its settings from the deployment's model settings and from the base URL's list, and the thinking level from the conversation's pick.
+   - The model takes each setting from the deployment's model settings, or else from pi's catalogs, or else from the base URL's list, or else from a default.
+   - The thinking level comes from the conversation's pick, or else from the model settings, as [Where the calls go](#where-the-calls-go) describes.
    - The loop comes from pi's bundle, which the browser imports once.
 6. The loop runs the turn on pi's agent loop.
    Before each call, it asks the turn for what goes before the call:
@@ -258,7 +263,9 @@ The page [The system prompt][page-1.4.5] gives the design of each part.
 The stop button and Escape stop the turn that runs:
 
 1. The chat aborts the turn's signal.
-2. Pi stops the model's stream, and each tool stops waiting, since each tool takes the signal.
+2. Pi stops the model's stream, and each tool stops waiting, since it takes the signal.
+   The edit tool is the exception once its commands run.
+   Core runs them without a signal, so the tool waits until they settle, and returns whether they applied, without a review.
 3. What the reply streamed until then enters the conversation.
 4. Each tool call that has no result gets one that says that the user stopped the turn.
 
@@ -308,7 +315,7 @@ The edit tools change the board through core's command registry and store.
 | `undo_edit` | Takes back the assistant's last undo step, and gives the review of the edit | The store |
 
 A tool that fails resolves with the failure as its result, marked as an error, so that the model reads why and can call again.
-Blockr options cap what each tool returns, such as `assistant_state_max_chars` for a block's state.
+Blockr options cap what some tools return, such as `assistant_state_max_chars` for a block's state.
 Core first has R evaluate the blocks that a request reads, even off screen.
 It sends the request only once each of those blocks reads ready.
 
@@ -343,7 +350,9 @@ sequenceDiagram
 4. The review of the edit takes the blocks that the step added or changed, every block downstream of them, and the blocks that feed the changed blocks.
 5. It brings those blocks up to date with one one-time evaluation.
 6. It sends the request `describe_result` for at most `assistant_review_max_blocks` of them, the changed blocks first.
-7. It gives the model each block's status, its conditions and what `describe_result()` wrote, the state of each block that the step added, and the blocks, links and stacks that the step added or removed.
+7. It gives the model each block's status and what `describe_result()` wrote.
+   For each block, it gives the conditions that were not there before the step, and every error of a block that failed.
+   It also gives the state of each block that the step added, and the blocks, links and stacks that the step added or removed.
 
 The tool `undo_edit` takes back the assistant's last undo step through `core.store.undo()` of the assistant's origin, and returns the review of the edit as well.
 That step may be another conversation's, since every conversation edits with the same origin.
@@ -405,7 +414,7 @@ The build generates the state's JSON Schema from the types in [`srcts/state/type
 The store checks the state against the schema after every change, and R writes the state by the same file.
 The shape is the plugin's own rather than pi's, so that nobody has to migrate saved boards when pi changes its messages.
 
-Only the assistant's own commands change the state, and the chat and the loop run them through the conversations:
+The assistant changes its state only through its own commands, which the chat and the loop run through the conversations:
 
 | Command | What it changes |
 |---|---|
@@ -419,6 +428,7 @@ Only the assistant's own commands change the state, and the chat and the loop ru
 | `set_model` | Sets a conversation's pick of the model. |
 | `set_thinking_level` | Sets a conversation's pick of the thinking level. |
 
+The edit tool refuses these commands, and core's command `set_plugin_state` for the assistant's plugin, so that the model does not change the conversations.
 None of them takes an undo step, so that no undo takes back a message or a pick.
 Each passes its preflight on a locked board, since it changes the assistant's own state alone, so a reader of a locked board can still chat.
 Core's guide [Plugins][core-plugin-state] describes a plugin's state and its commands.
@@ -442,7 +452,7 @@ So a board that opens again shows each file by its name, and the loop sends the 
 
 ## Where the calls go
 
-A deployment chooses where the calls go through blockr options, which the assistant reads through `CoreApi.blockrOption()` as each board opens:
+A deployment chooses where the calls go through blockr options:
 
 | Blockr option | What it gives |
 |---|---|
@@ -456,6 +466,8 @@ A deployment chooses where the calls go through blockr options, which the assist
 | `assistant_template` | A Markdown file with the deployment's template of the system prompt. |
 | `chat_save_turns` | The cap on the messages of each conversation that the state keeps. |
 
+The assistant reads the first six options and `chat_save_turns` through `CoreApi.blockrOption()` as each board opens.
+R reads `assistant_model_settings` and `assistant_template`, and their files, when it answers the requests `read_model_settings` and `read_template`.
 The help page of `new_assistant_plugin()` describes each of them for a deployment.
 The assistant reads a key from `assistant_api_key` alone, never from a variable that a provider's own clients read, such as `OPENAI_API_KEY`.
 So a key set for code in R does not reach the browser unless the deployment hands it over.
@@ -492,7 +504,10 @@ sequenceDiagram
 7. The page takes the key as it takes a key that the visitor typed.
 
 The models that the assistant offers come from `assistant_models`, or else from the models in the base URL's list that take tools.
-The thinking level of a call comes from the conversation's pick, if the model takes it, or else from the model settings, or else from the loop's default.
+A call reasons at the conversation's pick of the thinking level.
+Without a pick, it reasons at the level that the model settings give, if the model takes that level, or else at `medium`.
+Pi moves a level that the model does not take to the next level up that the model takes, or else to the next one down.
+On Chat Completions, the assistant ignores the pick for a model of pi's catalog of OpenAI's models, and the call reasons at the settings' level or not at all.
 Pi's catalogs give the levels that each model takes.
 Vercel's AI Gateway does not allow some headers in its answer to a page's preflight, so the assistant leaves those headers out of its requests to the gateway.
 The page [Model access][page-1.4.1] gives the design of the blockr options, the key and the models.
@@ -522,15 +537,16 @@ The page [The assistant's tools][page-1.4.2-requests] gives the design of the re
 
 The assistant raises each error and warning from the class's start, rather than from the chat, so that the notification stays when the chat's panel closes.
 When the assistant raises a code again, it withdraws the notification that it raised for that code before.
+Two codes are the exception: `assistant_compaction_failed` keeps one notification for each conversation, and `assistant_describe_failed` one for each plugin.
 Core withdraws them all when the next board opens.
 The chat shows every notification about the plugin above the message field:
 
 | Code | When the assistant raises it |
 |---|---|
-| `assistant_call_failed` | A call to the model failed, or a turn could not start. |
+| `assistant_call_failed` | A call to the model failed, a turn could not start, or the base URL refused the key for its list of models. |
 | `assistant_attachment_refused` | The provider refused a call for a file that the user attached. |
-| `assistant_compaction_failed` | A summary failed, and the call went out with the conversation as it was. |
-| `assistant_models_failed` | The base URL's list of models failed, or did not offer a model. |
+| `assistant_compaction_failed` | A summary failed, and the conversation stayed as it was. |
+| `assistant_models_failed` | The base URL's list of models failed for a reason other than a refused key, or did not offer a model. |
 | `assistant_model_settings_failed` | R could not read the file of the model settings, or the file holds a value that a setting does not take. |
 | `assistant_skills_failed` | R could not list the skills, or could not read the skill that the user called. |
 | `assistant_template_failed` | R could not read the deployment's template, or the template names a section that blockr.assistant's template lacks. |
@@ -563,6 +579,9 @@ The app sends its calls to a mock of OpenAI's Responses API, and each test sends
 
 ## The modules
 
+Each module below has its entry point, the data that it holds, the modules that it calls and its tests.
+The lists of calls leave out the state's types and helpers, such as `newId()` and `assistantClassId()`, which nearly every module uses.
+
 ### The plugin class
 
 - **Entry point:** [`srcts/modules/assistant_plugin/index.tsx`][index-tsx], whose default export is the plugin class without its id, and which core mounts.
@@ -578,6 +597,8 @@ The app sends its calls to a mock of OpenAI's Responses API, and each test sends
   The class's start calls its `openAssistant()`, and the chat awaits its `nextAssistant()`.
 - **Data:** the assistant of each open board, by the board's CoreApi, and the chats that wait for one.
 - **Calls:** every part that it makes: the conversations, the skills, the prompt, the deployment, the visitor's key, the models, the model settings, the compaction, the notes, the turns with the tools, the titles, the thinking levels and OpenRouter's login.
+  It raises `assistant_call_failed` through the notifications.
+  It hands the loop's loaders to the compaction, the turns, the titles and the thinking levels.
 - **Tests:** [`assistant.test.ts`][assistant-test] and [`calls.browser.test.ts`][calls-test], which sends the calls of a turn to the mock of each API in Chromium.
 
 ### The turns
@@ -594,6 +615,7 @@ The app sends its calls to a mock of OpenAI's Responses API, and each test sends
   The files `vendor*.ts` name the parts of pi that the build bundles.
 - **Data:** the files of a turn, and the status of each call's answer.
   The loop encodes the files once for the turn, and drops them as the turn ends.
+  It also keeps pi's catalogs, which it loads once per page for each gateway.
 - **Calls:** pi, the conversations, the attachments, the model settings, the gateways and OpenTelemetry's API.
   It hands the tools to pi.
 - **Tests:** [`loop.test.ts`][loop-test], [`messages.test.ts`][loop-messages-test], [`cache.test.ts`][cache-test], [`files.test.ts`][files-test], [`apis.test.ts`][apis-test], [`catalogs.test.ts`][catalogs-test] and [`telemetry.test.ts`][telemetry-test].
@@ -667,9 +689,10 @@ The app sends its calls to a mock of OpenAI's Responses API, and each test sends
 
 - **Entry point:** [`srcts/chat/index.ts`][chat].
   The class's `ui` draws its `Panel`.
-  The file [`vendor.ts`][chat-vendor] names the parts of assistant-ui, its Markdown and remark-gfm that the build bundles.
+  The file [`vendor.ts`][chat-vendor] names the parts of assistant-ui, its Markdown, remark-gfm and the icons of Lucide that the build bundles.
 - **Data:** which conversation is open, in local storage, and the picks for the next conversation, for each board.
-- **Calls:** the assistant, and through it the conversations, the turns, the compaction, the models, the thinking levels, the visitor's key and OpenRouter's login; the skills, the tools, the attachments, the ids and the loop; blockr.ui's components and core's React SDK.
+  Until the page reloads, it keeps the chat's libraries, which the page imports once, and whether the user chose to open links without the dialog.
+- **Calls:** the assistant, and through it the conversations, the turns, the compaction, the notes, the deployment, the skills, the models, the thinking levels, the visitor's key and OpenRouter's login; the titles, the tools, the attachments, the ids and the loop; blockr.ui's components and core's React SDK.
 - **Tests:** [`chat.test.tsx`][chat-test], which draws the chat on core's CoreApi for tests, [`messages.test.ts`][chat-messages-test], [`rows.test.ts`][rows-test], [`edit.test.ts`][chat-edit-test], [`slash.test.ts`][slash-test], [`recall.test.ts`][recall-test] and [`status.test.ts`][status-test].
 
 ### The deployment
@@ -701,14 +724,15 @@ The app sends its calls to a mock of OpenAI's Responses API, and each test sends
 
 - **Entry points:** [`srcts/skills/index.ts`][skills] and [`srcts/requests/index.ts`][requests].
 - **Data:** the skills that R listed for the open board.
-- **Calls:** core's requests, the state and the notifications.
+- **Calls:** core's requests and the notifications.
 - **Tests:** [`skills.test.ts`][skills-test].
   The tests of the tools and of the prompt cover the requests.
 
 ### The notifications and the ids
 
 - **Entry points:** [`srcts/notifications/index.ts`][notifications] and [`srcts/ids/index.ts`][ids].
-- **Data:** the notification that each code raised last.
+- **Data:** for each error that a part holds with `heldError()`, the notification that it raised last.
+  A part holds one such error for a code, or one for each conversation or plugin, as the compaction and the prompt do.
 - **Calls:** core's notifications, and `@blockr/core/ids`.
 - **Tests:** the tests of the turns, the models and the skills cover the notifications, and the tests of the tools cover the ids.
 
@@ -724,7 +748,8 @@ The app sends its calls to a mock of OpenAI's Responses API, and each test sends
 
 - **Entry point:** [`srcts/testing/index.ts`][testing-index], beside [`mock-apis.ts`][mock-apis-ts] and [`spans.ts`][spans-ts].
 - **Data:** the mock's record of the requests that reached it.
-- **Calls:** the module of the plugin class, the loop, the state, the skills, the tools and the visitor's key, with `@blockr/core/stubs` and Vitest.
+- **Calls:** the module of the plugin class, the loop, the tools and the visitor's key, with `@blockr/core/stubs` and Vitest.
+  It stands in for the skills.
 - **Tests:** the tests that use them.
 
 [page-1]: https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1
@@ -754,6 +779,7 @@ The app sends its calls to a mock of OpenAI's Responses API, and each test sends
 [core-requests]: https://bristolmyerssquibb.github.io/blockr.core/dev/articles/evaluating-a-block.html#outputs-and-requests
 [eslint]: https://github.com/BristolMyersSquibb/blockr.assistant/blob/js-state/eslint.config.ts
 [vitest-config]: https://github.com/BristolMyersSquibb/blockr.assistant/blob/js-state/vitest.config.ts
+[assistant-plugin-r]: https://github.com/BristolMyersSquibb/blockr.assistant/blob/js-state/R/assistant-plugin.R
 [plugin-requests-r]: https://github.com/BristolMyersSquibb/blockr.assistant/blob/js-state/R/plugin-requests.R
 [testthat]: https://github.com/BristolMyersSquibb/blockr.assistant/tree/js-state/tests/testthat
 [e2e-test]: https://github.com/BristolMyersSquibb/blockr.assistant/blob/js-state/tests/testthat/test-end-to-end.R
