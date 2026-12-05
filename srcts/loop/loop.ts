@@ -1,7 +1,8 @@
 // The loop, which runs a turn of a conversation on pi's agent loop
 // (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.4#proposal).
-// This directory is the only code that imports pi, and imports it at a pinned
-// version, so that a move to the AI SDK rewrites this module alone.
+// Apart from the tests, this directory is the only code that imports pi, and
+// imports it at a pinned version, so that a move to the AI SDK rewrites this
+// module alone.
 //
 // - The calls go through a provider that pi's createProvider() makes for a
 //   base URL and the API that it speaks, by pi's name for the API

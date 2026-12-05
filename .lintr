@@ -1,3 +1,9 @@
 linters: linters_with_defaults(
     assignment_linter(operator = c("<-", "<<-"))
   )
+exclusions: list(
+    # The client guide and the TypeScript reference hold no R code.
+    # But lintr reads the guide's Mermaid diagrams as R, since knitr has no
+    # engine for them.
+    "vignettes/articles"
+  )
