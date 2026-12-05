@@ -1,13 +1,19 @@
 url: https://bristolmyerssquibb.github.io/blockr.assistant/
 template:
   bootstrap: 5
-  # Mermaid draws the sequence diagrams of the client guide.
-  # The style hides the link to the source of each page of the TypeScript
+  # The first style hides the link to the source of each page of the TypeScript
   # reference, since npm run docs writes that source and git ignores it.
+  # The second style replaces three colours that pkgdown's stylesheet gives
+  # the Mermaid diagrams of the client guide.
+  # With pkgdown's colours, some of the text of the diagrams is hard to read.
+  # The labels of the messages are in a grey that stays the same in dark mode.
+  # The names of the participants are in the body's colour, on boxes of the
+  # theme's solid blue.
+  # The label of a loop is in that blue, on a pale tint of it.
   includes:
     in_header: >
-      <script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.5.0/mermaid.min.js" integrity="sha512-3EZqKCkk3nMLmbrI7mfry81KH7dkzy/BoDfQrodwLQnS/RbsVlERdYP6J0oiJegRUxSOmx7Y35WNbVKSw7mipw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
       <style>small.dont-index:has(a[href*="/vignettes/articles/typescript/"]) { display: none; }</style>
+      <style>:root { --mermaid-edge-color: var(--bs-secondary-color); --mermaid-label-bg-color: var(--bs-primary-bg-subtle); --mermaid-node-fg-color: var(--bs-primary-text-emphasis); }</style>
 
 # The navbar has the components, labels and paths that the other packages use.
 # The TypeScript reference is the pages that npm run docs writes into
