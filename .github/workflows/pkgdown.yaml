@@ -1,12 +1,14 @@
+# A push to main deploys the package's site.
+# A push to js-state deploys the site of the new stack, under dev/.
 on:
   push:
-    branches: main
+    branches: [main, js-state]
 
 name: pkgdown
 
 jobs:
   pkgdown:
-    uses: BristolMyersSquibb/blockr.ci/.github/workflows/pkgdown.yaml@v0.1.1
+    uses: BristolMyersSquibb/blockr.ci/.github/workflows/pkgdown.yaml@main
     secrets:
       BLOCKR_PAT: ${{ secrets.BLOCKR_PAT }}
     permissions:
