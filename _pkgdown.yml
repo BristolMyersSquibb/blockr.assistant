@@ -1,13 +1,33 @@
 url: https://bristolmyerssquibb.github.io/blockr.assistant/
 template:
   bootstrap: 5
+  # Mermaid draws the sequence diagrams of the client guide.
+  # The style hides the link to the source of each page of the TypeScript
+  # reference, since npm run docs writes that source and git ignores it.
+  includes:
+    in_header: >
+      <script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.5.0/mermaid.min.js" integrity="sha512-3EZqKCkk3nMLmbrI7mfry81KH7dkzy/BoDfQrodwLQnS/RbsVlERdYP6J0oiJegRUxSOmx7Y35WNbVKSw7mipw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+      <style>small.dont-index:has(a[href*="/vignettes/articles/typescript/"]) { display: none; }</style>
 
+# The navbar has the components, labels and paths that the other packages use.
+# The TypeScript reference is the pages that npm run docs writes into
+# vignettes/articles/typescript.
+# The client guide is the Quarto file directly in vignettes/articles.
 navbar:
   structure:
-    left: []
-    right: [search, reference, articles, news, github]
+    left: [intro, reference, typescript, guides, articles, news]
   components:
-    home: ~
+    reference:
+      text: R reference
+      href: reference/index.html
+    typescript:
+      text: TypeScript reference
+      href: articles/typescript/index.html
+    guides:
+      text: Client guides
+      menu:
+      - text: The client of blockr.assistant
+        href: articles/client.html
     articles:
       text: Articles
       menu:
@@ -15,6 +35,22 @@ navbar:
         href: articles/get-started.html
       - text: Migration notes for app scripts and skills
         href: articles/migration-notes.html
+
+# Every article needs a place in the index.
+# The pages of the TypeScript reference go under internal, which the index
+# leaves out, since the navbar links their own index.
+# In a build without those pages, the pattern matches none.
+articles:
+- title: All vignettes
+  contents:
+  - get-started
+  - migration-notes
+- title: Client guides
+  contents:
+  - articles/client
+- title: internal
+  contents:
+  - starts_with("articles/typescript/")
 
 reference:
   - title: Assistant plugin
