@@ -230,7 +230,7 @@ aborted the whole board on restore.
 
 The record/replay pair is still what turns a `Turn` into data, but the
 result is now stored as a single opaque
-[`jsonlite::serializeJSON()`](https://jeroen.r-universe.dev/jsonlite/reference/serializeJSON.html)
+[`jsonlite::serializeJSON()`](https://rdrr.io/pkg/jsonlite/man/serializeJSON.html)
 string, which preserves R’s types exactly and so round-trips through the
 board file unchanged. The saved window is bounded by the
 `blockr.chat_save_turns` option, read at save time, the raw provider

@@ -8,6 +8,9 @@
 
 ## Citation
 
+Source:
+[`DESCRIPTION`](https://github.com/BristolMyersSquibb/blockr.assistant/blob/main/DESCRIPTION)
+
 Bennett N (2026). *blockr.assistant: An LLM Assistant Extension for
 'blockr'*. R package version 0.1.0.9000,
 <https://bristolmyerssquibb.github.io/blockr.assistant/>.

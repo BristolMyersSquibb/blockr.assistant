@@ -418,7 +418,7 @@ because ellmer’s `type_object` requires a closed key list and the only
 escape hatch (`.additional_properties = TRUE`) is deprecated and only
 supported by Claude. A JSON-string parameter is provider-agnostic; the
 body parses with
-[`jsonlite::fromJSON`](https://jeroen.r-universe.dev/jsonlite/reference/fromJSON.html)
+[`jsonlite::fromJSON`](https://rdrr.io/pkg/jsonlite/man/fromJSON.html)
 and surfaces parse failures, construction failures (missing required
 arg, wrong type, unknown `type` id) through the
 `<tool> failed: <reason>` envelope. `stage_block_add` enforces
@@ -1018,7 +1018,7 @@ holds in a real assistant loop and are recorded in the PR description.
   deprecated and supported only by Claude. JSON-string is the portable
   workaround. Trade-off: the model must format args as a JSON string
   rather than emitting a native object, and the tool body parses with
-  [`jsonlite::fromJSON`](https://jeroen.r-universe.dev/jsonlite/reference/fromJSON.html).
+  [`jsonlite::fromJSON`](https://rdrr.io/pkg/jsonlite/man/fromJSON.html).
   The clean upgrade path — per-block-type tool generation backed by
   registry type info — is tracked in \#12.
 - **Stack subclass ctor args are unreachable from the assistant.**

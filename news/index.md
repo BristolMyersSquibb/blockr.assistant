@@ -32,7 +32,8 @@
   builds, next to its own tools. A tool named like one of the
   assistant’s, or like another tool in the list, stops the chat from
   being built with an error naming it, rather than leaving one of the
-  two silently unreachable (#180).
+  two silently unreachable
+  ([\#180](https://github.com/BristolMyersSquibb/blockr.assistant/issues/180)).
 
 - The `list_board_options` tool now writes its result with typedjson,
   the format a saved board uses, so each option’s value reaches the
@@ -43,7 +44,8 @@
   plain JSON cannot hold is marked the way typedjson marks it, such as
   `"~zInf"` for the `Inf` that switches compaction off, and
   `set_board_option` reads its value with typedjson too, so such a value
-  passed back unchanged restores exactly (#167).
+  passed back unchanged restores exactly
+  ([\#167](https://github.com/BristolMyersSquibb/blockr.assistant/issues/167)).
 
 - A commit now reads back the blocks it changed even when they are off
   screen. The board does not evaluate a block nothing is showing, so a
@@ -58,7 +60,8 @@
   afterwards: the board goes on reporting what that evaluation found, so
   a later `get_block_result` on such a block reads its result. A changed
   block that still produces no result is flagged as unverified rather
-  than glossed as the usual off-screen deferral (#165).
+  than glossed as the usual off-screen deferral
+  ([\#165](https://github.com/BristolMyersSquibb/blockr.assistant/issues/165)).
 
 - Eval statuses follow blockr.core, where an off-screen block now
   reports what its last evaluation found and the `dormant` status is
@@ -67,7 +70,8 @@
   reads `stale` once something the evaluation read has changed, its own
   arguments included, and `unevaluated` if it has never been evaluated.
   These two are the statuses the Board summary markers, the read tools
-  and the system prompt now treat as holding no current result (#165).
+  and the system prompt now treat as holding no current result
+  ([\#165](https://github.com/BristolMyersSquibb/blockr.assistant/issues/165)).
 
 - The `inspect_results` tool description now says how a data frame
   prints and what to check before printing one. A data frame prints
@@ -82,7 +86,8 @@
   rows and columns it needs. The description also warns that a tibble
   prints only the first rows of a long table, rounds numbers to three
   significant digits and may shorten text, so exact values are to be
-  read from a column rather than from the print (#187).
+  read from a column rather than from the print
+  ([\#187](https://github.com/BristolMyersSquibb/blockr.assistant/issues/187)).
 
 - The `inspect_results` tool now says plainly when it cuts its output:
   the output is incomplete, nothing after the cut was shown, and the
@@ -91,7 +96,7 @@
   board the model asked a composed table for all of its rows, was shown
   the head of the frame, and told the user that the rows it had just
   added were further down, when they were not in the table at all
-  (#176).
+  ([\#176](https://github.com/BristolMyersSquibb/blockr.assistant/issues/176)).
 
   The cap now counts characters, 16,000 by default through the
   `blockr.assistant_eval_max_chars` option, where it counted 200 lines,
@@ -122,7 +127,7 @@
   Until now both `/compact` and the automatic bound failed against that
   release once the model’s turns had been swapped for the compacted
   ones, leaving the transcript and the model’s memory out of step
-  (#175).
+  ([\#175](https://github.com/BristolMyersSquibb/blockr.assistant/issues/175)).
 
 - Plot results are now described rather than dumped. A block built on
   [`blockr.core::new_plot_block()`](https://bristolmyerssquibb.github.io/blockr.core/reference/new_plot_block.html)
@@ -152,7 +157,7 @@
   hint either: it was passed for every result type, so a plot block was
   told to fetch rows and columns from a graphics recording, and a
   summary that names what the result is leaves the hint nothing to do
-  (#153).
+  ([\#153](https://github.com/BristolMyersSquibb/blockr.assistant/issues/153)).
 
 - The `query_data` tool is now called `inspect_results`, and returns
   whatever the code draws. It was never a data-frame tool – it evaluates
@@ -185,7 +190,8 @@
   description says once rather than the error repeating it. Prefixed
   code stays valid in a code block too. There is no capability gating on
   images: rendering is model-initiated, and a model that cannot see them
-  has no reason to ask (#153).
+  has no reason to ask
+  ([\#153](https://github.com/BristolMyersSquibb/blockr.assistant/issues/153)).
 
 - The `inspect_results` tool now respects invisibility when it
   auto-prints, as an R REPL does, so an assignment or an
@@ -194,7 +200,8 @@
   so once printing could draw:
   [`evaluate::replay()`](https://bristolmyerssquibb.github.io/blockr.assistant/news/evaluate.r-lib.org/reference/replay.md)
   returns its plots invisibly, so printing the return value replayed
-  every page a second time and returned each image twice (#153).
+  every page a second time and returned each image twice
+  ([\#153](https://github.com/BristolMyersSquibb/blockr.assistant/issues/153)).
 
 - A commit whose board update fails partway through the apply phase no
   longer tells the model the board was unchanged. Core records the two
@@ -211,7 +218,8 @@
   the outcome already carries: the unchanged-board claim is made for
   `validate` alone, and any other phase reports that the update stopped
   partway, naming `get_block_state` and `get_block_result` as the way to
-  find out what landed (#156).
+  find out what landed
+  ([\#156](https://github.com/BristolMyersSquibb/blockr.assistant/issues/156)).
 
 - Saving a board no longer aborts on “attempt to apply non-function”.
   Since 0.1.0 the extension asked the mounted chat module to flush its
@@ -249,7 +257,8 @@
   argument the model never named – that is the case where the read-back
   carries news. The commit tool’s description and the system prompt,
   which both described the payload as results and problems, now say what
-  a commit hands back (#146).
+  a commit hands back
+  ([\#146](https://github.com/BristolMyersSquibb/blockr.assistant/issues/146)).
 
 - The `add_panel_to_view` and `move_panel` tools now reach a view’s
   rails. A view could be born with a rail – its `add_view` layout takes
@@ -266,7 +275,8 @@
   `move_panel()` call carrying `near` / `side` and no `rail`. A rail
   move has no anchor, so `near` becomes optional on `move_panel`, which
   now rejects a call naming neither destination. The `layout` skill
-  dropped two sentences stating that no verb reaches a rail (#137).
+  dropped two sentences stating that no verb reaches a rail
+  ([\#137](https://github.com/BristolMyersSquibb/blockr.assistant/issues/137)).
 
 - Block state now reaches the model in two tiers, with a new
   `get_block_state` tool behind the summary. State is rendered with
@@ -286,7 +296,7 @@
   covered – the `describe_block` state section and the board check run
   after a commit – and the system prompt now says of configuration what
   it already said of results: read the full value before rewriting it
-  (#143).
+  ([\#143](https://github.com/BristolMyersSquibb/blockr.assistant/issues/143)).
 
 - The `describe_block` tool now reports a block’s live argument values
   rather than the ones it was constructed with. The description was
@@ -302,7 +312,8 @@
   generic grows. A block that never constructed holds no state and falls
   back to the constructor values, the section label saying which of the
   two is shown. Existing methods absorb the new argument through `...`
-  and keep today’s behaviour (#133).
+  and keep today’s behaviour
+  ([\#133](https://github.com/BristolMyersSquibb/blockr.assistant/issues/133)).
 
 - The board check the assistant runs itself after a commit now reports
   the state of each block the model changed, alongside the results it
@@ -313,7 +324,8 @@
   the pair: a block that cannot run after the change has no result to
   report but still holds correct state. Only the blocks the model added
   or modified carry it; the neighbours pulled in to show propagation
-  stay results-only (#133).
+  stay results-only
+  ([\#133](https://github.com/BristolMyersSquibb/blockr.assistant/issues/133)).
 
 - The layout tools now speak the rails a view pins to its left or right
   edge (blockr.dock’s
@@ -328,7 +340,8 @@
   arranged the way the board arranges its own rather than un-railing the
   extensions on every new view. A rail’s width stays off the wire: grid
   `sizes` are ratios while a rail’s size is absolute pixels, and one
-  word carrying two meanings is how it gets used wrong (#134).
+  word carrying two meanings is how it gets used wrong
+  ([\#134](https://github.com/BristolMyersSquibb/blockr.assistant/issues/134)).
 
 - The chat holds several conversations per board rather than one. A
   history control in the footer, beside the token meter, opens a drawer
@@ -339,7 +352,8 @@
   exchanges rather than inside one, so a trimmed thread never opens on a
   reply or on a tool result stranded from its request; `0` still writes
   nothing at all. A board holding anything else under `history` opens
-  without its conversation rather than on a guess at one (#127).
+  without its conversation rather than on a guess at one
+  ([\#127](https://github.com/BristolMyersSquibb/blockr.assistant/issues/127)).
 
 - Swapping the `llm_model` board option now hands the new client to the
   mounted chat instead of remounting it. A remount rendered a fresh chat
@@ -376,11 +390,13 @@
   on screen is kept in the drawer rather than extended by the next
   answer, and the chat empties along with the turns the model is sent,
   the token meter, the block focus and any changes staged but never
-  committed (#163). Neither echoes its invocation into the transcript,
-  both being about to rewrite it. Built-ins are registered ahead of the
-  skills, so a deployment skill that takes one of their names is the
-  registration refused and logged, rather than one that silently shadows
-  a built-in (#125).
+  committed
+  ([\#163](https://github.com/BristolMyersSquibb/blockr.assistant/issues/163)).
+  Neither echoes its invocation into the transcript, both being about to
+  rewrite it. Built-ins are registered ahead of the skills, so a
+  deployment skill that takes one of their names is the registration
+  refused and logged, rather than one that silently shadows a built-in
+  ([\#125](https://github.com/BristolMyersSquibb/blockr.assistant/issues/125)).
 
 - The assistant can now be pointed at particular blocks. A picker below
   the chat lists the board’s blocks – the rich selectize the board
@@ -400,7 +416,7 @@
   for this, so a custom `system_prompt` function that accepts `...` is
   unaffected. Focus is session state: it is not written to the
   extension’s `state` and so does not survive a board save and restore
-  (#122).
+  ([\#122](https://github.com/BristolMyersSquibb/blockr.assistant/issues/122)).
 
 - Block mutation is now available through typed, per-block-type tools,
   so a block’s constructor arguments reach the model as a checked schema
@@ -451,7 +467,8 @@
   provider billed for the last exchange rather than turns, that being
   what a context window is spent in. A restored board is checked on
   mount too, so reopening a long conversation no longer lands already
-  over the limit. Fixes \#101.
+  over the limit. Fixes
+  [\#101](https://github.com/BristolMyersSquibb/blockr.assistant/issues/101).
 
 - The compaction threshold is a board option, `chat_compact_tokens`, so
   it can be retuned during a session rather than fixed at deploy time:
@@ -509,7 +526,8 @@
   was told a healthy block had failed and would go on to reconfigure it,
   or would reason about columns from a description its upstream no
   longer matches. Reading a result still never forces evaluation, so an
-  off-screen block stays off-screen. Fixes \#107.
+  off-screen block stays off-screen. Fixes
+  [\#107](https://github.com/BristolMyersSquibb/blockr.assistant/issues/107).
 
 - The `get_block_conditions` tool now says when its report is a
   snapshot. An off-screen block does not re-evaluate, so its captured
@@ -538,7 +556,10 @@
   has been retired accordingly; a version floor cannot express the
   requirement, as `shinychat` reads `0.4.0.9000` on either side of the
   fix, so the `Remotes:` entry is what carries it until the next
-  release. Fixes \#102 and \#118.
+  release. Fixes
+  [\#102](https://github.com/BristolMyersSquibb/blockr.assistant/issues/102)
+  and
+  [\#118](https://github.com/BristolMyersSquibb/blockr.assistant/issues/118).
 
 - Task-specific instruction is now file-based. A **skill** is a
   directory holding a `SKILL.md` of YAML frontmatter plus a markdown
@@ -559,7 +580,8 @@
   refused by `read_skill`. A `user-invocable` skill also registers a
   `/name` slash command that runs it against the rest of the typed line.
   [`default_system_prompt()`](https://bristolmyerssquibb.github.io/blockr.assistant/reference/default_system_prompt.md)
-  gains a `skills` argument. Fixes \#99.
+  gains a `skills` argument. Fixes
+  [\#99](https://github.com/BristolMyersSquibb/blockr.assistant/issues/99).
 
 - The layout grammar is no longer spliced into every prompt. The ~5 KB
   `inst/prompts/layout.md` fragment becomes the built-in `layout` skill,
@@ -579,10 +601,11 @@
   Boards saved in that shape now open again –
   [`blockr_deser()`](https://bristolmyerssquibb.github.io/blockr.core/reference/blockr_ser.html)
   drops the legacy payload, which is mistyped beyond what is worth
-  repairing. Fixes \#97.
+  repairing. Fixes
+  [\#97](https://github.com/BristolMyersSquibb/blockr.assistant/issues/97).
 
 - The conversation is now saved with the board as an opaque
-  [`jsonlite::serializeJSON()`](https://jeroen.r-universe.dev/jsonlite/reference/serializeJSON.html)
+  [`jsonlite::serializeJSON()`](https://rdrr.io/pkg/jsonlite/man/serializeJSON.html)
   blob, which round-trips losslessly, and is restored into the chat when
   the board is reopened. How many of the most recent turns are written
   is read at save time from the new `blockr.chat_save_turns` option (or
@@ -609,7 +632,8 @@
   stay in the listings are trimmed to
   `blockr.assistant_description_max_chars` (default 1000), each pointing
   at its drill-down tool for the full text. Lean listings are inherently
-  bounded, so no row cap or JSON truncation is needed. Fixes \#85.
+  bounded, so no row cap or JSON truncation is needed. Fixes
+  [\#85](https://github.com/BristolMyersSquibb/blockr.assistant/issues/85).
 
 - Staged changes are no longer auto-applied at the end of a turn. When
   the model ends a turn with uncommitted staged changes, it is now
@@ -620,7 +644,8 @@
   `commit` path, so staging genuinely means nothing is applied until a
   commit. The prompt is bounded; unresolved staged changes are dropped
   after a few reminders. This retires the turn-end backstop and its
-  out-of-band review injection. Fixes \#91.
+  out-of-band review injection. Fixes
+  [\#91](https://github.com/BristolMyersSquibb/blockr.assistant/issues/91).
 
 - `remove_block()` now also cleans up the links and stacks staged for
   the block in the same turn, not just the ones already on the board.
@@ -635,7 +660,7 @@
   is most likely to want to. Staged link modifications and staged stack
   memberships that point at the removed block are cleaned up as well,
   and the tool result names the links that went with the block. Fixes
-  \#88.
+  [\#88](https://github.com/BristolMyersSquibb/blockr.assistant/issues/88).
 
 - The system-prompt board summary is now bounded by a character budget,
   so a large board no longer inflates every request. Each section
@@ -644,7 +669,8 @@
   1500), each pointing at its own listing tool – so a long block list
   can no longer crowd out a later section such as the extensions –
   replacing the previous all-or-nothing fallback that dropped the whole
-  summary at once. Fixes \#58.
+  summary at once. Fixes
+  [\#58](https://github.com/BristolMyersSquibb/blockr.assistant/issues/58).
 
 - The system prompt’s board summary now lists the board’s dock
   extensions – each one’s name, its externally controllable variables,
@@ -655,24 +681,28 @@
   call `list_extensions` first.
   [`describe_board()`](https://bristolmyerssquibb.github.io/blockr.assistant/reference/describe_board.md)
   is a new generic backing the summary, with a `dock_board` method
-  adding the view and extension sections. Fixes \#59.
+  adding the view and extension sections. Fixes
+  [\#59](https://github.com/BristolMyersSquibb/blockr.assistant/issues/59).
 
 - The assistant reads the live board layout from blockr.dock’s
   `view_data` reactive rather than the committed board, so `list_views`
   and the system prompt’s view summary reflect UI-driven panel
   rearrangements immediately. Both fall back to the committed board
-  until every view has reported its layout. Fixes \#60.
+  until every view has reported its layout. Fixes
+  [\#60](https://github.com/BristolMyersSquibb/blockr.assistant/issues/60).
 
 - `resize_panel(view, panel, size)` sets a panel’s group `size` (a ratio
   in (0, 1)) along its splitview axis, staging blockr.dock’s `resize`
   panel-op verb. `add_panel_to_view()` gains a matching optional `size`
-  to record a panel’s target size as it is added. Fixes \#69.
+  to record a panel’s target size as it is added. Fixes
+  [\#69](https://github.com/BristolMyersSquibb/blockr.assistant/issues/69).
 
 - The assistant now applies its staged changes through an explicit
   `commit` tool that returns the touched blocks’ results as its own tool
   result, in-band. The model can stage a unit of work, commit, read what
   it built and correct it – all within one turn – instead of the review
-  arriving as a synthetic user message on the next turn. Fixes \#73.
+  arriving as a synthetic user message on the next turn. Fixes
+  [\#73](https://github.com/BristolMyersSquibb/blockr.assistant/issues/73).
 
 - `focus_panel(view, panel)` brings a panel already in a view to the
   front of its tab group and focuses it, switching to that view if it
@@ -680,7 +710,7 @@
   the last one no assistant tool emitted – so the view-edit surface now
   covers add / remove / move / focus. Use it to surface a specific block
   or extension, e.g. one the assistant just added or evaluated. Fixes
-  \#71.
+  [\#71](https://github.com/BristolMyersSquibb/blockr.assistant/issues/71).
 
 - Editing an existing view is now done with atomic panel-op tools –
   `add_panel_to_view()`, `remove_panel_from_view()` and `move_panel()` –
@@ -690,7 +720,8 @@
   JSON was both awkward for a model to edit and carried geometry that
   dock’s membership-only view validation now rejects. Each call stages
   one verb into the pending update, and a turn’s edits on a view compose
-  into a single atomic update at flush. Fixes \#64.
+  into a single atomic update at flush. Fixes
+  [\#64](https://github.com/BristolMyersSquibb/blockr.assistant/issues/64).
 
 - The view-layout tools track blockr.dock’s restructured layout API, in
   which a view carries panel *membership* and a separate `dock_grid`
@@ -702,7 +733,8 @@
   holds is a membership edit, with the live arrangement staying dock’s
   to own (its settled-echo grid mirror is the sole grid writer).
   Restores a clean install and `R CMD check` against blockr.dock `main`.
-  Fixes \#65.
+  Fixes
+  [\#65](https://github.com/BristolMyersSquibb/blockr.assistant/issues/65).
 
 - `list_available_blocks` now surfaces the block construction metadata
   blockr.core formalised in BMS/blockr.core#121. It gains a `guidance`
@@ -726,7 +758,8 @@
   [`block_metadata()`](https://bristolmyerssquibb.github.io/blockr.core/reference/block_metadata.html)
   and
   [`block_meta_arguments()`](https://bristolmyerssquibb.github.io/blockr.core/reference/block_metadata.html).
-  Fixes \#54.
+  Fixes
+  [\#54](https://github.com/BristolMyersSquibb/blockr.assistant/issues/54).
 
 - The post-apply review now reports each touched block together with its
   immediate neighbours – the blocks feeding it and the blocks it feeds –
@@ -740,7 +773,8 @@
   set, so they are summarised, capped, and fed back through the same
   path – no result is interpreted on the model’s behalf. The number of
   blocks reported is capped (default 50) by the option
-  `blockr.assistant_review_max_blocks`. Fixes \#51.
+  `blockr.assistant_review_max_blocks`. Fixes
+  [\#51](https://github.com/BristolMyersSquibb/blockr.assistant/issues/51).
 
 - Result summaries shown to the model are now produced by a
   [`describe_result()`](https://bristolmyerssquibb.github.io/blockr.assistant/reference/describe_result.md)
@@ -774,7 +808,8 @@
   `get_block_result` / `query_data` for the rest, and the review invites
   the model to inspect downstream results when a change is likely to
   propagate. The per-turn auto-correction bound is raised from two to
-  three. Fixes \#43.
+  three. Fixes
+  [\#43](https://github.com/BristolMyersSquibb/blockr.assistant/issues/43).
 
 - `add_block` now rejects constructor arguments outside a block’s
   documented set (the names `list_available_blocks` reports), turning
@@ -790,7 +825,8 @@
   [`set_board_option_value()`](https://bristolmyerssquibb.github.io/blockr.core/reference/new_board_options.html),
   adopting the required-`board` signature introduced in
   BMS/blockr.core#229 so the write honours the board’s own lock policy
-  rather than bypassing it. Fixes \#52.
+  rather than bypassing it. Fixes
+  [\#52](https://github.com/BristolMyersSquibb/blockr.assistant/issues/52).
 
 - After the assistant applies its staged changes at turn end, it now
   reports the outcome back to the model so it can correct a problem it
@@ -807,7 +843,8 @@
   stubborn problem cannot loop. The `get_block_conditions` read tool and
   the per-block health markers in the board summary now read the same
   `board$conditions` source, replacing the package’s own condition
-  flattener. Fixes \#29.
+  flattener. Fixes
+  [\#29](https://github.com/BristolMyersSquibb/blockr.assistant/issues/29).
 
 - Adds an LLM tool surface for board options: `list_board_options`
   reports each option’s id, category, current value and default, and
@@ -838,7 +875,8 @@
   `blockr.core:::initial_block_state()` workaround. `describe_block`
   still reports modifiable keys, now via the exported
   [`external_ctrl_vars()`](https://bristolmyerssquibb.github.io/blockr.core/reference/block_name.html)
-  rather than the raw `external_ctrl` attribute (#20).
+  rather than the raw `external_ctrl` attribute
+  ([\#20](https://github.com/BristolMyersSquibb/blockr.assistant/issues/20)).
 
 - Adds an LLM tool surface for view CRUD and layout mutations: six new
   tools (`list_views`, `add_view`, `remove_view`, `modify_view`,
@@ -869,7 +907,8 @@
   [`apply_board_update()`](https://bristolmyerssquibb.github.io/blockr.core/reference/board_update.html)
   generics from BMS/blockr.core#185 (relaxed
   `validate_board_update_structure()` so subclass-defined payload slots
-  pass through to subclass methods). Fixes \#18.
+  pass through to subclass methods). Fixes
+  [\#18](https://github.com/BristolMyersSquibb/blockr.assistant/issues/18).
 
 ## blockr.assistant 0.1.0
 

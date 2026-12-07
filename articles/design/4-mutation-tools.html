@@ -47,6 +47,7 @@
 </form></li>
 <li class="nav-item"><a class="nav-link" href="../../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../../news/index.html">Changelog</a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/BristolMyersSquibb/blockr.assistant/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul>
 </div>
 
@@ -63,7 +64,7 @@
       <h1>Mutation tools</h1>
             
       
-
+      <small class="dont-index">Source: <a href="https://github.com/BristolMyersSquibb/blockr.assistant/blob/main/vignettes/design/4-mutation-tools.Rmd" class="external-link"><code>vignettes/design/4-mutation-tools.Rmd</code></a></small>
       <div class="d-none name"><code>4-mutation-tools.Rmd</code></div>
     </div>
 
@@ -518,7 +519,7 @@ tools at <code>R/tools-read.R</code>.</p>
 <span></span>
 <span>      <span class="va">id</span> <span class="op">&lt;-</span> <span class="va">id</span> <span class="op"><a href="https://rdrr.io/r/base/Control.html" class="external-link">%||%</a></span> <span class="fu"><a href="https://bristolmyerssquibb.github.io/blockr.core/reference/rand_names.html" class="external-link">rand_names</a></span><span class="op">(</span><span class="fu">existing_ids</span><span class="op">(</span><span class="va">board</span>, <span class="va">pending</span>, <span class="st">"blocks"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span>      <span class="va">parsed</span> <span class="op">&lt;-</span> <span class="fu">jsonlite</span><span class="fu">::</span><span class="fu"><a href="https://jeroen.r-universe.dev/jsonlite/reference/fromJSON.html" class="external-link">fromJSON</a></span><span class="op">(</span><span class="va">args</span>, simplifyVector <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span>      <span class="va">parsed</span> <span class="op">&lt;-</span> <span class="fu">jsonlite</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/jsonlite/man/fromJSON.html" class="external-link">fromJSON</a></span><span class="op">(</span><span class="va">args</span>, simplifyVector <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span>      <span class="va">block</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="va">create_block</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">type</span><span class="op">)</span>, <span class="va">parsed</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span>      <span class="fu">stage_block_add</span><span class="op">(</span><span class="va">pending</span>, <span class="va">board</span>, <span class="va">id</span>, <span class="va">block</span><span class="op">)</span></span>
@@ -558,7 +559,7 @@ native object because ellmer’s <code>type_object</code> requires a
 closed key list and the only escape hatch
 (<code>.additional_properties = TRUE</code>) is deprecated and only
 supported by Claude. A JSON-string parameter is provider-agnostic; the
-body parses with <code><a href="https://jeroen.r-universe.dev/jsonlite/reference/fromJSON.html" class="external-link">jsonlite::fromJSON</a></code> and surfaces parse
+body parses with <code><a href="https://rdrr.io/pkg/jsonlite/man/fromJSON.html" class="external-link">jsonlite::fromJSON</a></code> and surfaces parse
 failures, construction failures (missing required arg, wrong type,
 unknown <code>type</code> id) through the
 <code>&lt;tool&gt; failed: &lt;reason&gt;</code> envelope.
@@ -606,7 +607,7 @@ stage those; the model does not need to know they happen.</p>
 <span>  <span class="fu">ellmer</span><span class="fu">::</span><span class="fu"><a href="https://ellmer.tidyverse.org/reference/tool.html" class="external-link">tool</a></span><span class="op">(</span></span>
 <span>    <span class="kw">function</span><span class="op">(</span><span class="va">id</span>, <span class="va">args</span><span class="op">)</span> <span class="op">{</span></span>
 <span></span>
-<span>      <span class="va">delta</span> <span class="op">&lt;-</span> <span class="fu">jsonlite</span><span class="fu">::</span><span class="fu"><a href="https://jeroen.r-universe.dev/jsonlite/reference/fromJSON.html" class="external-link">fromJSON</a></span><span class="op">(</span><span class="va">args</span>, simplifyVector <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span>      <span class="va">delta</span> <span class="op">&lt;-</span> <span class="fu">jsonlite</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/jsonlite/man/fromJSON.html" class="external-link">fromJSON</a></span><span class="op">(</span><span class="va">args</span>, simplifyVector <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
 <span>      <span class="fu">stage_block_mod</span><span class="op">(</span><span class="va">pending</span>, <span class="va">board</span>, <span class="va">id</span>, <span class="va">delta</span><span class="op">)</span></span>
 <span></span>
@@ -1247,7 +1248,7 @@ key list, and the only escape hatch
 (<code>.additional_properties = TRUE</code>) is deprecated and supported
 only by Claude. JSON-string is the portable workaround. Trade-off: the
 model must format args as a JSON string rather than emitting a native
-object, and the tool body parses with <code><a href="https://jeroen.r-universe.dev/jsonlite/reference/fromJSON.html" class="external-link">jsonlite::fromJSON</a></code>.
+object, and the tool body parses with <code><a href="https://rdrr.io/pkg/jsonlite/man/fromJSON.html" class="external-link">jsonlite::fromJSON</a></code>.
 The clean upgrade path — per-block-type tool generation backed by
 registry type info — is tracked in #12.</li>
 <li>

@@ -47,6 +47,7 @@
 </form></li>
 <li class="nav-item"><a class="nav-link" href="../../reference/index.html">Reference</a></li>
 <li class="nav-item"><a class="nav-link" href="../../news/index.html">Changelog</a></li>
+<li class="nav-item"><a class="external-link nav-link" href="https://github.com/BristolMyersSquibb/blockr.assistant/" aria-label="GitHub"><span class="fa fab fa-github fa-lg"></span></a></li>
       </ul>
 </div>
 
@@ -63,7 +64,7 @@
       <h1>Extension shell with `ellmer` chat</h1>
             
       
-
+      <small class="dont-index">Source: <a href="https://github.com/BristolMyersSquibb/blockr.assistant/blob/main/vignettes/design/1-shell.Rmd" class="external-link"><code>vignettes/design/1-shell.Rmd</code></a></small>
       <div class="d-none name"><code>1-shell.Rmd</code></div>
     </div>
 
@@ -306,7 +307,7 @@ replay runs in a board-server observer, a board saved after any chat
 turn aborted the whole board on restore.</p>
 <p>The record/replay pair is still what turns a <code>Turn</code> into
 data, but the result is now stored as a single opaque
-<code><a href="https://jeroen.r-universe.dev/jsonlite/reference/serializeJSON.html" class="external-link">jsonlite::serializeJSON()</a></code> string, which preserves R’s types
+<code><a href="https://rdrr.io/pkg/jsonlite/man/serializeJSON.html" class="external-link">jsonlite::serializeJSON()</a></code> string, which preserves R’s types
 exactly and so round-trips through the board file unchanged. The saved
 window is bounded by the <code>blockr.chat_save_turns</code> option,
 read at save time, the raw provider response in <code>json</code> is
