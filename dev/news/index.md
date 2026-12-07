@@ -607,13 +607,11 @@
   frame of 300 rows and 101 columns came to 227,254 characters, of which
   the output budget held `USUBJID` and `VAR001` to `VAR009`, with
   nothing to say that 91 more columns existed. The model is now asked to
-  check a frame’s size and columns with
-  [`dim()`](https://rdrr.io/r/base/dim.html) and
-  [`names()`](https://rdrr.io/r/base/names.html) and to print only the
-  rows and columns it needs. The description also warns that a tibble
-  prints only the first rows of a long table, rounds numbers to three
-  significant digits and may shorten text, so exact values are to be
-  read from a column rather than from the print (#187).
+  check a frame’s size and columns with `dim()` and `names()` and to
+  print only the rows and columns it needs. The description also warns
+  that a tibble prints only the first rows of a long table, rounds
+  numbers to three significant digits and may shorten text, so exact
+  values are to be read from a column rather than from the print (#187).
 
 - The `inspect_results` tool now says plainly when it cuts its output:
   the output is incomplete, nothing after the cut was shown, and the
@@ -691,21 +689,19 @@
   name because the argument schema already carries it.
 
   Drawing is now captured generically: the call runs with an off-screen
-  device open, so a
-  [`plot()`](https://rdrr.io/r/graphics/plot.default.html) call, an
-  auto-printed ggplot or lattice object, grid output, or an auto-printed
-  plot recording all come back as images beside the text, one per page
-  drawn. Nothing in the tool inspects the value’s class – capture is a
-  property of the device, so the tool stays general rather than
-  special-casing a result shape. Code that draws nothing returns text
-  exactly as before, on every platform: Linux discards the page a device
-  is sitting on at close, while Windows and macOS write it, so the page
-  is kept or dropped on what the display list says was drawn rather than
-  on the device’s own habits. The model sets `width` and `height` per
-  call (defaulting to `assistant_plot_render_px`, clamped to a usable
-  range), since it is the one that knows whether it is reading a dense
-  scatter or checking a colour. The evaluation scope is pinned to
-  [`baseenv()`](https://rdrr.io/r/base/environment.html) rather than
+  device open, so a `plot()` call, an auto-printed ggplot or lattice
+  object, grid output, or an auto-printed plot recording all come back
+  as images beside the text, one per page drawn. Nothing in the tool
+  inspects the value’s class – capture is a property of the device, so
+  the tool stays general rather than special-casing a result shape. Code
+  that draws nothing returns text exactly as before, on every platform:
+  Linux discards the page a device is sitting on at close, while Windows
+  and macOS write it, so the page is kept or dropped on what the display
+  list says was drawn rather than on the device’s own habits. The model
+  sets `width` and `height` per call (defaulting to
+  `assistant_plot_render_px`, clamped to a usable range), since it is
+  the one that knows whether it is reading a dense scatter or checking a
+  colour. The evaluation scope is pinned to `baseenv()` rather than
   taken from the board, whose `attach_default_packages` option would
   otherwise make it vary per deployment – the tool description is baked
   into the system prompt, so a varying scope leaves it either hedged or
@@ -717,10 +713,9 @@
   has no reason to ask (#153).
 
 - The `inspect_results` tool now respects invisibility when it
-  auto-prints, as an R REPL does, so an assignment or an
-  [`invisible()`](https://rdrr.io/r/base/invisible.html) result prints
-  nothing. This was cosmetic while results were text, and stopped being
-  so once printing could draw:
+  auto-prints, as an R REPL does, so an assignment or an `invisible()`
+  result prints nothing. This was cosmetic while results were text, and
+  stopped being so once printing could draw:
   [`evaluate::replay()`](https://bristolmyerssquibb.github.io/blockr.assistant/dev/news/evaluate.r-lib.org/reference/replay.md)
   returns its plots invisibly, so printing the return value replayed
   every page a second time and returned each image twice (#153).
@@ -810,8 +805,7 @@
   tool that has the text, rather than shown in part; `get_block_state`
   returns a block’s live argument values as the board holds them,
   bounded by one budget spent across them (`assistant_state_max_chars`,
-  20000 by default) instead of by
-  [`str()`](https://rdrr.io/r/utils/str.html). Both summary surfaces are
+  20000 by default) instead of by `str()`. Both summary surfaces are
   covered – the `describe_block` state section and the board check run
   after a commit – and the system prompt now says of configuration what
   it already said of results: read the full value before rewriting it
@@ -1058,11 +1052,10 @@
   comes from `shinychat` rather than from here – posit-dev/shinychat#304
   rejects the promise instead of throwing, which covers both call sites,
   since a slash command reaches the same streaming function through
-  [`append()`](https://rdrr.io/r/base/append.html). The local workaround
-  has been retired accordingly; a version floor cannot express the
-  requirement, as `shinychat` reads `0.4.0.9000` on either side of the
-  fix, so the `Remotes:` entry is what carries it until the next
-  release. Fixes \#102 and \#118.
+  `append()`. The local workaround has been retired accordingly; a
+  version floor cannot express the requirement, as `shinychat` reads
+  `0.4.0.9000` on either side of the fix, so the `Remotes:` entry is
+  what carries it until the next release. Fixes \#102 and \#118.
 
 - Task-specific instruction is now file-based. A **skill** is a
   directory holding a `SKILL.md` of YAML frontmatter plus a markdown
@@ -1351,8 +1344,7 @@
   `set_active_view`, `rename_view`) backed by an extended staging
   payload that grows a `views = list(add, mod, rm, active)` slot
   alongside the existing `blocks` / `links` / `stacks` slots. The staged
-  delta flushes atomically via the same
-  [`update()`](https://rdrr.io/r/stats/update.html) channel used by
+  delta flushes atomically via the same `update()` channel used by
   interactive actions, composing across slots in a single lifecycle
   tick.
 
