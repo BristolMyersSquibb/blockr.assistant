@@ -51,6 +51,7 @@ Remotes:
     BristolMyersSquibb/blockr.ui
 Config/testthat/edition: 3
 URL: https://bristolmyerssquibb.github.io/blockr.assistant/
+BugReports: https://github.com/BristolMyersSquibb/blockr.assistant/issues
 VignetteBuilder:
     knitr
 Config/roxygen2/version: 8.0.0

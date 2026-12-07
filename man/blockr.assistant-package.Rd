@@ -12,6 +12,7 @@ Building on the docking layout manager provided by 'blockr.dock', this extension
 Useful links:
 \itemize{
   \item \url{https://bristolmyerssquibb.github.io/blockr.assistant/}
+  \item Report bugs at \url{https://github.com/BristolMyersSquibb/blockr.assistant/issues}
 }
 
 }
