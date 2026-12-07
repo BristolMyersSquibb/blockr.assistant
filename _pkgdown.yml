@@ -1,6 +1,7 @@
 url: https://bristolmyerssquibb.github.io/blockr.assistant/
 template:
   bootstrap: 5
+  light-switch: true
   package: blockr.ui
 
 # The navbar has the components, labels and paths that the other packages use.
