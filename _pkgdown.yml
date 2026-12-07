@@ -1,13 +1,7 @@
 url: https://bristolmyerssquibb.github.io/blockr.assistant/
 template:
   bootstrap: 5
-  # Mermaid draws the sequence diagrams of the client guide.
-  # The style hides the link to the source of each page of the TypeScript
-  # reference, since npm run docs writes that source and git ignores it.
-  includes:
-    in_header: >
-      <script src="https://cdnjs.cloudflare.com/ajax/libs/mermaid/11.5.0/mermaid.min.js" integrity="sha512-3EZqKCkk3nMLmbrI7mfry81KH7dkzy/BoDfQrodwLQnS/RbsVlERdYP6J0oiJegRUxSOmx7Y35WNbVKSw7mipw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-      <style>small.dont-index:has(a[href*="/vignettes/articles/typescript/"]) { display: none; }</style>
+  package: blockr.ui
 
 # The navbar has the components, labels and paths that the other packages use.
 # The TypeScript reference is the pages that npm run docs writes into
