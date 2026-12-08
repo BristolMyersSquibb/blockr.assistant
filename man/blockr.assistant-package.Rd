@@ -12,6 +12,7 @@ Provides the assistant, a plugin for 'blockr' boards whose agent loop runs in th
 Useful links:
 \itemize{
   \item \url{https://bristolmyerssquibb.github.io/blockr.assistant/}
+  \item Report bugs at \url{https://github.com/BristolMyersSquibb/blockr.assistant/issues}
 }
 
 }

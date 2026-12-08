@@ -39,5 +39,6 @@ Remotes:
     BristolMyersSquibb/blockr.core@js-state
 Config/testthat/edition: 3
 URL: https://bristolmyerssquibb.github.io/blockr.assistant/
+BugReports: https://github.com/BristolMyersSquibb/blockr.assistant/issues
 VignetteBuilder: quarto
 Config/roxygen2/version: 8.1.0
