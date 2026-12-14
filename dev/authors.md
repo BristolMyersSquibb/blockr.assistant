@@ -8,6 +8,9 @@
 
 ## Citation
 
+Source:
+[`DESCRIPTION`](https://github.com/BristolMyersSquibb/blockr.assistant/blob/js-state/DESCRIPTION)
+
 Bennett N (2026). *blockr.assistant: An LLM Assistant Plugin for
 'blockr'*. R package version 0.2.0,
 <https://bristolmyerssquibb.github.io/blockr.assistant/>.

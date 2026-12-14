@@ -3,12 +3,13 @@
 ## blockr.assistant 0.2.0
 
 - R no longer runs the assistant, which becomes a plugin whose agent
-  loop runs in the browser (#219). The extension with
-  `new_assistant_extension()`, its chat, its tools, staging and the
-  review of a commit are gone. So are the generics `describe_block()`,
-  `describe_board()` and `describe_stack()`, the threads with their
-  compaction and saving, `default_system_prompt()`, the `layout` skill
-  and the examples in `inst/examples`. What stays is
+  loop runs in the browser
+  ([\#219](https://github.com/BristolMyersSquibb/blockr.assistant/issues/219)).
+  The extension with `new_assistant_extension()`, its chat, its tools,
+  staging and the review of a commit are gone. So are the generics
+  `describe_block()`, `describe_board()` and `describe_stack()`, the
+  threads with their compaction and saving, `default_system_prompt()`,
+  the `layout` skill and the examples in `inst/examples`. What stays is
   [`describe_result()`](https://bristolmyerssquibb.github.io/blockr.assistant/dev/reference/describe_result.md)
   with its methods, the capture of the plots that R code draws, the
   scanning of skills and the caps on what R returns to the model. The
@@ -19,13 +20,16 @@
 - The assistant is a plugin of the class `assistant_plugin` of
   blockr.assistant, named Assistant, which
   [`new_assistant_plugin()`](https://bristolmyerssquibb.github.io/blockr.assistant/dev/reference/new_assistant_plugin.md)
-  makes (#220). The package lists the class in the `._BLOCKR_MODULES_`
-  that it exports. So
+  makes
+  ([\#220](https://github.com/BristolMyersSquibb/blockr.assistant/issues/220)).
+  The package lists the class in the `._BLOCKR_MODULES_` that it
+  exports. So
   [`blockr.core::serve()`](https://bristolmyerssquibb.github.io/blockr.core/reference/serve.html)
   runs the assistant in every app that does not narrow its plugins.
 
 - The assistant keeps its conversations in the board, as its plugin
-  state, which a JSON board saves with the rest of the board (#221).
+  state, which a JSON board saves with the rest of the board
+  ([\#221](https://github.com/BristolMyersSquibb/blockr.assistant/issues/221)).
   Each conversation has its title, its messages, the tokens that its
   calls spent and its pick of the model. Only the assistant’s own
   commands change the state, and none of them takes an undo step, so
@@ -44,7 +48,8 @@
 
 - The assistant’s class answers requests in R, through its method of
   [`plugin_requests()`](https://bristolmyerssquibb.github.io/blockr.core/reference/request-types.html)
-  (#222). The request `describe_result` gives what
+  ([\#222](https://github.com/BristolMyersSquibb/blockr.assistant/issues/222)).
+  The request `describe_result` gives what
   [`describe_result()`](https://bristolmyerssquibb.github.io/blockr.assistant/dev/reference/describe_result.md)
   writes about the result of each block that it reads. The request
   `inspect_results` runs the model’s R code with each block’s result
@@ -58,16 +63,19 @@
   returns where its expression draws a base plot.
 
 - A package gives the assistant skills of its own, in its
-  `inst/assistant/skills` (#222). R lists the skills of each of the
-  app’s packages, in the order of their names, and then those of the
-  directory that the blockr option `assistant_skills` names. A skill
-  names block classes in `blocks:`, and plugin classes in `plugins:`, in
-  place of `extensions:`, each by a mapping of its package and its id,
-  as `{package: blockr.core, id: subset_block}`. R skips a skill with an
+  `inst/assistant/skills`
+  ([\#222](https://github.com/BristolMyersSquibb/blockr.assistant/issues/222)).
+  R lists the skills of each of the app’s packages, in the order of
+  their names, and then those of the directory that the blockr option
+  `assistant_skills` names. A skill names block classes in `blocks:`,
+  and plugin classes in `plugins:`, in place of `extensions:`, each by a
+  mapping of its package and its id, as
+  `{package: blockr.core, id: subset_block}`. R skips a skill with an
   entry that is no such mapping, with a warning.
 
 - The assistant’s read tools run in the browser, on core’s `CoreApi`
-  (#223). Those that carry over keep their names: `list_blocks`,
+  ([\#223](https://github.com/BristolMyersSquibb/blockr.assistant/issues/223)).
+  Those that carry over keep their names: `list_blocks`,
   `describe_block`, `get_block_state`, `get_block_conditions`,
   `list_links`, `list_stacks`, `describe_stack`, `list_block_types`,
   `describe_block_type`, `list_board_options`, `get_block_result`,
@@ -83,11 +91,14 @@
   default.
 
 - As a board opens, the assistant has R list the skills, which its tools
-  read (#223). Where R cannot list them, the assistant raises the error
+  read
+  ([\#223](https://github.com/BristolMyersSquibb/blockr.assistant/issues/223)).
+  Where R cannot list them, the assistant raises the error
   `assistant_skills_failed` and goes on without skills.
 
 - The assistant runs each turn from the `start` of its plugin class, so
-  that a turn goes on once the panel closes or its tab is hidden (#225).
+  that a turn goes on once the panel closes or its tab is hidden
+  ([\#225](https://github.com/BristolMyersSquibb/blockr.assistant/issues/225)).
   The agent loop runs in the browser on pi,
   `@earendil-works/pi-agent-core` and `@earendil-works/pi-ai` 1.5.2,
   through one module of the plugin’s own. One turn runs at a time on a
@@ -101,19 +112,23 @@
   withdraws once a later call succeeds.
 
 - The build bundles pi, minified, into `inst/js/pi-<hash>.js`, which the
-  browser loads as the chat first mounts (#225, \#271). Pi’s code for
-  each of the three APIs goes into a file of its own, such as
-  `inst/js/api-openai-responses-<hash>.js`, and the browser loads only
-  the file of the API that `assistant_api` names (#299). The file
-  `inst/js/LICENSES` names the projects whose code it holds, with their
-  copyright holders and their licenses, as the `Copyright` field of
-  DESCRIPTION says.
+  browser loads as the chat first mounts
+  ([\#225](https://github.com/BristolMyersSquibb/blockr.assistant/issues/225),
+  [\#271](https://github.com/BristolMyersSquibb/blockr.assistant/issues/271)).
+  Pi’s code for each of the three APIs goes into a file of its own, such
+  as `inst/js/api-openai-responses-<hash>.js`, and the browser loads
+  only the file of the API that `assistant_api` names
+  ([\#299](https://github.com/BristolMyersSquibb/blockr.assistant/issues/299)).
+  The file `inst/js/LICENSES` names the projects whose code it holds,
+  with their copyright holders and their licenses, as the `Copyright`
+  field of DESCRIPTION says.
 
 - The assistant sends its calls from the browser where four blockr
-  options say, never through R (#226). The blockr option
-  `assistant_base_url` gives the base URL, OpenAI’s API by default, and
-  `assistant_api` gives the API that the base URL speaks:
-  `"openai-responses"`, the default, `"openai-completions"` or
+  options say, never through R
+  ([\#226](https://github.com/BristolMyersSquibb/blockr.assistant/issues/226)).
+  The blockr option `assistant_base_url` gives the base URL, OpenAI’s
+  API by default, and `assistant_api` gives the API that the base URL
+  speaks: `"openai-responses"`, the default, `"openai-completions"` or
   `"anthropic-messages"`. The blockr option `assistant_api_key` gives
   the key that every call carries, or `"none"` for a base URL that needs
   no key, so that no call carries one. The assistant reads no variable
@@ -124,28 +139,32 @@
 
 - Where the app names no models, the assistant offers the models of the
   base URL’s list that take tools, which it asks for with the key as
-  each board opens (#226). It reads which models take tools from
-  OpenRouter’s `supported_parameters` and `endpoints`, and from the
-  `type` and the `tags` of Vercel’s AI Gateway. It keeps a model of a
-  list that says nothing of what a model takes, such as OpenAI’s or
-  Anthropic’s, unless the model’s id names a kind of model that takes no
-  tools, such as `embedding` or `tts`. A list that the base URL refuses
-  for its key raises the error `assistant_call_failed`. A list that
-  fails otherwise, or that holds no model that takes tools, raises the
-  error `assistant_models_failed`, and the assistant asks again as the
-  user sends. A conversation talks to its pick of the model where the
-  app offers it, and to the default otherwise.
+  each board opens
+  ([\#226](https://github.com/BristolMyersSquibb/blockr.assistant/issues/226)).
+  It reads which models take tools from OpenRouter’s
+  `supported_parameters` and `endpoints`, and from the `type` and the
+  `tags` of Vercel’s AI Gateway. It keeps a model of a list that says
+  nothing of what a model takes, such as OpenAI’s or Anthropic’s, unless
+  the model’s id names a kind of model that takes no tools, such as
+  `embedding` or `tts`. A list that the base URL refuses for its key
+  raises the error `assistant_call_failed`. A list that fails otherwise,
+  or that holds no model that takes tools, raises the error
+  `assistant_models_failed`, and the assistant asks again as the user
+  sends. A conversation talks to its pick of the model where the app
+  offers it, and to the default otherwise.
 
 - A model that pi’s catalogs of OpenAI’s and Anthropic’s models lack,
   such as one that a company’s own proxy names, does not reason, takes
   images, has a context window of 128,000 tokens and takes up to 16,384
-  tokens for a reply (#226).
+  tokens for a reply
+  ([\#226](https://github.com/BristolMyersSquibb/blockr.assistant/issues/226)).
 
 - A deployment gives the settings of its models in a YAML file, which
   the blockr option `assistant_model_settings` names, by each model’s id
-  (#254). A model’s entry may say whether it reasons, in `reasoning`,
-  and whether it takes images, in `images`. It may give the tokens of
-  its context window, in `context_window`, and its cap for a reply, in
+  ([\#254](https://github.com/BristolMyersSquibb/blockr.assistant/issues/254)).
+  A model’s entry may say whether it reasons, in `reasoning`, and
+  whether it takes images, in `images`. It may give the tokens of its
+  context window, in `context_window`, and its cap for a reply, in
   `max_tokens`. It may name in `like` a model of pi’s catalogs, whose
   settings it takes where the file gives none, as for a model that a
   company’s own proxy serves under a name of its own. R reads the file
@@ -157,44 +176,49 @@
 
 - A model of the base URL’s list takes its context window, its cap for a
   reply and whether it takes images from the list, where neither the
-  deployment’s file nor pi’s catalogs hold the model (#254).
+  deployment’s file nor pi’s catalogs hold the model
+  ([\#254](https://github.com/BristolMyersSquibb/blockr.assistant/issues/254)).
   OpenRouter’s, Vercel’s and Anthropic’s lists give them, while OpenAI’s
   gives none. So the assistant takes each setting of a model from the
   first of these that gives it: the file, pi’s catalogs, the list, and
   the defaults above.
 
 - Each call asks the model to reason at pi’s thinking level `medium`,
-  with one exception (#260). On OpenAI’s Chat Completions API, a model
-  of pi’s catalog of OpenAI’s models takes the level `off`, and so does
-  a model whose `like` names one. That API refuses function tools with
-  any reasoning effort but `none` for OpenAI’s GPT-5.4 models. For the
-  level `off`, pi sends the effort `none` to a model that takes it, and
-  no effort to the others. A model’s entry in the deployment’s model
-  settings file may give its level in `thinking_level`, in place of
-  these defaults. R reads only `true` and `false` in that file as
-  booleans, as YAML 1.2 does, so that an unquoted `off` stays the level
-  `off`.
+  with one exception
+  ([\#260](https://github.com/BristolMyersSquibb/blockr.assistant/issues/260)).
+  On OpenAI’s Chat Completions API, a model of pi’s catalog of OpenAI’s
+  models takes the level `off`, and so does a model whose `like` names
+  one. That API refuses function tools with any reasoning effort but
+  `none` for OpenAI’s GPT-5.4 models. For the level `off`, pi sends the
+  effort `none` to a model that takes it, and no effort to the others. A
+  model’s entry in the deployment’s model settings file may give its
+  level in `thinking_level`, in place of these defaults. R reads only
+  `true` and `false` in that file as booleans, as YAML 1.2 does, so that
+  an unquoted `off` stays the level `off`.
 
 - Each conversation keeps its own pick of the thinking level, which the
-  chat’s footer offers beside the pick of the model (#271). The footer
-  lists the levels that pi gives for the model of the next turn, where
-  the model takes two or more. A pick replaces the level of the model
-  settings file and the default for every call of the conversation, but
-  on OpenAI’s Chat Completions API for a model of pi’s catalog of
-  OpenAI’s models. The command `set_thinking_level` sets the pick, and
-  the command `add_conversation` takes one in `thinking_level`. A level
-  that the file gives a model that does not take it, such as `off` for
-  `gpt-5`, counts as none, so that the model takes the default. The
-  footer draws both picks with the select of blockr.core, whose list no
-  panel clips.
+  chat’s footer offers beside the pick of the model
+  ([\#271](https://github.com/BristolMyersSquibb/blockr.assistant/issues/271)).
+  The footer lists the levels that pi gives for the model of the next
+  turn, where the model takes two or more. A pick replaces the level of
+  the model settings file and the default for every call of the
+  conversation, but on OpenAI’s Chat Completions API for a model of pi’s
+  catalog of OpenAI’s models. The command `set_thinking_level` sets the
+  pick, and the command `add_conversation` takes one in
+  `thinking_level`. A level that the file gives a model that does not
+  take it, such as `off` for `gpt-5`, counts as none, so that the model
+  takes the default. The footer draws both picks with the select of
+  blockr.core, whose list no panel clips.
 
 - Where the base URL is OpenRouter’s or that of Vercel’s AI Gateway, a
   model of the gateway, such as `openai/gpt-5.4`, takes its settings
-  from pi’s catalog of the gateway’s models (#271). So such a model
-  reasons, at the level `medium` unless its conversation picks another,
-  where it reasoned at its provider’s default before.
+  from pi’s catalog of the gateway’s models
+  ([\#271](https://github.com/BristolMyersSquibb/blockr.assistant/issues/271)).
+  So such a model reasons, at the level `medium` unless its conversation
+  picks another, where it reasoned at its provider’s default before.
 
-- The calls to Vercel’s AI Gateway go through from the browser (#299).
+- The calls to Vercel’s AI Gateway go through from the browser
+  ([\#299](https://github.com/BristolMyersSquibb/blockr.assistant/issues/299)).
   Where the base URL is the gateway’s, each call leaves without the
   headers that the gateway’s answer to a page’s preflight does not
   allow. These are the headers that the SDKs under pi add to each call,
@@ -206,28 +230,30 @@
   there that names no models is offered the gateway’s models.
 
 - The assistant takes the conditions of R’s replies to its requests
-  itself, so that core raises no notification for them (#250). The tools
-  `get_block_result`, `inspect_results` and `read_skill` give the model
-  the warnings and messages of R’s reply after what R answered, or after
-  R’s error where R replied with one. So the model learns, for instance,
-  that its code introduced NAs by coercion. The blockr option
-  `assistant_eval_max_chars` caps that list, as it caps what the model’s
-  code prints. The assistant drops the conditions of R’s reply to
-  `list_skills`, since R logs them. Where R cannot list the skills, the
-  user sees the assistant’s error `assistant_skills_failed` alone,
-  without R’s error beside it.
+  itself, so that core raises no notification for them
+  ([\#250](https://github.com/BristolMyersSquibb/blockr.assistant/issues/250)).
+  The tools `get_block_result`, `inspect_results` and `read_skill` give
+  the model the warnings and messages of R’s reply after what R
+  answered, or after R’s error where R replied with one. So the model
+  learns, for instance, that its code introduced NAs by coercion. The
+  blockr option `assistant_eval_max_chars` caps that list, as it caps
+  what the model’s code prints. The assistant drops the conditions of
+  R’s reply to `list_skills`, since R logs them. Where R cannot list the
+  skills, the user sees the assistant’s error `assistant_skills_failed`
+  alone, without R’s error beside it.
 
 - The model edits the board through the tool `edit`, which runs a list
-  of commands as one step of the assistant, all or none (#224). The
-  step’s origin is the id of the assistant’s plugin class, as a plugin
-  names its own steps. Where a command refuses, the tool returns the
-  command’s index, its id and its failures, with a hint where it fails
-  its preflight, and the board stays as it was. Once the commands apply,
-  the tool evaluates the blocks that the step changed, those downstream
-  of them and those that feed them. It then returns a review of at most
-  `assistant_review_max_blocks` of them, 50 by default. The review gives
-  each block’s status, the conditions that appeared since the edit
-  began, what
+  of commands as one step of the assistant, all or none
+  ([\#224](https://github.com/BristolMyersSquibb/blockr.assistant/issues/224)).
+  The step’s origin is the id of the assistant’s plugin class, as a
+  plugin names its own steps. Where a command refuses, the tool returns
+  the command’s index, its id and its failures, with a hint where it
+  fails its preflight, and the board stays as it was. Once the commands
+  apply, the tool evaluates the blocks that the step changed, those
+  downstream of them and those that feed them. It then returns a review
+  of at most `assistant_review_max_blocks` of them, 50 by default. The
+  review gives each block’s status, the conditions that appeared since
+  the edit began, what
   [`describe_result()`](https://bristolmyerssquibb.github.io/blockr.assistant/dev/reference/describe_result.md)
   writes about its result and the state of each block that the step
   added. It also says whether the step took an undo step. The tool
@@ -236,29 +262,39 @@
 
 - The assistant records a span for each turn and each tool call, as
   ellmer did, and has pi record a span for each call to the model under
-  the turn’s span (#234). The spans take ellmer’s names, `invoke_agent`,
-  `execute_tool <tool>` and `chat <model>`, with OpenTelemetry’s
-  attributes for generative AI, such as the model, the tokens and the
-  tool’s name. Each call’s span names its provider after the API that
-  the call speaks, `anthropic` or `openai`. The spans go into core’s
-  traces. So core’s spans of the commands that a tool runs and of the
-  requests that it sends sit under the tool’s span. The metrics that
-  ellmer recorded go, since core records none in the client.
+  the turn’s span
+  ([\#234](https://github.com/BristolMyersSquibb/blockr.assistant/issues/234)).
+  The spans take ellmer’s names, `invoke_agent`, `execute_tool <tool>`
+  and `chat <model>`, with OpenTelemetry’s attributes for generative AI,
+  such as the model, the tokens and the tool’s name. Each call’s span
+  names its provider after the API that the call speaks, `anthropic` or
+  `openai`. The spans go into core’s traces. So core’s spans of the
+  commands that a tool runs and of the requests that it sends sit under
+  the tool’s span. The metrics that ellmer recorded go, since core
+  records none in the client.
 
 - The class’s `ui` draws the assistant’s chat wherever the frontend
   places the plugin, in React on assistant-ui 0.15.36, in place of
-  shinychat’s chat (#229). The chat draws only in the element that the
-  frontend gives it and in the overlays of blockr.ui, and it fits a
-  panel as narrow as a rail. Its dialogs, buttons and fields are
-  blockr.ui’s components (#294, \#319). So are its tooltips, its rows
-  that fold, the tags of the files that the message field stages, and
-  the search and the list of the drawer of conversations (#295). Its
-  icons are Lucide’s, which blockr.ui offers (#320). So are the marks of
-  a tool call’s state and the chevron of a row that folds. It draws with
-  the theme variables of blockr.ui, in light mode and in dark mode, so
-  that a frontend’s theme and an app’s theme restyle it (#319). It shows
-  the open conversation as the plugin holds it, whichever command
-  changed it last, and the browser’s local storage keeps which
+  shinychat’s chat
+  ([\#229](https://github.com/BristolMyersSquibb/blockr.assistant/issues/229)).
+  The chat draws only in the element that the frontend gives it and in
+  the overlays of blockr.ui, and it fits a panel as narrow as a rail.
+  Its dialogs, buttons and fields are blockr.ui’s components
+  ([\#294](https://github.com/BristolMyersSquibb/blockr.assistant/issues/294),
+  [\#319](https://github.com/BristolMyersSquibb/blockr.assistant/issues/319)).
+  So are its tooltips, its rows that fold, the tags of the files that
+  the message field stages, and the search and the list of the drawer of
+  conversations
+  ([\#295](https://github.com/BristolMyersSquibb/blockr.assistant/issues/295)).
+  Its icons are Lucide’s, which blockr.ui offers
+  ([\#320](https://github.com/BristolMyersSquibb/blockr.assistant/issues/320)).
+  So are the marks of a tool call’s state and the chevron of a row that
+  folds. It draws with the theme variables of blockr.ui, in light mode
+  and in dark mode, so that a frontend’s theme and an app’s theme
+  restyle it
+  ([\#319](https://github.com/BristolMyersSquibb/blockr.assistant/issues/319)).
+  It shows the open conversation as the plugin holds it, whichever
+  command changed it last, and the browser’s local storage keeps which
   conversation is open. What today’s chat offers carries over: the
   message field with its keys, the greeting with its suggestions,
   replies as Markdown with tables and with code blocks that a button
@@ -269,28 +305,32 @@
 
 - While a turn runs, the user can type in any conversation but sends
   only once the turn ends, and the send button says which conversation’s
-  turn it waits for (#229). The stop button and Escape stop the turn,
-  and a failure that ended a turn shows at that turn. Each tool call
-  shows as a row titled from the tool’s name, and the calls to one tool
-  with no text between them share a row. The row of the edit tool names
-  its commands by their labels, and each block of its review with its
-  status dot, or the command that refused and why.
+  turn it waits for
+  ([\#229](https://github.com/BristolMyersSquibb/blockr.assistant/issues/229)).
+  The stop button and Escape stop the turn, and a failure that ended a
+  turn shows at that turn. Each tool call shows as a row titled from the
+  tool’s name, and the calls to one tool with no text between them share
+  a row. The row of the edit tool names its commands by their labels,
+  and each block of its review with its status dot, or the command that
+  refused and why.
 
 - The build bundles the chat’s libraries, assistant-ui, its Markdown and
-  remark-gfm, minified, into `inst/js/chat-<hash>.js` (#229). The
-  browser loads the file as the chat first mounts, so that no board
+  remark-gfm, minified, into `inst/js/chat-<hash>.js`
+  ([\#229](https://github.com/BristolMyersSquibb/blockr.assistant/issues/229)).
+  The browser loads the file as the chat first mounts, so that no board
   waits for it to open. The chat’s stylesheet is
   `inst/js/assistant_plugin.css`.
 
 - Each call to the model sends the system prompt, then the conversation,
   and then a message of the app’s, which holds the board and what the
-  user has on screen as they are when the call goes out (#227). So the
-  system prompt stays the same while the board changes, and a provider’s
-  prompt cache serves the tools, the system prompt and the conversation
-  so far. On Anthropic’s API, each call marks the end of the
-  conversation for the cache, rather than the message of the app’s. The
-  system prompt holds the template, then the rules on the board and the
-  assistant’s tools, and then the skills that name no class. The
+  user has on screen as they are when the call goes out
+  ([\#227](https://github.com/BristolMyersSquibb/blockr.assistant/issues/227)).
+  So the system prompt stays the same while the board changes, and a
+  provider’s prompt cache serves the tools, the system prompt and the
+  conversation so far. On Anthropic’s API, each call marks the end of
+  the conversation for the cache, rather than the message of the app’s.
+  The system prompt holds the template, then the rules on the board and
+  the assistant’s tools, and then the skills that name no class. The
   template holds the sections `role`, `build` and `style`, which a
   deployment’s template keeps, moves or leaves out by their ids, while
   no template changes the rules. A deployment’s template is the Markdown
@@ -304,52 +344,60 @@
 
 - Calls to Anthropic’s models through OpenRouter’s Chat Completions mark
   the tools, the system prompt and the end of the conversation for
-  Anthropic’s cache, as calls on Anthropic’s API do (#261). Through
-  OpenRouter, Anthropic’s cache serves only what a call marks, so until
-  now it served none of these calls.
+  Anthropic’s cache, as calls on Anthropic’s API do
+  ([\#261](https://github.com/BristolMyersSquibb/blockr.assistant/issues/261)).
+  Through OpenRouter, Anthropic’s cache serves only what a call marks,
+  so until now it served none of these calls.
 
 - The assistant compacts a conversation as pi’s own CLI compacts a
-  session (#232). Before each call to the model, it estimates the tokens
-  that the call would send: those of the last call, and four characters
-  to a token for the messages after its reply. Where they pass the
-  model’s context window less 16,384 tokens, the call waits while a call
-  of the assistant’s own writes a summary of the older messages, which
-  then takes their place. The newest messages stay, up to a quarter of
-  the window. Where the cut falls inside an exchange, a summary of the
+  session
+  ([\#232](https://github.com/BristolMyersSquibb/blockr.assistant/issues/232)).
+  Before each call to the model, it estimates the tokens that the call
+  would send: those of the last call, and four characters to a token for
+  the messages after its reply. Where they pass the model’s context
+  window less 16,384 tokens, the call waits while a call of the
+  assistant’s own writes a summary of the older messages, which then
+  takes their place. The newest messages stay, up to a quarter of the
+  window. Where the cut falls inside an exchange, a summary of the
   exchange’s start goes with it, and a later summary updates the one
   before it. A call that the provider refuses since the conversation
   outgrew the window gets a summary too, and the assistant makes the
   call once more. No board option sets when compaction runs, since
   `chat_compact_tokens` and `chat_compact_keep` went with today’s
-  compaction (#219). While the model writes, the transcript says so at
-  its end. A compaction that fails leaves the conversation as it was,
-  and raises the warning `assistant_compaction_failed`.
+  compaction
+  ([\#219](https://github.com/BristolMyersSquibb/blockr.assistant/issues/219)).
+  While the model writes, the transcript says so at its end. A
+  compaction that fails leaves the conversation as it was, and raises
+  the warning `assistant_compaction_failed`.
 
 - The chat’s message field takes images, PDFs and text files, up to 30
   MiB together, which the user picks with its button, drops on the chat
-  or pastes (#231). A click on a file of a message that the user sent
-  opens it large. The board keeps each file’s name and media type, while
-  the browser keeps a copy of its content as long as the board stays
-  open, so that the file stays attached once the user deletes or edits
-  it on disk. The assistant sends that content to the model with the
-  message and with each later call of the conversation. An image larger
-  than 1568 pixels on its longer side is scaled down, and a paste of
-  more than 1,000 characters becomes a text file, as in shinychat’s
-  chat.
+  or pastes
+  ([\#231](https://github.com/BristolMyersSquibb/blockr.assistant/issues/231)).
+  A click on a file of a message that the user sent opens it large. The
+  board keeps each file’s name and media type, while the browser keeps a
+  copy of its content as long as the board stays open, so that the file
+  stays attached once the user deletes or edits it on disk. The
+  assistant sends that content to the model with the message and with
+  each later call of the conversation. An image larger than 1568 pixels
+  on its longer side is scaled down, and a paste of more than 1,000
+  characters becomes a text file, as in shinychat’s chat.
 
 - A file that the provider refuses ends the turn with the error
   `assistant_attachment_refused`, which names the file and says why
-  (#231). The conversation’s later calls go without the file, and a
-  later call of the conversation that succeeds withdraws the error.
+  ([\#231](https://github.com/BristolMyersSquibb/blockr.assistant/issues/231)).
+  The conversation’s later calls go without the file, and a later call
+  of the conversation that succeeds withdraws the error.
 
 - Where the app sets no key in the blockr option `assistant_api_key`,
   the chat asks each visitor for a key of their own, in a field above
   the message field, and sends nothing until the visitor gives one
-  (#236). The plugin keeps the key in the page’s memory, and writes it
-  to neither the board, R nor the browser’s storage. So another board
-  that opens in the page keeps the key, and a reload asks for it again.
-  The browser takes the field for a login, with the host of the base URL
-  as the user name, so that its password manager can save the key, where
+  ([\#236](https://github.com/BristolMyersSquibb/blockr.assistant/issues/236)).
+  The plugin keeps the key in the page’s memory, and writes it to
+  neither the board, R nor the browser’s storage. So another board that
+  opens in the page keeps the key, and a reload asks for it again. The
+  browser takes the field for a login, with the host of the base URL as
+  the user name, so that its password manager can save the key, where
   the visitor lets it, and fill it in after a reload. Where the app
   names no models, the assistant asks for the base URL’s list of models
   with the key as soon as the visitor gives it. Where the base URL
@@ -364,80 +412,92 @@
 
 - Where the app sets no key and its base URL is OpenRouter’s,
   `https://openrouter.ai/api/v1`, the chat also offers OpenRouter’s
-  login beside the field for the key (#237). The login gives the page a
-  key on the visitor’s own OpenRouter account, which OpenRouter bills to
-  the visitor’s credits. It runs in a window of its own, so that the
-  app’s page keeps what the board holds unsaved. OpenRouter sends that
-  window back to the page `js/openrouter.html`, which the package ships
-  beside the plugin’s module, and that page hands the login’s code to
-  the app’s page. The plugin exchanges the code for the key, and keeps
-  the key in the page’s memory, as it keeps a typed key. OpenRouter’s
-  page labels the key `blockr`, and has it expire after a day. The
-  visitor can change both as they authorize the app.
+  login beside the field for the key
+  ([\#237](https://github.com/BristolMyersSquibb/blockr.assistant/issues/237)).
+  The login gives the page a key on the visitor’s own OpenRouter
+  account, which OpenRouter bills to the visitor’s credits. It runs in a
+  window of its own, so that the app’s page keeps what the board holds
+  unsaved. OpenRouter sends that window back to the page
+  `js/openrouter.html`, which the package ships beside the plugin’s
+  module, and that page hands the login’s code to the app’s page. The
+  plugin exchanges the code for the key, and keeps the key in the page’s
+  memory, as it keeps a typed key. OpenRouter’s page labels the key
+  `blockr`, and has it expire after a day. The visitor can change both
+  as they authorize the app.
 
 - Where the app sets the blockr option `assistant_key_secret`, the
   browser keeps the visitor’s own key as well, in its local storage, so
-  that a reload or another tab of the app finds the key (#273). The page
-  encrypts the key with the secret, which R hands it with the other
-  blockr options, so the key still never reaches R. A deployment sets
-  the secret as the environment variable `BLOCKR_ASSISTANT_KEY_SECRET`,
-  so that every R process of the app hands the page the same secret. The
-  secret has to be a long random string, such as one that
-  `openssl rand -base64 32` prints, and never a password, since the page
-  derives its encryption key from the secret through HKDF, which does
-  nothing to slow down a guess at the secret. The browser keeps a key
-  from the time that the base URL takes it until it refuses it, by
-  default one key for each app and base URL to which the visitor gave
-  one. The blockr option `assistant_key_scope`, set to `"origin"`, has
-  it keep one key for each base URL instead, which every app of the
-  origin that sets `"origin"` and the same secret finds. The key that
-  OpenRouter’s login gives is kept the same way, and OpenRouter’s page
-  then has it expire after 30 days rather than a day. Every page of the
-  app’s origin can read local storage, so a deployment sets the option
-  where the app has an origin of its own, or where it trusts every page
-  of its origin.
+  that a reload or another tab of the app finds the key
+  ([\#273](https://github.com/BristolMyersSquibb/blockr.assistant/issues/273)).
+  The page encrypts the key with the secret, which R hands it with the
+  other blockr options, so the key still never reaches R. A deployment
+  sets the secret as the environment variable
+  `BLOCKR_ASSISTANT_KEY_SECRET`, so that every R process of the app
+  hands the page the same secret. The secret has to be a long random
+  string, such as one that `openssl rand -base64 32` prints, and never a
+  password, since the page derives its encryption key from the secret
+  through HKDF, which does nothing to slow down a guess at the secret.
+  The browser keeps a key from the time that the base URL takes it until
+  it refuses it, by default one key for each app and base URL to which
+  the visitor gave one. The blockr option `assistant_key_scope`, set to
+  `"origin"`, has it keep one key for each base URL instead, which every
+  app of the origin that sets `"origin"` and the same secret finds. The
+  key that OpenRouter’s login gives is kept the same way, and
+  OpenRouter’s page then has it expire after 30 days rather than a day.
+  Every page of the app’s origin can read local storage, so a deployment
+  sets the option where the app has an origin of its own, or where it
+  trusts every page of its origin.
 
 - The chat’s footer holds the button that opens the drawer of
-  conversations, the pick of the model and the meter (#230). The drawer
-  opens over the chat, in the element that the frontend gives the chat.
-  It lists the board’s conversations, the last updated first, grouped by
-  when each was last updated, and searches their titles. Escape in its
-  search clears a search that holds text, and the next Escape closes the
-  drawer (#295). It opens, renames and deletes a conversation, and marks
-  the conversation whose turn runs. Deleting that conversation stops the
+  conversations, the pick of the model and the meter
+  ([\#230](https://github.com/BristolMyersSquibb/blockr.assistant/issues/230)).
+  The drawer opens over the chat, in the element that the frontend gives
+  the chat. It lists the board’s conversations, the last updated first,
+  grouped by when each was last updated, and searches their titles.
+  Escape in its search clears a search that holds text, and the next
+  Escape closes the drawer
+  ([\#295](https://github.com/BristolMyersSquibb/blockr.assistant/issues/295)).
+  It opens, renames and deletes a conversation, and marks the
+  conversation whose turn runs. Deleting that conversation stops the
   turn first. New opens the greeting, and the first message then adds
   the conversation. The meter shows the input and output tokens that the
   open conversation spent.
 
 - Where the app names several models or none, the footer offers the
   models to pick from, and a pick sets the model of the open
-  conversation from its next turn (#230). A new conversation starts on
-  the pick of the conversation that was open. A pick made while no
-  conversation is open goes to the conversation that the first message
-  adds. Where a conversation’s pick is a model that the app does not
-  offer, the footer names the pick beside the model that the calls go
-  to.
+  conversation from its next turn
+  ([\#230](https://github.com/BristolMyersSquibb/blockr.assistant/issues/230)).
+  A new conversation starts on the pick of the conversation that was
+  open. A pick made while no conversation is open goes to the
+  conversation that the first message adds. Where a conversation’s pick
+  is a model that the app does not offer, the footer names the pick
+  beside the model that the calls go to.
 
 - A conversation takes its title from a call to the model, once its
   first exchange that the model answered ends, as shinychat’s titles
-  came (#230). The call runs beside the turns, and the meter counts its
-  tokens. A title that the user gave meanwhile stands, and a title that
-  fails leaves “New conversation” for the user to rename. The command
+  came
+  ([\#230](https://github.com/BristolMyersSquibb/blockr.assistant/issues/230)).
+  The call runs beside the turns, and the meter counts its tokens. A
+  title that the user gave meanwhile stands, and a title that fails
+  leaves “New conversation” for the user to rename. The command
   `add_usage` takes no `total` for such a call, and leaves the
   conversation’s `last` as it was.
 
 - The vignette “Migration notes for app scripts and skills” lists each
   change that an app script, its deployment and a deployment’s skills
-  need, written so that an AI can apply them (#240). It says what takes
-  the place of `new_assistant_extension()`, of its argument
-  `system_prompt` and of `default_system_prompt()`, of the blockr
-  options `chat_function` and `assistant_tools`, and of the board
+  need, written so that an AI can apply them
+  ([\#240](https://github.com/BristolMyersSquibb/blockr.assistant/issues/240)).
+  It says what takes the place of `new_assistant_extension()`, of its
+  argument `system_prompt` and of `default_system_prompt()`, of the
+  blockr options `chat_function` and `assistant_tools`, and of the board
   options `llm_model`, `chat_compact_tokens` and `chat_compact_keep`. It
   also says how a skill names block classes and plugin classes, and
   where each tool that it names goes.
 
 - The examples `empty-board` and `populated-board` in `inst/examples`
-  are back for the new stack (#239). Each builds its board with
+  are back for the new stack
+  ([\#239](https://github.com/BristolMyersSquibb/blockr.assistant/issues/239)).
+  Each builds its board with
   [`new_board()`](https://bristolmyerssquibb.github.io/blockr.core/reference/new_board.html),
   with the plugin that
   [`new_assistant_plugin()`](https://bristolmyerssquibb.github.io/blockr.assistant/dev/reference/new_assistant_plugin.md)
@@ -448,21 +508,24 @@
   packages give: the dock where blockr.dock is installed, and core’s
   basic frontend otherwise. Under the dock, the model arranges the
   dock’s views with the dock’s commands, in either example. The example
-  `layout-control` does not come back (#327).
+  `layout-control` does not come back
+  ([\#327](https://github.com/BristolMyersSquibb/blockr.assistant/issues/327)).
 
 - Before each call to the model, the assistant tells the model what
   others changed in the board’s blocks, links and stacks since the
-  conversation’s previous call (#228). Others are the user, whose undo
-  and redo count as theirs, the assistant in another conversation, and
-  other plugins. The blocks that one of them added share a line of the
-  note, as do those that it removed, with the links that came or went
-  with them, and so do its other links and its stacks. Each block, link
-  and stack that changed has a line of its own, with what changed of it,
-  such as a block’s name or the names of its args rather than their
-  values, and who changed it. The conversation keeps the note, as a
-  message of the role `user` that holds one part of the type `changes`,
-  which the chat leaves out. The note comes after the conversation’s
-  last message and before the message of the app’s, and stays within
+  conversation’s previous call
+  ([\#228](https://github.com/BristolMyersSquibb/blockr.assistant/issues/228)).
+  Others are the user, whose undo and redo count as theirs, the
+  assistant in another conversation, and other plugins. The blocks that
+  one of them added share a line of the note, as do those that it
+  removed, with the links that came or went with them, and so do its
+  other links and its stacks. Each block, link and stack that changed
+  has a line of its own, with what changed of it, such as a block’s name
+  or the names of its args rather than their values, and who changed it.
+  The conversation keeps the note, as a message of the role `user` that
+  holds one part of the type `changes`, which the chat leaves out. The
+  note comes after the conversation’s last message and before the
+  message of the app’s, and stays within
   `assistant_board_section_max_chars`. A conversation’s first call
   carries no note, and neither does the first call after the board opens
   again. The rules tell the model that what the user changed is what the
@@ -470,23 +533,26 @@
 
 - The chat’s message field takes the slash commands `/compact`,
   `/clear`, `/undo` and `/redo`, and `/name` for each skill that the
-  user may call (#233). Typing `/` at the start of the field lists them,
-  with what each does. The command `/compact` has the model write a
-  summary of the open conversation, whatever its size. The command
-  `/clear` opens the greeting, as the drawer’s New does. The command
-  `/undo` takes back the assistant’s last edit, past the edits of the
-  user’s after it, and `/redo` applies again what the last undo took
-  back, whoever made the edit. Neither calls the model, and the note of
-  what others changed counts both as the user’s. A `/name` sends the
-  skill’s text with the message, which the model gets as today’s prompt
-  words it, while the transcript shows the line as the user typed it.
-  Where R cannot read the skill, the chat sends nothing, keeps the line
-  in the field and raises the error `assistant_skills_failed`. While a
-  turn runs, every command but `/clear` waits, as a message does.
+  user may call
+  ([\#233](https://github.com/BristolMyersSquibb/blockr.assistant/issues/233)).
+  Typing `/` at the start of the field lists them, with what each does.
+  The command `/compact` has the model write a summary of the open
+  conversation, whatever its size. The command `/clear` opens the
+  greeting, as the drawer’s New does. The command `/undo` takes back the
+  assistant’s last edit, past the edits of the user’s after it, and
+  `/redo` applies again what the last undo took back, whoever made the
+  edit. Neither calls the model, and the note of what others changed
+  counts both as the user’s. A `/name` sends the skill’s text with the
+  message, which the model gets as today’s prompt words it, while the
+  transcript shows the line as the user typed it. Where R cannot read
+  the skill, the chat sends nothing, keeps the line in the field and
+  raises the error `assistant_skills_failed`. While a turn runs, every
+  command but `/clear` waits, as a message does.
 
 - The Board section holds the whole board within one cap, the blockr
   option `assistant_board_section_max_chars`, at 3000 characters by
-  default, where version 0.1 caps each of its parts at 1500 (#285).
+  default, where version 0.1 caps each of its parts at 1500
+  ([\#285](https://github.com/BristolMyersSquibb/blockr.assistant/issues/285)).
   Where the board does not fit, the section lists first the blocks that
   failed or are invalid, the block that has focus, the blocks that
   changed since the conversation’s previous call and those on screen,
@@ -503,19 +569,23 @@
 
 - A package tells the model what the state of its plugins holds now
   through a module named `assistant`, which it offers in the `modules`
-  of its `._BLOCKR_MODULES_` (#331). The module’s default export gives
-  `describe(plugin, state)`, which returns lines of text. The Board
-  section gives each plugin’s lines after the stacks, under the plugin’s
-  name, within the section’s cap. The cap keeps room for each plugin’s
-  first line ahead of the blocks, where that line fits, so that a board
-  that fills the cap still shows it. So the assistant no longer reads
-  the dock’s state itself: the dock writes its views and the active view
-  this way. Where the module fails, the assistant raises the error
-  `assistant_describe_failed` and leaves the lines out.
+  of its `._BLOCKR_MODULES_`
+  ([\#331](https://github.com/BristolMyersSquibb/blockr.assistant/issues/331)).
+  The module’s default export gives `describe(plugin, state)`, which
+  returns lines of text. The Board section gives each plugin’s lines
+  after the stacks, under the plugin’s name, within the section’s cap.
+  The cap keeps room for each plugin’s first line ahead of the blocks,
+  where that line fits, so that a board that fills the cap still shows
+  it. So the assistant no longer reads the dock’s state itself: the dock
+  writes its views and the active view this way. Where the module fails,
+  the assistant raises the error `assistant_describe_failed` and leaves
+  the lines out.
 
 - The chat shows every notification about the plugin above the message
   field, so that the user reads why the assistant fails where they would
-  send (#284). Those are what the plugin raises, such as the error
+  send
+  ([\#284](https://github.com/BristolMyersSquibb/blockr.assistant/issues/284)).
+  Those are what the plugin raises, such as the error
   `assistant_call_failed`, and what core and R raise about the plugin.
   Each shows until its cause has gone, or until the next board opens. An
   error takes the danger colours of blockr.ui’s design system, and a
@@ -524,12 +594,14 @@
 
 - The model names block classes, plugin classes, commands and board
   options by their package and their id within the package, as
-  blockr.core does (#338, \#344). It reads and writes each id as a JSON
-  object of the two, as `{"package": "blockr.core", "id": "add_block"}`,
-  in the args and the results of the tools. The system prompt, the
-  message of the app’s and the messages of the tools’ failures write an
-  id as the package and the id joined by `::`, as
-  `blockr.core::add_block`.
+  blockr.core does
+  ([\#338](https://github.com/BristolMyersSquibb/blockr.assistant/issues/338),
+  [\#344](https://github.com/BristolMyersSquibb/blockr.assistant/issues/344)).
+  It reads and writes each id as a JSON object of the two, as
+  `{"package": "blockr.core", "id": "add_block"}`, in the args and the
+  results of the tools. The system prompt, the message of the app’s and
+  the messages of the tools’ failures write an id as the package and the
+  id joined by `::`, as `blockr.core::add_block`.
 
 ## blockr.assistant 0.1.0.9000
 
@@ -563,7 +635,8 @@
   builds, next to its own tools. A tool named like one of the
   assistant’s, or like another tool in the list, stops the chat from
   being built with an error naming it, rather than leaving one of the
-  two silently unreachable (#180).
+  two silently unreachable
+  ([\#180](https://github.com/BristolMyersSquibb/blockr.assistant/issues/180)).
 
 - The `list_board_options` tool now writes its result with typedjson,
   the format a saved board uses, so each option’s value reaches the
@@ -574,7 +647,8 @@
   plain JSON cannot hold is marked the way typedjson marks it, such as
   `"~zInf"` for the `Inf` that switches compaction off, and
   `set_board_option` reads its value with typedjson too, so such a value
-  passed back unchanged restores exactly (#167).
+  passed back unchanged restores exactly
+  ([\#167](https://github.com/BristolMyersSquibb/blockr.assistant/issues/167)).
 
 - A commit now reads back the blocks it changed even when they are off
   screen. The board does not evaluate a block nothing is showing, so a
@@ -589,7 +663,8 @@
   afterwards: the board goes on reporting what that evaluation found, so
   a later `get_block_result` on such a block reads its result. A changed
   block that still produces no result is flagged as unverified rather
-  than glossed as the usual off-screen deferral (#165).
+  than glossed as the usual off-screen deferral
+  ([\#165](https://github.com/BristolMyersSquibb/blockr.assistant/issues/165)).
 
 - Eval statuses follow blockr.core, where an off-screen block now
   reports what its last evaluation found and the `dormant` status is
@@ -598,7 +673,8 @@
   reads `stale` once something the evaluation read has changed, its own
   arguments included, and `unevaluated` if it has never been evaluated.
   These two are the statuses the Board summary markers, the read tools
-  and the system prompt now treat as holding no current result (#165).
+  and the system prompt now treat as holding no current result
+  ([\#165](https://github.com/BristolMyersSquibb/blockr.assistant/issues/165)).
 
 - The `inspect_results` tool description now says how a data frame
   prints and what to check before printing one. A data frame prints
@@ -611,7 +687,8 @@
   print only the rows and columns it needs. The description also warns
   that a tibble prints only the first rows of a long table, rounds
   numbers to three significant digits and may shorten text, so exact
-  values are to be read from a column rather than from the print (#187).
+  values are to be read from a column rather than from the print
+  ([\#187](https://github.com/BristolMyersSquibb/blockr.assistant/issues/187)).
 
 - The `inspect_results` tool now says plainly when it cuts its output:
   the output is incomplete, nothing after the cut was shown, and the
@@ -620,7 +697,7 @@
   board the model asked a composed table for all of its rows, was shown
   the head of the frame, and told the user that the rows it had just
   added were further down, when they were not in the table at all
-  (#176).
+  ([\#176](https://github.com/BristolMyersSquibb/blockr.assistant/issues/176)).
 
   The cap now counts characters, 16,000 by default through the
   `blockr.assistant_eval_max_chars` option, where it counted 200 lines,
@@ -649,7 +726,8 @@
   browser’s copy, through `shinychat::chat_clear()`. Until now both
   `/compact` and the automatic bound failed against that release once
   the model’s turns had been swapped for the compacted ones, leaving the
-  transcript and the model’s memory out of step (#175).
+  transcript and the model’s memory out of step
+  ([\#175](https://github.com/BristolMyersSquibb/blockr.assistant/issues/175)).
 
 - Plot results are now described rather than dumped. A block built on
   `blockr.core::new_plot_block()` evaluates to recorded plots, which the
@@ -679,7 +757,7 @@
   hint either: it was passed for every result type, so a plot block was
   told to fetch rows and columns from a graphics recording, and a
   summary that names what the result is leaves the hint nothing to do
-  (#153).
+  ([\#153](https://github.com/BristolMyersSquibb/blockr.assistant/issues/153)).
 
 - The `query_data` tool is now called `inspect_results`, and returns
   whatever the code draws. It was never a data-frame tool – it evaluates
@@ -710,7 +788,8 @@
   description says once rather than the error repeating it. Prefixed
   code stays valid in a code block too. There is no capability gating on
   images: rendering is model-initiated, and a model that cannot see them
-  has no reason to ask (#153).
+  has no reason to ask
+  ([\#153](https://github.com/BristolMyersSquibb/blockr.assistant/issues/153)).
 
 - The `inspect_results` tool now respects invisibility when it
   auto-prints, as an R REPL does, so an assignment or an `invisible()`
@@ -718,7 +797,8 @@
   stopped being so once printing could draw:
   [`evaluate::replay()`](https://bristolmyerssquibb.github.io/blockr.assistant/dev/news/evaluate.r-lib.org/reference/replay.md)
   returns its plots invisibly, so printing the return value replayed
-  every page a second time and returned each image twice (#153).
+  every page a second time and returned each image twice
+  ([\#153](https://github.com/BristolMyersSquibb/blockr.assistant/issues/153)).
 
 - A commit whose board update fails partway through the apply phase no
   longer tells the model the board was unchanged. Core records the two
@@ -735,7 +815,8 @@
   the outcome already carries: the unchanged-board claim is made for
   `validate` alone, and any other phase reports that the update stopped
   partway, naming `get_block_state` and `get_block_result` as the way to
-  find out what landed (#156).
+  find out what landed
+  ([\#156](https://github.com/BristolMyersSquibb/blockr.assistant/issues/156)).
 
 - Saving a board no longer aborts on “attempt to apply non-function”.
   Since 0.1.0 the extension asked the mounted chat module to flush its
@@ -773,7 +854,8 @@
   argument the model never named – that is the case where the read-back
   carries news. The commit tool’s description and the system prompt,
   which both described the payload as results and problems, now say what
-  a commit hands back (#146).
+  a commit hands back
+  ([\#146](https://github.com/BristolMyersSquibb/blockr.assistant/issues/146)).
 
 - The `add_panel_to_view` and `move_panel` tools now reach a view’s
   rails. A view could be born with a rail – its `add_view` layout takes
@@ -790,7 +872,8 @@
   `move_panel()` call carrying `near` / `side` and no `rail`. A rail
   move has no anchor, so `near` becomes optional on `move_panel`, which
   now rejects a call naming neither destination. The `layout` skill
-  dropped two sentences stating that no verb reaches a rail (#137).
+  dropped two sentences stating that no verb reaches a rail
+  ([\#137](https://github.com/BristolMyersSquibb/blockr.assistant/issues/137)).
 
 - Block state now reaches the model in two tiers, with a new
   `get_block_state` tool behind the summary. State is rendered with
@@ -809,7 +892,7 @@
   covered – the `describe_block` state section and the board check run
   after a commit – and the system prompt now says of configuration what
   it already said of results: read the full value before rewriting it
-  (#143).
+  ([\#143](https://github.com/BristolMyersSquibb/blockr.assistant/issues/143)).
 
 - The `describe_block` tool now reports a block’s live argument values
   rather than the ones it was constructed with. The description was
@@ -824,7 +907,8 @@
   grows. A block that never constructed holds no state and falls back to
   the constructor values, the section label saying which of the two is
   shown. Existing methods absorb the new argument through `...` and keep
-  today’s behaviour (#133).
+  today’s behaviour
+  ([\#133](https://github.com/BristolMyersSquibb/blockr.assistant/issues/133)).
 
 - The board check the assistant runs itself after a commit now reports
   the state of each block the model changed, alongside the results it
@@ -835,7 +919,8 @@
   the pair: a block that cannot run after the change has no result to
   report but still holds correct state. Only the blocks the model added
   or modified carry it; the neighbours pulled in to show propagation
-  stay results-only (#133).
+  stay results-only
+  ([\#133](https://github.com/BristolMyersSquibb/blockr.assistant/issues/133)).
 
 - The layout tools now speak the rails a view pins to its left or right
   edge (blockr.dock’s `rail()`). Reporting a view read only its grid
@@ -849,7 +934,8 @@
   rather than un-railing the extensions on every new view. A rail’s
   width stays off the wire: grid `sizes` are ratios while a rail’s size
   is absolute pixels, and one word carrying two meanings is how it gets
-  used wrong (#134).
+  used wrong
+  ([\#134](https://github.com/BristolMyersSquibb/blockr.assistant/issues/134)).
 
 - The chat holds several conversations per board rather than one. A
   history control in the footer, beside the token meter, opens a drawer
@@ -860,7 +946,8 @@
   exchanges rather than inside one, so a trimmed thread never opens on a
   reply or on a tool result stranded from its request; `0` still writes
   nothing at all. A board holding anything else under `history` opens
-  without its conversation rather than on a guess at one (#127).
+  without its conversation rather than on a guess at one
+  ([\#127](https://github.com/BristolMyersSquibb/blockr.assistant/issues/127)).
 
 - Swapping the `llm_model` board option now hands the new client to the
   mounted chat instead of remounting it. A remount rendered a fresh chat
@@ -897,11 +984,13 @@
   on screen is kept in the drawer rather than extended by the next
   answer, and the chat empties along with the turns the model is sent,
   the token meter, the block focus and any changes staged but never
-  committed (#163). Neither echoes its invocation into the transcript,
-  both being about to rewrite it. Built-ins are registered ahead of the
-  skills, so a deployment skill that takes one of their names is the
-  registration refused and logged, rather than one that silently shadows
-  a built-in (#125).
+  committed
+  ([\#163](https://github.com/BristolMyersSquibb/blockr.assistant/issues/163)).
+  Neither echoes its invocation into the transcript, both being about to
+  rewrite it. Built-ins are registered ahead of the skills, so a
+  deployment skill that takes one of their names is the registration
+  refused and logged, rather than one that silently shadows a built-in
+  ([\#125](https://github.com/BristolMyersSquibb/blockr.assistant/issues/125)).
 
 - The assistant can now be pointed at particular blocks. A picker below
   the chat lists the board’s blocks – the rich selectize the board
@@ -920,7 +1009,8 @@
   The composer gained a `focus` argument for this, so a custom
   `system_prompt` function that accepts `...` is unaffected. Focus is
   session state: it is not written to the extension’s `state` and so
-  does not survive a board save and restore (#122).
+  does not survive a board save and restore
+  ([\#122](https://github.com/BristolMyersSquibb/blockr.assistant/issues/122)).
 
 - Block mutation is now available through typed, per-block-type tools,
   so a block’s constructor arguments reach the model as a checked schema
@@ -969,7 +1059,8 @@
   provider billed for the last exchange rather than turns, that being
   what a context window is spent in. A restored board is checked on
   mount too, so reopening a long conversation no longer lands already
-  over the limit. Fixes \#101.
+  over the limit. Fixes
+  [\#101](https://github.com/BristolMyersSquibb/blockr.assistant/issues/101).
 
 - The compaction threshold is a board option, `chat_compact_tokens`, so
   it can be retuned during a session rather than fixed at deploy time:
@@ -1027,7 +1118,8 @@
   was told a healthy block had failed and would go on to reconfigure it,
   or would reason about columns from a description its upstream no
   longer matches. Reading a result still never forces evaluation, so an
-  off-screen block stays off-screen. Fixes \#107.
+  off-screen block stays off-screen. Fixes
+  [\#107](https://github.com/BristolMyersSquibb/blockr.assistant/issues/107).
 
 - The `get_block_conditions` tool now says when its report is a
   snapshot. An off-screen block does not re-evaluate, so its captured
@@ -1055,7 +1147,10 @@
   `append()`. The local workaround has been retired accordingly; a
   version floor cannot express the requirement, as `shinychat` reads
   `0.4.0.9000` on either side of the fix, so the `Remotes:` entry is
-  what carries it until the next release. Fixes \#102 and \#118.
+  what carries it until the next release. Fixes
+  [\#102](https://github.com/BristolMyersSquibb/blockr.assistant/issues/102)
+  and
+  [\#118](https://github.com/BristolMyersSquibb/blockr.assistant/issues/118).
 
 - Task-specific instruction is now file-based. A **skill** is a
   directory holding a `SKILL.md` of YAML frontmatter plus a markdown
@@ -1074,7 +1169,8 @@
   makes the skill absent from every catalogue and refused by
   `read_skill`. A `user-invocable` skill also registers a `/name` slash
   command that runs it against the rest of the typed line.
-  `default_system_prompt()` gains a `skills` argument. Fixes \#99.
+  `default_system_prompt()` gains a `skills` argument. Fixes
+  [\#99](https://github.com/BristolMyersSquibb/blockr.assistant/issues/99).
 
 - The layout grammar is no longer spliced into every prompt. The ~5 KB
   `inst/prompts/layout.md` fragment becomes the built-in `layout` skill,
@@ -1093,7 +1189,8 @@
   failure took down the whole board rather than just the chat panel.
   Boards saved in that shape now open again – `blockr_deser()` drops the
   legacy payload, which is mistyped beyond what is worth repairing.
-  Fixes \#97.
+  Fixes
+  [\#97](https://github.com/BristolMyersSquibb/blockr.assistant/issues/97).
 
 - The conversation is now saved with the board as an opaque
   [`jsonlite::serializeJSON()`](https://rdrr.io/pkg/jsonlite/man/serializeJSON.html)
@@ -1123,7 +1220,8 @@
   stay in the listings are trimmed to
   `blockr.assistant_description_max_chars` (default 1000), each pointing
   at its drill-down tool for the full text. Lean listings are inherently
-  bounded, so no row cap or JSON truncation is needed. Fixes \#85.
+  bounded, so no row cap or JSON truncation is needed. Fixes
+  [\#85](https://github.com/BristolMyersSquibb/blockr.assistant/issues/85).
 
 - Staged changes are no longer auto-applied at the end of a turn. When
   the model ends a turn with uncommitted staged changes, it is now
@@ -1134,7 +1232,8 @@
   `commit` path, so staging genuinely means nothing is applied until a
   commit. The prompt is bounded; unresolved staged changes are dropped
   after a few reminders. This retires the turn-end backstop and its
-  out-of-band review injection. Fixes \#91.
+  out-of-band review injection. Fixes
+  [\#91](https://github.com/BristolMyersSquibb/blockr.assistant/issues/91).
 
 - `remove_block()` now also cleans up the links and stacks staged for
   the block in the same turn, not just the ones already on the board.
@@ -1147,7 +1246,8 @@
   just wired until it committed, which is when it is most likely to want
   to. Staged link modifications and staged stack memberships that point
   at the removed block are cleaned up as well, and the tool result names
-  the links that went with the block. Fixes \#88.
+  the links that went with the block. Fixes
+  [\#88](https://github.com/BristolMyersSquibb/blockr.assistant/issues/88).
 
 - The system-prompt board summary is now bounded by a character budget,
   so a large board no longer inflates every request. Each section
@@ -1156,7 +1256,8 @@
   1500), each pointing at its own listing tool – so a long block list
   can no longer crowd out a later section such as the extensions –
   replacing the previous all-or-nothing fallback that dropped the whole
-  summary at once. Fixes \#58.
+  summary at once. Fixes
+  [\#58](https://github.com/BristolMyersSquibb/blockr.assistant/issues/58).
 
 - The system prompt’s board summary now lists the board’s dock
   extensions – each one’s name, its externally controllable variables,
@@ -1166,24 +1267,28 @@
   position handle rather than the panel tools – instead of having to
   call `list_extensions` first. `describe_board()` is a new generic
   backing the summary, with a `dock_board` method adding the view and
-  extension sections. Fixes \#59.
+  extension sections. Fixes
+  [\#59](https://github.com/BristolMyersSquibb/blockr.assistant/issues/59).
 
 - The assistant reads the live board layout from blockr.dock’s
   `view_data` reactive rather than the committed board, so `list_views`
   and the system prompt’s view summary reflect UI-driven panel
   rearrangements immediately. Both fall back to the committed board
-  until every view has reported its layout. Fixes \#60.
+  until every view has reported its layout. Fixes
+  [\#60](https://github.com/BristolMyersSquibb/blockr.assistant/issues/60).
 
 - `resize_panel(view, panel, size)` sets a panel’s group `size` (a ratio
   in (0, 1)) along its splitview axis, staging blockr.dock’s `resize`
   panel-op verb. `add_panel_to_view()` gains a matching optional `size`
-  to record a panel’s target size as it is added. Fixes \#69.
+  to record a panel’s target size as it is added. Fixes
+  [\#69](https://github.com/BristolMyersSquibb/blockr.assistant/issues/69).
 
 - The assistant now applies its staged changes through an explicit
   `commit` tool that returns the touched blocks’ results as its own tool
   result, in-band. The model can stage a unit of work, commit, read what
   it built and correct it – all within one turn – instead of the review
-  arriving as a synthetic user message on the next turn. Fixes \#73.
+  arriving as a synthetic user message on the next turn. Fixes
+  [\#73](https://github.com/BristolMyersSquibb/blockr.assistant/issues/73).
 
 - `focus_panel(view, panel)` brings a panel already in a view to the
   front of its tab group and focuses it, switching to that view if it
@@ -1191,7 +1296,7 @@
   the last one no assistant tool emitted – so the view-edit surface now
   covers add / remove / move / focus. Use it to surface a specific block
   or extension, e.g. one the assistant just added or evaluated. Fixes
-  \#71.
+  [\#71](https://github.com/BristolMyersSquibb/blockr.assistant/issues/71).
 
 - Editing an existing view is now done with atomic panel-op tools –
   `add_panel_to_view()`, `remove_panel_from_view()` and `move_panel()` –
@@ -1201,7 +1306,8 @@
   JSON was both awkward for a model to edit and carried geometry that
   dock’s membership-only view validation now rejects. Each call stages
   one verb into the pending update, and a turn’s edits on a view compose
-  into a single atomic update at flush. Fixes \#64.
+  into a single atomic update at flush. Fixes
+  [\#64](https://github.com/BristolMyersSquibb/blockr.assistant/issues/64).
 
 - The view-layout tools track blockr.dock’s restructured layout API, in
   which a view carries panel *membership* and a separate `dock_grid`
@@ -1213,7 +1319,8 @@
   holds is a membership edit, with the live arrangement staying dock’s
   to own (its settled-echo grid mirror is the sole grid writer).
   Restores a clean install and `R CMD check` against blockr.dock `main`.
-  Fixes \#65.
+  Fixes
+  [\#65](https://github.com/BristolMyersSquibb/blockr.assistant/issues/65).
 
 - `list_available_blocks` now surfaces the block construction metadata
   blockr.core formalised in BMS/blockr.core#121. It gains a `guidance`
@@ -1229,7 +1336,8 @@
   them, so the assistant had neither a worked example nor construction
   guidance when configuring a block; `add_block` now points the model at
   both. The deprecated `registry_metadata()` calls are replaced by
-  `block_metadata()` and `block_meta_arguments()`. Fixes \#54.
+  `block_metadata()` and `block_meta_arguments()`. Fixes
+  [\#54](https://github.com/BristolMyersSquibb/blockr.assistant/issues/54).
 
 - The post-apply review now reports each touched block together with its
   immediate neighbours – the blocks feeding it and the blocks it feeds –
@@ -1243,7 +1351,8 @@
   set, so they are summarised, capped, and fed back through the same
   path – no result is interpreted on the model’s behalf. The number of
   blocks reported is capped (default 50) by the option
-  `blockr.assistant_review_max_blocks`. Fixes \#51.
+  `blockr.assistant_review_max_blocks`. Fixes
+  [\#51](https://github.com/BristolMyersSquibb/blockr.assistant/issues/51).
 
 - Result summaries shown to the model are now produced by a
   [`describe_result()`](https://bristolmyerssquibb.github.io/blockr.assistant/dev/reference/describe_result.md)
@@ -1275,7 +1384,8 @@
   `get_block_result` / `query_data` for the rest, and the review invites
   the model to inspect downstream results when a change is likely to
   propagate. The per-turn auto-correction bound is raised from two to
-  three. Fixes \#43.
+  three. Fixes
+  [\#43](https://github.com/BristolMyersSquibb/blockr.assistant/issues/43).
 
 - `add_block` now rejects constructor arguments outside a block’s
   documented set (the names `list_available_blocks` reports), turning
@@ -1290,7 +1400,8 @@
 - `set_board_option` now passes the board to blockr.core’s
   `set_board_option_value()`, adopting the required-`board` signature
   introduced in BMS/blockr.core#229 so the write honours the board’s own
-  lock policy rather than bypassing it. Fixes \#52.
+  lock policy rather than bypassing it. Fixes
+  [\#52](https://github.com/BristolMyersSquibb/blockr.assistant/issues/52).
 
 - After the assistant applies its staged changes at turn end, it now
   reports the outcome back to the model so it can correct a problem it
@@ -1307,7 +1418,8 @@
   stubborn problem cannot loop. The `get_block_conditions` read tool and
   the per-block health markers in the board summary now read the same
   `board$conditions` source, replacing the package’s own condition
-  flattener. Fixes \#29.
+  flattener. Fixes
+  [\#29](https://github.com/BristolMyersSquibb/blockr.assistant/issues/29).
 
 - Adds an LLM tool surface for board options: `list_board_options`
   reports each option’s id, category, current value and default, and
@@ -1337,7 +1449,7 @@
   `blockr.core:::initial_block_state()` workaround. `describe_block`
   still reports modifiable keys, now via the exported
   `external_ctrl_vars()` rather than the raw `external_ctrl` attribute
-  (#20).
+  ([\#20](https://github.com/BristolMyersSquibb/blockr.assistant/issues/20)).
 
 - Adds an LLM tool surface for view CRUD and layout mutations: six new
   tools (`list_views`, `add_view`, `remove_view`, `modify_view`,
@@ -1362,7 +1474,8 @@
   the `augment_board_update()` / `apply_board_update()` generics from
   BMS/blockr.core#185 (relaxed `validate_board_update_structure()` so
   subclass-defined payload slots pass through to subclass methods).
-  Fixes \#18.
+  Fixes
+  [\#18](https://github.com/BristolMyersSquibb/blockr.assistant/issues/18).
 
 ## blockr.assistant 0.1.0
 

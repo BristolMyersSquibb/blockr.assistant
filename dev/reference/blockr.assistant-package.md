@@ -11,6 +11,9 @@ Useful links:
 
 - <https://bristolmyerssquibb.github.io/blockr.assistant/>
 
+- Report bugs at
+  <https://github.com/BristolMyersSquibb/blockr.assistant/issues>
+
 ## Author
 
 **Maintainer**: Nicolas Bennett <nicolas@cynkra.com>
