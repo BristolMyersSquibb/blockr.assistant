@@ -17,6 +17,7 @@ import { pluginTools } from "./plugins.ts";
 import { skillTools } from "./read-skill.ts";
 import { resultTools } from "./results.ts";
 import type { Tool } from "./tool.ts";
+import { viewTools } from "./view.ts";
 
 // The read tools on the CoreApi of the open board, which read the skills
 // that R listed for it, in the order of the page's table.
@@ -30,6 +31,7 @@ export function readTools(core: CoreApi, skills: Skills): Tool[] {
     ...pluginTools(context),
     ...optionTools(context),
     ...resultTools(context),
+    ...viewTools(context),
     ...skillTools(context),
   ];
 }

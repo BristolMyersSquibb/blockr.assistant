@@ -2983,7 +2983,7 @@ function shown2(value) {
 }
 
 // srcts/notes/notes.ts
-import { jsonEqual, listing as listing2, own as own10 } from "@blockr/core/util";
+import { jsonEqual, listing as listing2, own as own11 } from "@blockr/core/util";
 
 // srcts/ids/ids.ts
 import { isIdRecord } from "@blockr/core/ids";
@@ -3685,7 +3685,7 @@ var CHANGED_NOTHING = "The commands changed nothing on the board, so there is no
 var EDIT_DESCRIPTION = "Change the board by running a list of commands, each by its id with its args, as one step: either every command applies, or none does. Apart from undo_edit, this is the only tool that changes the board. List the commands with list_commands, and read the args that one takes with describe_command. Each command is planned on the board that the commands before it leave, so one edit can add a block, link it and show its panel. Make each edit one change that the user would take back as one, since the user's Undo takes back a whole edit, as undo_edit does. Where a command refuses, nothing applies, and the result gives the command's index in the list, counted from 0, its id, why it refused and, where it fails its preflight, what to check. Then change the args or the commands, rather than sending the same list again. On a locked board, where the lock refuses a command, tell the user what the lock refuses, rather than trying to make the change another way. Once the commands apply, the tool evaluates the blocks that the edit added or whose state or links it changed, every block downstream of them and the blocks that feed them, and returns a review of them, the changed blocks first. For each block, the review gives its status, why it is `invalid` or `waiting` where it is, the conditions that appeared since the edit began, what blockr writes about its result, and, for a block that the edit added, its state. Check the review against what the user asked. Where the edit left a block `failed`, `invalid` or `waiting`, correct it with another edit, rather than reporting the change as done. A changed block that produced no result is marked as unverified: do not report it as done. The review names the blocks, links and stacks that the edit added or removed, and says in its notes how many blocks it left out. Where it left blocks out, say that you have not checked them, rather than reporting the change as verified. Its `undo_step` says whether undo_edit can take the edit back. An undo never takes back a board option's value, or what a command whose `undo` is false changes, such as the active view. So an edit that changes nothing else takes no undo step.";
 var UNDO_DESCRIPTION = "Take back the assistant's last edit that took an undo step, when the user asks for that. The undo is a new edit on the board as it is now, so it keeps what the user changed after the edit, but sets back what both the user and the edit changed to its value before the edit. The tool returns a review of what the undo changed, as edit does. The edit that it takes back may come from another of the assistant's conversations, so tell the user what the undo took back, as the review shows it, rather than taking for granted that it was your own last edit. Where the assistant has no edit left to take back, the tool changes nothing and says so. On a locked board, where the lock refuses the undo, tell the user what the lock refuses, rather than trying to take the edit back another way.";
 function editTools(core, board) {
-  const own16 = assistantCommandIds(core);
+  const own17 = assistantCommandIds(core);
   const origin = assistantClassId(core);
   return [
     tool({
@@ -3715,7 +3715,7 @@ function editTools(core, board) {
       run: async ({ commands }, signal) => {
         const active = context4.active();
         const caps = await reviewCaps(core);
-        const refused2 = refusedAhead(core, commands, own16);
+        const refused2 = refusedAhead(core, commands, own17);
         if (refused2 !== void 0) return refused2;
         signal.throwIfAborted();
         const before = conditionsNow(core);
@@ -3775,12 +3775,12 @@ function editTools(core, board) {
     })
   ];
 }
-function refusedAhead(core, commands, own16) {
+function refusedAhead(core, commands, own17) {
   const registered = core.commands.registered();
   const setPluginState = core.id(SET_PLUGIN_STATE.package, SET_PLUGIN_STATE.id);
   for (const [index, { command: command2, args }] of commands.entries()) {
     const id = idOf(core, command2);
-    const failure = id === setPluginState && namesAssistant(args?.plugin) ? OWN_STATE2 : id === void 0 || own16.has(id) || !registered.has(id) ? noCommand(command2) : void 0;
+    const failure = id === setPluginState && namesAssistant(args?.plugin) ? OWN_STATE2 : id === void 0 || own17.has(id) || !registered.has(id) ? noCommand(command2) : void 0;
     if (failure !== void 0) return refusedResult({ applied: false, index, command: command2, failures: [failure] });
   }
   return void 0;
@@ -4011,8 +4011,8 @@ function blockTools(context6) {
 
 // srcts/tools/commands.ts
 function commandTools({ core }) {
-  const own16 = assistantCommandIds(core);
-  const offered2 = () => [...core.commands.registered()].filter(([id]) => !own16.has(id));
+  const own17 = assistantCommandIds(core);
+  const offered2 = () => [...core.commands.registered()].filter(([id]) => !own17.has(id));
   return [
     tool({
       name: "list_commands",
@@ -4034,7 +4034,7 @@ function commandTools({ core }) {
       parameters: object({ id: idSchema("The command's id, as list_commands gives it.") }, ["id"]),
       run: ({ id: given2 }) => {
         const id = idOf(core, given2);
-        const command2 = id === void 0 || own16.has(id) ? void 0 : core.commands.registered().get(id);
+        const command2 = id === void 0 || own17.has(id) ? void 0 : core.commands.registered().get(id);
         if (id === void 0 || command2 === void 0) throw new Error(noCommand(given2));
         return Promise.resolve(
           json({
@@ -4219,6 +4219,114 @@ function resultTools({ core }) {
   ];
 }
 
+// srcts/tools/view.ts
+import { errorMessage as errorMessage8, isObject as isObject6, own as own10 } from "@blockr/core/util";
+var MODULE = "assistant";
+var SIZE = { width: 800, height: 500, min: 240, max: 1600 };
+function viewTools({ core }) {
+  return [
+    tool({
+      name: "view_block",
+      description: "See one block's output as the user's browser draws it: a picture of a chart with its title, subtitle, legend and caption, or of another output whose package draws pictures. Core evaluates the block first, wherever it is, and the tool draws the output off screen at the size that you give, so the block need not be on screen. Use it to check how a chart that you set up or changed looks: whether the title and caption say the right thing, the axes and labels read, colours and legend make sense, and nothing is cut or empty. Where the block's package draws no pictures, the tool says so, and get_block_result and inspect_results remain.",
+      parameters: object(
+        {
+          id: { type: "string", description: "The block's id, as list_blocks gives it." },
+          width: {
+            type: "integer",
+            description: `The width in pixels of the box that the output is drawn in. Optional: ${SIZE.width} by default, within ${SIZE.min} to ${SIZE.max}.`
+          },
+          height: {
+            type: "integer",
+            description: `The height in pixels of the box that the output is drawn in. Optional: ${SIZE.height} by default, within ${SIZE.min} to ${SIZE.max}.`
+          }
+        },
+        ["id"]
+      ),
+      run: async ({ id, width: width2, height }, signal) => {
+        const block = own10(core.store.board().blocks, id);
+        if (block === void 0) throw new Error(noBlock(id));
+        const captures = await capturesFor(core, id);
+        if (captures.length === 0) {
+          throw new Error(
+            `No package of block "${id}" draws pictures of its output for the assistant. Use get_block_result or inspect_results to read the result instead.`
+          );
+        }
+        await core.scheduler.evaluate([id], void 0, { signal });
+        const w = clamp(width2 ?? SIZE.width);
+        const h = clamp(height ?? SIZE.height);
+        const host = document.createElement("div");
+        host.style.cssText = `position:fixed;left:-${w + 1e4}px;top:0;width:${w}px;height:${h}px;overflow:hidden;pointer-events:none;`;
+        host.setAttribute("aria-hidden", "true");
+        document.body.appendChild(host);
+        const unmount = core.mountOutput(host, id);
+        try {
+          const failures = [];
+          for (const { id: module, capture } of captures) {
+            let picture;
+            try {
+              picture = asPicture(await capture(host, { block: id, signal }));
+            } catch (error) {
+              if (signal.aborted) throw signal.reason;
+              failures.push(`${module.package}: ${errorMessage8(error)}`);
+              continue;
+            }
+            if (picture === null) continue;
+            const data = picture.png.replace(/^data:image\/png;base64,/, "");
+            const size = picture.width && picture.height ? ` at ${Math.round(picture.width)} by ${Math.round(picture.height)} pixels` : "";
+            return {
+              text: `The output of block "${id}" as the browser draws it${size}, drawn by ${module.package}.`,
+              isError: false,
+              images: [{ data, mimeType: "image/png" }]
+            };
+          }
+          throw new Error(
+            failures.length > 0 ? `The picture of block "${id}" failed: ${failures.join("; ")}` : `The output of block "${id}" is of a kind that no package draws pictures of. Use get_block_result or inspect_results to read it instead.`
+          );
+        } finally {
+          unmount();
+          host.remove();
+        }
+      }
+    })
+  ];
+}
+function clamp(n) {
+  return Math.min(SIZE.max, Math.max(SIZE.min, Math.round(n)));
+}
+function asPicture(value) {
+  if (value === null || value === void 0) return null;
+  if (!isObject6(value) || typeof value.png !== "string" || value.png === "") {
+    throw new Error("capture() resolved with something other than { png, width, height } or null.");
+  }
+  return {
+    png: value.png,
+    ...typeof value.width === "number" ? { width: value.width } : {},
+    ...typeof value.height === "number" ? { height: value.height } : {}
+  };
+}
+async function capturesFor(core, id) {
+  const block = own10(core.store.board().blocks, id);
+  if (block === void 0) return [];
+  const entry = core.blockRegistry().get(block.registry_id);
+  const packages = [block.registry_id.package, ...(entry?.renderers ?? []).map((renderer) => renderer.package)].filter(
+    (pkg, index, all) => typeof pkg === "string" && all.indexOf(pkg) === index
+  );
+  const found = await Promise.all(
+    packages.map(async (pkg) => {
+      const module = core.id(pkg, MODULE);
+      try {
+        const exports = await core.module(module);
+        const given2 = isObject6(exports) ? exports.default : void 0;
+        const capture = isObject6(given2) ? given2.capture : void 0;
+        return typeof capture === "function" ? { id: module, capture: capture.bind(given2) } : void 0;
+      } catch {
+        return void 0;
+      }
+    })
+  );
+  return found.filter((x) => x !== void 0);
+}
+
 // srcts/tools/read-tools.ts
 function readTools(core, skills) {
   const context6 = { core, skills };
@@ -4230,6 +4338,7 @@ function readTools(core, skills) {
     ...pluginTools(context6),
     ...optionTools(context6),
     ...resultTools(context6),
+    ...viewTools(context6),
     ...skillTools(context6)
   ];
 }
@@ -4360,15 +4469,15 @@ function folded(copy, touches, board) {
   return { blocks, links, stacks };
 }
 function foldedEntry(held, now, touch, fold) {
-  const after = own10(now, touch.id);
+  const after = own11(now, touch.id);
   if (touch.whole) return after === void 0 ? without(held, touch.id) : { ...held, [touch.id]: after };
-  const before = own10(held, touch.id);
+  const before = own11(held, touch.id);
   return before === void 0 || after === void 0 ? held : { ...held, [touch.id]: fold(before, after) };
 }
 function foldedBlock(held, now, touch) {
   const state = Object.fromEntries(Object.entries(held.state).filter(([arg]) => !touch.args.includes(arg)));
   for (const arg of touch.args) {
-    const value = own10(now.state, arg);
+    const value = own11(now.state, arg);
     if (value !== void 0) state[arg] = value;
   }
   return {
@@ -4452,7 +4561,7 @@ function differencesOf(kind, held, board) {
 }
 function differences(shape, touched, copy, now) {
   return [...touched].flatMap(([id, held]) => {
-    const difference = differenceOf(shape, id, held, own10(copy, id), own10(now, id));
+    const difference = differenceOf(shape, id, held, own11(copy, id), own11(now, id));
     return difference === void 0 ? [] : [difference];
   });
 }
@@ -4477,7 +4586,7 @@ function differenceOf(shape, id, touched, before, after) {
     const is = shape.args(after);
     const args = touched.whole === void 0 ? [...touched.args.keys()] : [.../* @__PURE__ */ new Set([...Object.keys(was), ...Object.keys(is)])];
     for (const arg of args) {
-      if (!jsonEqual(own10(was, arg), own10(is, arg))) differs(touched.args.get(arg), "args", arg);
+      if (!jsonEqual(own11(was, arg), own11(is, arg))) differs(touched.args.get(arg), "args", arg);
     }
   }
   if (changed.size === 0) return void 0;
@@ -4652,8 +4761,8 @@ function base64url(bytes) {
 
 // srcts/prompt/describe.ts
 import { idText } from "@blockr/core/ids";
-import { errorMessage as errorMessage8, isObject as isObject6, own as own11 } from "@blockr/core/util";
-var MODULE = "assistant";
+import { errorMessage as errorMessage9, isObject as isObject7, own as own12 } from "@blockr/core/util";
+var MODULE2 = "assistant";
 function createDescribe(core, signal) {
   const failed2 = /* @__PURE__ */ new Map();
   const failure = (plugin) => {
@@ -4664,16 +4773,16 @@ function createDescribe(core, signal) {
   return async () => {
     const assistant = assistantClassId(core);
     const plugins2 = [...core.plugins.appPlugins()].filter(([id]) => id !== assistant);
-    const loaded2 = await Promise.all(plugins2.map(([id]) => offered(core, core.id(id.package, MODULE))));
+    const loaded2 = await Promise.all(plugins2.map(([id]) => offered(core, core.id(id.package, MODULE2))));
     const states = core.store.board().plugins;
     return plugins2.flatMap(([id, { name }], index) => {
       const found = loaded2[index];
       try {
-        const lines = found === void 0 ? [] : linesOf(found, id, own11(own11(states, id.package) ?? {}, id.id) ?? null);
+        const lines = found === void 0 ? [] : linesOf(found, id, own12(own12(states, id.package) ?? {}, id.id) ?? null);
         failed2.get(id)?.withdraw();
         return lines.length === 0 ? [] : [{ plugin: id, name, lines }];
       } catch (error) {
-        failure(id).raise(`The Board section leaves out what the plugin ${name} says about its state. ${errorMessage8(error)}`);
+        failure(id).raise(`The Board section leaves out what the plugin ${name} says about its state. ${errorMessage9(error)}`);
         return [];
       }
     });
@@ -4689,14 +4798,14 @@ async function offered(core, id) {
 function linesOf(found, plugin, state) {
   if ("error" in found) throw found.error;
   const named2 = idText(found.id);
-  const given2 = isObject6(found.exports) ? found.exports.default : void 0;
-  const describe = isObject6(given2) ? given2.describe : void 0;
+  const given2 = isObject7(found.exports) ? found.exports.default : void 0;
+  const describe = isObject7(given2) ? given2.describe : void 0;
   if (typeof describe !== "function") throw new Error(`The module ${named2} gives no function describe() in its default export.`);
   let lines;
   try {
     lines = describe.call(given2, plugin, state);
   } catch (error) {
-    throw new Error(`The describe() of the module ${named2} failed: ${errorMessage8(error)}`, { cause: error });
+    throw new Error(`The describe() of the module ${named2} failed: ${errorMessage9(error)}`, { cause: error });
   }
   if (!Array.isArray(lines) || !lines.every((line) => typeof line === "string")) {
     throw new Error(`The describe() of the module ${named2} returned ${shown3(lines)}, where it returns an array of strings.`);
@@ -4989,18 +5098,18 @@ function fillTemplate(given2) {
   return given2.replace(NAMED, (_, id) => (SECTIONS.get(id) ?? "").trim()).trim();
 }
 async function readTemplate(core, signal) {
-  const own16 = fillTemplate(TEMPLATE);
+  const own17 = fillTemplate(TEMPLATE);
   try {
     const { answer } = await sendUntilReplied(core, "read_template", {}, { signal });
-    return answer === null ? own16 : fillTemplate(answeredText(answer, "read_template"));
+    return answer === null ? own17 : fillTemplate(answeredText(answer, "read_template"));
   } catch (error) {
-    if (signal.aborted) return own16;
+    if (signal.aborted) return own17;
     core.notifications.notify(assistantClassId(core), {
       severity: "error",
       code: "assistant_template_failed",
       message: `The assistant uses its own template: ${failureMessage(error)}`
     });
-    return own16;
+    return own17;
   }
 }
 function unknownSections(ids) {
@@ -5011,7 +5120,7 @@ function unknownSections(ids) {
 }
 
 // srcts/skills/skills.ts
-import { isObject as isObject7 } from "@blockr/core/util";
+import { isObject as isObject8 } from "@blockr/core/util";
 function createSkills(core, signal) {
   const listed2 = listSkills(core, signal);
   const readFailed = heldError(core, signal, "assistant_skills_failed");
@@ -5067,7 +5176,7 @@ function classIds(core, fields, name) {
     throw new TypeError(`R's reply to list_skills gives a skill's ${name} as ${JSON.stringify(given2 ?? null)}, where it gives a list of classes.`);
   }
   return given2.map((entry) => {
-    const record2 = isObject7(entry) ? entry : {};
+    const record2 = isObject8(entry) ? entry : {};
     const pkg = record2.package === null && name === "blocks" ? null : single(record2.package);
     const id = single(record2.id);
     if (pkg === void 0 || id === void 0 || Object.keys(record2).length !== 2) {
@@ -5133,7 +5242,7 @@ function createThinkingLevels(signal, options) {
 }
 
 // srcts/titles/titles.ts
-import { errorMessage as errorMessage9 } from "@blockr/core/util";
+import { errorMessage as errorMessage10 } from "@blockr/core/util";
 var TITLE_PROMPT = "You title chat conversations. Reply with ONLY a title for the conversation excerpt the user provides: at most 6 words, no quotes, no trailing punctuation.";
 var EXCERPT = 500;
 var LONGEST = 80;
@@ -5159,7 +5268,7 @@ function titleConversations(core, signal, options) {
     asked.add(conversation2);
     title2(conversation2, excerpt).catch((error) => {
       if (closed2()) return;
-      core.log("blockr.assistant").warn(`The assistant could not title the conversation "${conversation2}": ${errorMessage9(error)}`);
+      core.log("blockr.assistant").warn(`The assistant could not title the conversation "${conversation2}": ${errorMessage10(error)}`);
     });
   }
   async function title2(conversation2, excerpt) {
@@ -5267,7 +5376,7 @@ import { useEffect as useEffect5, useState as useState7 } from "react";
 
 // srcts/chat/chat.tsx
 import { useCallback as useCallback2, useMemo as useMemo6, useRef as useRef2, useState as useState6 } from "react";
-import { asError as asError2, own as own15 } from "@blockr/core/util";
+import { asError as asError2, own as own16 } from "@blockr/core/util";
 
 // srcts/chat/attach.ts
 function attachmentAdapter() {
@@ -6286,7 +6395,7 @@ function LinkDialog({ url, onClose }) {
 }
 
 // srcts/chat/messages.ts
-import { own as own12 } from "@blockr/core/util";
+import { own as own13 } from "@blockr/core/util";
 var FAILURE = "failure";
 var ATTACHMENT = "attachment";
 var given = /* @__PURE__ */ new WeakMap();
@@ -6370,7 +6479,7 @@ function resultsOf2(turn) {
     const images = turn.kept[index]?.images ?? {};
     for (const part of message2.parts) {
       if (part.type !== "tool_result") continue;
-      const kept = own12(images, part.id) ?? [];
+      const kept = own13(images, part.id) ?? [];
       results.set(part.id, { result: { text: part.text, images: kept, count: part.images ?? 0 }, error: part.error === true });
     }
   }
@@ -6613,7 +6722,7 @@ import { Icon as Icon5 } from "@blockr/ui";
 
 // srcts/chat/edit.ts
 import { idText as idText2 } from "@blockr/core/ids";
-import { isObject as isObject8, own as own13 } from "@blockr/core/util";
+import { isObject as isObject9, own as own14 } from "@blockr/core/util";
 function editView(args, text3, error, core, board) {
   const commands = listed(args).map((id) => labelOf(id, core));
   const result = parsed(text3);
@@ -6650,27 +6759,27 @@ function idRecordOf(value) {
   return typeof pkg === "string" && typeof id === "string" ? { package: pkg, id } : void 0;
 }
 function nameOf(id, board) {
-  const block = own13(board.blocks, id);
+  const block = own14(board.blocks, id);
   return block === void 0 || block.name === "" ? id : block.name;
 }
 function parsed(text3) {
   if (text3 === void 0) return void 0;
   try {
     const value = JSON.parse(text3);
-    return isObject8(value) ? value : void 0;
+    return isObject9(value) ? value : void 0;
   } catch {
     return void 0;
   }
 }
 function object2(value) {
-  return isObject8(value) ? value : {};
+  return isObject9(value) ? value : {};
 }
 function strings(value) {
   return Array.isArray(value) ? value.filter((item) => typeof item === "string") : [];
 }
 
 // srcts/chat/status.ts
-import { own as own14 } from "@blockr/core/util";
+import { own as own15 } from "@blockr/core/util";
 var DOTS = {
   stale: { filled: true, job: "muted-foreground", tooltip: "Inputs changed since this block last ran" },
   waiting: { filled: false, job: "warning", tooltip: "Waiting for a data input" },
@@ -6680,7 +6789,7 @@ var DOTS = {
   unevaluated: { filled: false, job: "muted-foreground", tooltip: "Not evaluated yet" }
 };
 function dotOf(status) {
-  return own14(DOTS, status);
+  return own15(DOTS, status);
 }
 function dotColor(dot) {
   return `var(--bk-color-${dot.job})`;
@@ -7113,7 +7222,7 @@ function Chat({ core, assistant }) {
       compacting,
       waiting: waiting2,
       history,
-      titleOf: (id) => own15(all, id)?.title,
+      titleOf: (id) => own16(all, id)?.title,
       filesNote,
       skills,
       commandNote,
