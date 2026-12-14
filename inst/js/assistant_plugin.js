@@ -4251,7 +4251,11 @@ function viewTools({ core }) {
             `No package of block "${id}" draws pictures of its output for the assistant. Use get_block_result or inspect_results to read the result instead.`
           );
         }
-        await core.scheduler.evaluate([id], void 0, { signal });
+        const statuses = await core.scheduler.evaluate([id], void 0, { signal });
+        const status = own10(statuses, id)?.status;
+        if (status !== void 0 && status !== "ready") {
+          throw new Error(`Block "${id}" is ${status}, so it has no output to draw. Call describe_block for why.`);
+        }
         const w = clamp(width2 ?? SIZE.width);
         const h = clamp(height ?? SIZE.height);
         const host = document.createElement("div");
@@ -4271,6 +4275,9 @@ function viewTools({ core }) {
               continue;
             }
             if (picture === null) continue;
+            if ("text" in picture) {
+              return { text: `Block "${id}" draws no picture, as ${module.package} says: ${picture.text}`, isError: false, images: [] };
+            }
             const data = picture.png.replace(/^data:image\/png;base64,/, "");
             const size = picture.width && picture.height ? ` at ${Math.round(picture.width)} by ${Math.round(picture.height)} pixels` : "";
             return {
@@ -4295,8 +4302,9 @@ function clamp(n) {
 }
 function asPicture(value) {
   if (value === null || value === void 0) return null;
+  if (isObject6(value) && typeof value.text === "string" && value.png === void 0) return { text: value.text };
   if (!isObject6(value) || typeof value.png !== "string" || value.png === "") {
-    throw new Error("capture() resolved with something other than { png, width, height } or null.");
+    throw new Error("capture() resolved with something other than { png, width, height }, { text } or null.");
   }
   return {
     png: value.png,

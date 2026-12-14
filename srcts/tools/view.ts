@@ -12,8 +12,9 @@
 //    then the package of each renderer of the class's outputs. A module that
 //    draws pictures gives capture(el, context) in its default export, which
 //    resolves with { png, width, height }, png a PNG as a data URL or as
-//    base64, or with null where it draws nothing in that element. The first
-//    picture wins.
+//    base64, with { text } where it has a reason to draw none, as for a chart
+//    that its settings leave empty, or with null where it draws nothing in
+//    that element. The first picture or text wins.
 // 4. It unmounts the output and removes the host.
 // A package needs no dependency on blockr.assistant for the module, as for
 // describe() (../prompt/describe.ts).
@@ -36,11 +37,11 @@ interface View {
   readonly height?: number;
 }
 
-interface Picture {
-  readonly png: string;
-  readonly width?: number;
-  readonly height?: number;
-}
+type Picture =
+  | { readonly png: string; readonly width?: number; readonly height?: number }
+  // What the package says in place of a picture, as of a chart that its
+  // settings leave empty.
+  | { readonly text: string };
 
 type Capture = (el: HTMLElement, context: { readonly block: string; readonly signal: AbortSignal }) => Promise<unknown>;
 
@@ -73,7 +74,11 @@ export function viewTools({ core }: ToolContext): Tool[] {
             `No package of block "${id}" draws pictures of its output for the assistant. Use get_block_result or inspect_results to read the result instead.`,
           );
         }
-        await core.scheduler.evaluate([id], undefined, { signal });
+        const statuses = await core.scheduler.evaluate([id], undefined, { signal });
+        const status = own(statuses, id)?.status;
+        if (status !== undefined && status !== "ready") {
+          throw new Error(`Block "${id}" is ${status}, so it has no output to draw. Call describe_block for why.`);
+        }
         const w = clamp(width ?? SIZE.width);
         const h = clamp(height ?? SIZE.height);
         const host = document.createElement("div");
@@ -93,6 +98,9 @@ export function viewTools({ core }: ToolContext): Tool[] {
               continue;
             }
             if (picture === null) continue;
+            if ("text" in picture) {
+              return { text: `Block "${id}" draws no picture, as ${module.package} says: ${picture.text}`, isError: false, images: [] };
+            }
             const data = picture.png.replace(/^data:image\/png;base64,/, "");
             const size = picture.width && picture.height ? ` at ${Math.round(picture.width)} by ${Math.round(picture.height)} pixels` : "";
             return {
@@ -121,8 +129,9 @@ function clamp(n: number): number {
 
 function asPicture(value: unknown): Picture | null {
   if (value === null || value === undefined) return null;
+  if (isObject(value) && typeof value.text === "string" && value.png === undefined) return { text: value.text };
   if (!isObject(value) || typeof value.png !== "string" || value.png === "") {
-    throw new Error("capture() resolved with something other than { png, width, height } or null.");
+    throw new Error("capture() resolved with something other than { png, width, height }, { text } or null.");
   }
   return {
     png: value.png,
