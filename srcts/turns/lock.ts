@@ -5,10 +5,12 @@
 // (https://github.com/workadventure/workadventure/pull/6740).
 // The lock is named for the tab, since a tab that waits for another tab's lock
 // is not protected.
-// Only the browser reads the name.
-// No tab can see the names that the other tabs drew, so the name holds the 122
-// random bits of crypto.randomUUID(), which no other tab draws.
-// The tab draws the name the first time that it takes the lock.
+// Only the browser reads the name, so the name need not take the shape of
+// core's ids.
+// The name holds the 122 random bits of crypto.randomUUID(), so that no other
+// tab draws it.
+// The tab draws the name the first time that it takes the lock, and keeps the
+// name.
 // A page outside a secure context, as one served over plain HTTP to a host
 // other than localhost, has no Web Locks, so its turns run without one.
 // Such a page lacks crypto.randomUUID() as well, and never draws a name.

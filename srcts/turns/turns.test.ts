@@ -988,15 +988,20 @@ describe("a file that the provider refuses", () => {
   }
 
   // The id of the last message of c1, which the conversations minted.
-  const lastId = (conversations: Conversations): string => conversations.get("c1")?.messages.at(-1)?.id ?? "";
+  function lastId(conversations: Conversations): string {
+    const id = conversations.get("c1")?.messages.at(-1)?.id;
+    if (id === undefined) throw new Error("The conversation c1 holds no message.");
+    return id;
+  }
 
   // The copies of the PDF and of the image that the memory keeps.
   const report = new Blob(["%PDF-"]);
   const plot = new Blob([new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10])]);
 
   // The turns of a board whose conversation c1 ends on the user's message
-  // withFiles, which holds a PDF and an image that the memory keeps, with the
-  // id of that message, u3.
+  // withFiles.
+  // That message holds a PDF and an image that the memory keeps.
+  // The function also gives the id of that message, under the key u3.
   async function attached(replies: FauxResponseStep[], compaction?: OpenOptions["compaction"]) {
     const open = await opened({ replies, ...(compaction === undefined ? {} : { compaction }) });
     await open.conversations.addMessage("c1", withFiles, { files: [{ blob: report }, { blob: plot }] });

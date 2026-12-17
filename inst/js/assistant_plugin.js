@@ -1943,12 +1943,9 @@ function createConversations(core, signal) {
   };
 }
 function compacted(messages, summary2, from, conversation2) {
-  if (!canCompact(messages, summary2, from)) {
-    throw new Error(
-      `The conversation "${conversation2}" holds no message "${from}" for the summary to go before, or holds a message "${summary2.id}" from it on.`
-    );
-  }
-  return [summary2, ...messages.slice(messages.findIndex((message2) => message2.id === from))];
+  const at2 = messages.findIndex((message2) => message2.id === from);
+  if (at2 === -1) throw new Error(`The conversation "${conversation2}" holds no message "${from}" for the summary to go before.`);
+  return [summary2, ...messages.slice(at2)];
 }
 
 // srcts/deployment/deployment.ts
@@ -5271,8 +5268,8 @@ import { useCallback as useCallback2, useMemo as useMemo6, useRef as useRef2, us
 import { asError as asError2, own as own15 } from "@blockr/core/util";
 
 // srcts/chat/attach.ts
+var staged = 0;
 function attachmentAdapter() {
-  let staged = 0;
   return {
     accept: ACCEPT,
     add({ file }) {
@@ -5392,14 +5389,14 @@ import { jsx as jsx2, jsxs as jsxs2 } from "react/jsx-runtime";
 function StagedFiles() {
   const { useAui, useAuiState } = libraries();
   const aui = useAui();
-  const staged = useAuiState(({ composer }) => composer.attachments);
-  if (staged.length === 0) return null;
+  const staged2 = useAuiState(({ composer }) => composer.attachments);
+  if (staged2.length === 0) return null;
   return /* @__PURE__ */ jsx2(
     TagGroup,
     {
       "aria-label": "Files to send",
       className: "blockr-assistant-staged",
-      items: staged,
+      items: staged2,
       onRemove: (keys2) => {
         for (const key of keys2) void aui.composer.attachment({ id: String(key) }).remove();
       },

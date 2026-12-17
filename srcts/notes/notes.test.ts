@@ -303,7 +303,7 @@ describe("the note of what others changed in the board", () => {
 
     expect(note?.role).toBe("user");
     expect(note?.parts.map((part) => part.type)).toEqual(["changes"]);
-    expect(note !== undefined && isNote({ ...note, id: "note" })).toBe(true);
+    expect(note !== undefined && isNote(note)).toBe(true);
     expect(textOf(note)).toMatch(/^This message comes from the app, not from the user\.\n/);
   });
 

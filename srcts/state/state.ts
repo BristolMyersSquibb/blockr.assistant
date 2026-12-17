@@ -105,7 +105,7 @@ export function joinText(message: Message): string {
 }
 
 // Whether a message is a note of what others changed in the board.
-export function isNote(message: Message): boolean {
+export function isNote(message: Omit<Message, "id">): boolean {
   return message.role === "user" && message.parts.length > 0 && message.parts.every((part) => part.type === "changes");
 }
 

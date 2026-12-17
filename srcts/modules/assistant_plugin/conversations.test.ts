@@ -12,8 +12,8 @@ import type { AssistantState, Conversation, Message, Role } from "../../state/in
 import { HELLO_ASSISTANT } from "../../testing/index.ts";
 import * as assistant from "./index.tsx";
 
-// A message that the conversations add, which takes the id that they mint,
-// and whose text is its name, as "u4".
+// A message that the conversations add, which takes the id that they mint.
+// Its text is its name, as "u4".
 function newMessage(name: string, role: Role): Omit<Message, "id"> {
   return { role, parts: [{ type: "text", text: name }], created: "2026-11-16T08:00:00.000Z" };
 }
@@ -77,12 +77,18 @@ function stateIn(core: CoreApi): AssistantState {
   return core.store.board().plugins["blockr.assistant"]?.assistant_plugin as AssistantState;
 }
 
-// The names of the messages, the text of each, which for a message that the
-// state holds is also its id.
+// The names of the messages, the text of each.
+// A message that message() built has its name as its id too, while a message
+// that the conversations added has the id that they minted.
 const nameOf = (held: Message): string => (held.parts[0]?.type === "text" ? held.parts[0].text : "");
 const names = (held: Conversation | undefined): string[] => held?.messages.map(nameOf) ?? [];
 // The id of the message of the name given.
-const idOf = (held: Conversation | undefined, name: string): string => held?.messages.find((m) => nameOf(m) === name)?.id ?? "";
+// It fails the test if the conversation holds no message of that name.
+function idOf(held: Conversation | undefined, name: string): string {
+  const id = held?.messages.find((m) => nameOf(m) === name)?.id;
+  if (id === undefined) throw new Error(`The conversation holds no message "${name}".`);
+  return id;
+}
 
 describe("the cap that chat_save_turns sets", () => {
   const read = (value: Json | undefined) => readCap({ blockrOption: () => Promise.resolve(value) });
@@ -327,6 +333,7 @@ describe("what the memory keeps of a message", () => {
     const { core, conversations } = await opened({ conversations: { c1: conversation(message("u1", "user")) } });
     await conversations.addMessage("c1", newMessage("a1", "assistant"), reasoning);
     const a1 = idOf(conversations.get("c1"), "a1");
+    expect(conversations.kept("c1", a1)).toEqual(reasoning);
 
     // The assistant's steps have the id of its plugin class as their origin.
     const origin = id("blockr.assistant", "assistant_plugin");

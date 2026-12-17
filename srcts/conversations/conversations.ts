@@ -26,13 +26,14 @@
 // Each waits for the opening, and fails where the opening fails, as where
 // chat_save_turns holds a value that the cap does not take.
 //
-// The functions that add a conversation or a message mint its id through
-// core's mintId(), in the shape that the blockr option rand_id names, as core's
-// commands mint the ids of blocks
+// The functions that add a conversation or a message mint its id through core's
+// mintId().
+// The id takes the shape that the blockr option rand_id names.
+// Core's commands mint the ids of blocks the same way
 // (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.1#ids).
-// A new conversation's id is one that no conversation holds, and a new
-// message's id is one that no message of its conversation holds, in the state
-// or in the memory.
+// A new conversation's id differs from the id of every conversation.
+// A new message's id differs from the id of every message of its conversation,
+// in the state or in the memory.
 //
 // The memory also keeps, by message, what the state leaves out of it
 // (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.4.3#files-and-images):
@@ -62,7 +63,6 @@ import {
   addedUsage,
   assistantClassId,
   assistantState,
-  canCompact,
   findConversation,
   holdsMessage,
   messagesToDrop,
@@ -125,14 +125,13 @@ export interface Conversations {
   // what it kept of the message before.
   keep(conversation: ConversationId, message: MessageId, kept: Kept): void;
   // Each of these changes a conversation as the command of its name does.
-  // The conversation that addConversation() adds, the message that
-  // addMessage() adds and the summary of compactConversation() take an id that
-  // these functions mint, and addConversation() resolves with the
-  // conversation's id.
-  // A message that addMessage() adds takes with it what the memory keeps of
-  // it, where it is given.
-  // A call that gives addUsage() no total leaves the conversation's last as it
-  // was.
+  // The functions addConversation(), addMessage() and compactConversation()
+  // mint the id of the conversation, the message or the summary that they add.
+  // The function addConversation() also resolves with the conversation's id.
+  // If a call to addMessage() gives what the memory keeps of the message, the
+  // message takes that with it.
+  // A call that does not give addUsage() a total leaves the conversation's last
+  // as it was.
   addConversation(title: string, picks?: Picks): Promise<ConversationId>;
   renameConversation(conversation: ConversationId, title: string): Promise<void>;
   removeConversation(conversation: ConversationId): Promise<void>;
@@ -278,8 +277,8 @@ export function createConversations(core: CoreApi, signal: AbortSignal): Convers
     return held === undefined ? undefined : withOlder(conversation, held);
   }
 
-  // The message with a new id, which no message of the conversation holds, in
-  // the state or in the memory.
+  // The message with a new id, one that differs from the id of every message of
+  // the conversation, in the state or in the memory.
   function withId(conversation: ConversationId, message: Omit<Message, "id">): Message {
     const held = get(conversation);
     return { ...message, id: core.mintId((id) => held !== undefined && holdsMessage(held, id)) };
@@ -445,12 +444,9 @@ export function createConversations(core: CoreApi, signal: AbortSignal): Convers
 }
 
 // The messages with the summary in place of those before `from`, or an error
-// where the messages lack `from` or one from it on has the summary's id.
+// if the messages lack `from`.
 function compacted(messages: readonly Message[], summary: Message, from: MessageId, conversation: ConversationId): Message[] {
-  if (!canCompact(messages, summary, from)) {
-    throw new Error(
-      `The conversation "${conversation}" holds no message "${from}" for the summary to go before, or holds a message "${summary.id}" from it on.`,
-    );
-  }
-  return [summary, ...messages.slice(messages.findIndex((message) => message.id === from))];
+  const at = messages.findIndex((message) => message.id === from);
+  if (at === -1) throw new Error(`The conversation "${conversation}" holds no message "${from}" for the summary to go before.`);
+  return [summary, ...messages.slice(at)];
 }

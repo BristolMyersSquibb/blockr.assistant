@@ -1,12 +1,13 @@
 // Sending the user's message, which starts a turn
 // (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.4.4#the-message-field-and-a-turn):
-// 1. Where no conversation is open, the chat adds one through the command
-//    add_conversation, under an id that the plugin's conversations mint,
-//    and opens it.
-//    The conversation is titled "New conversation" until a model call titles
-//    it or the user renames it, and starts on the picks of the model and of
-//    the thinking level that the chat gives, which the footer shows while no
-//    conversation is open
+// 1. If no conversation is open, the chat adds one through the command
+//    add_conversation, under an id that the plugin's conversations mint, and
+//    opens it.
+//    The conversation is titled "New conversation" until a model call titles it
+//    or the user renames it.
+//    It starts on the picks of the model and of the thinking level that the
+//    chat gives.
+//    The footer shows these picks while no conversation is open
 //    (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.4.4#the-model).
 // 2. The chat adds the user's message to the conversation, through the
 //    command add_message. The message holds the text that the user

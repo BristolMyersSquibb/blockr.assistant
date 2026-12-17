@@ -220,8 +220,9 @@ export interface Streamed {
 }
 
 export interface Call {
-  // The reply, where it holds text or a tool call, without its id, which the
-  // conversations mint as they add it, and with what the memory keeps of it.
+  // The reply, if it holds text or a tool call, with what the memory keeps of
+  // it.
+  // The reply lacks its id, which the conversations mint as they add it.
   readonly reply?: { readonly message: Omit<Message, "id">; readonly kept: Kept };
   // The input tokens of the call, without the cached input, its output
   // tokens, and every token of the call, the cached input included.

@@ -123,14 +123,15 @@ function holdsResult(item: Item | undefined): boolean {
   return item?.type === "function_call_output" || item?.role === "tool" || blocksOf(item).some((block) => block.type === "tool_result");
 }
 
-// Runs a turn of a conversation whose message of the user's, the message
-// given, holds files whose content the memory keeps as given, and gives the
-// ids of the conversation and of that message.
+// Runs a turn of a conversation in which the user sent the message given, and
+// gives the ids of the conversation and of that message.
+// That message holds files, and the memory keeps their content as given.
 async function turnedWith(blockrOptions: Readonly<Record<string, Json>>, message: Omit<Message, "id">, files: readonly KeptFile[]) {
   const { core, assistant } = await opened(blockrOptions);
   const conversation = await assistant.conversations.addConversation("Files");
   await assistant.conversations.addMessage(conversation, message, { files });
-  const asked = assistant.conversations.get(conversation)?.messages[0]?.id ?? "";
+  const asked = assistant.conversations.get(conversation)?.messages[0]?.id;
+  if (asked === undefined) throw new Error("The conversation holds no message.");
   await assistant.turns.run(conversation);
   return { core, assistant, conversation, asked };
 }

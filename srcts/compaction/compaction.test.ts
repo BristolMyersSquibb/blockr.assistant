@@ -38,9 +38,8 @@ const OVERFLOW = "prompt is too long: 213462 tokens > 200000 maximum";
 // keeps about 10,000.
 const WINDOW = 40_000;
 
-// A message that the conversations add, which takes the id that they mint,
-// whose text starts with its name and holds the tokens given, 3,000 unless
-// given.
+// A message that the conversations add, which takes the id that they mint.
+// Its text starts with its name and holds the tokens given, 3,000 unless given.
 function newMessage(name: string, role: Role, tokens = 3_000): Omit<Message, "id"> {
   return { role, parts: [{ type: "text", text: `${name} `.padEnd(tokens * 4, "x") }], created: EARLY };
 }
@@ -182,7 +181,7 @@ function shape(held: Conversation | undefined): string[] {
   return held?.messages.map((kept) => (kept.role === "summary" ? "summary" : (nameOf(kept) ?? "reply"))) ?? [];
 }
 
-// A message's name: its id where the state held it from the start, and
+// A message's name: its id if the state held the message from the start, and
 // otherwise the first word of its text, as asked() writes it.
 function nameOf(kept: Message): string | undefined {
   if (/^[uars]\d+$/.test(kept.id)) return kept.id;
