@@ -20,8 +20,12 @@
 
 import type { Attachment, AttachmentAdapter, CompleteAttachment, PendingAttachment } from "@assistant-ui/react";
 import { ACCEPT, attachedFile, copiedFile, kindOf, MAX_BYTES, mediaTypeOf, namesOf, sizeOf } from "../attachments/index.ts";
-import { newId } from "../state/index.ts";
 import type { Attached } from "./send.ts";
+
+// The number of the last file that an adapter staged, in any chat of the page.
+// A file's id is its number, since only the message field reads the id, to
+// tell apart the files that the field stages.
+let staged = 0;
 
 // The message field, as the chat adds files to it.
 export interface Field {
@@ -39,8 +43,9 @@ export function attachmentAdapter(): AttachmentAdapter {
     add({ file }) {
       const mediaType = mediaTypeOf(file);
       if (mediaType === undefined) return Promise.reject(new Error(`The chat takes no file "${file.name}".`));
+      staged += 1;
       const pending: PendingAttachment = {
-        id: newId(),
+        id: String(staged),
         type: kindOf(mediaType) === "image" ? "image" : "document",
         name: file.name,
         contentType: mediaType,

@@ -17,6 +17,7 @@ import { fauxAssistantMessage, fauxText, fauxToolCall } from "@earendil-works/pi
 import type { FauxResponseStep } from "@earendil-works/pi-ai/providers/faux";
 import { describe, expect, onTestFinished, test, vi } from "vitest";
 import { createConversations } from "../conversations/index.ts";
+import type { Conversations } from "../conversations/index.ts";
 import type { Deployment } from "../deployment/index.ts";
 import type { Call, Loop } from "../loop/index.ts";
 import type { ModelSettingsFile } from "../model-settings/index.ts";
@@ -38,8 +39,15 @@ import type { Locks } from "./lock.ts";
 
 const CREATED = "2026-11-16T08:00:00.000Z";
 
-function asked(id: string, text = "How many blocks?"): Message {
-  return { id, role: "user", parts: [{ type: "text", text }], created: CREATED };
+// A message that the user sends, which takes the id that the conversations
+// mint as they add it.
+function userMessage(text = "How many blocks?"): Omit<Message, "id"> {
+  return { role: "user", parts: [{ type: "text", text }], created: CREATED };
+}
+
+// A message that the user sent, which the state holds under the id given.
+function asked(id: string, text?: string): Message {
+  return { id, ...userMessage(text) };
 }
 
 function conversation(model: string | null, ...messages: Message[]): Conversation {
@@ -286,7 +294,7 @@ describe("a turn of the assistant", () => {
 
     await turns.run("c1");
     await conversations.setThinkingLevel("c1", "high");
-    await conversations.addMessage("c1", asked("u3"));
+    await conversations.addMessage("c1", userMessage());
     await turns.run("c1");
 
     expect(levels).toEqual(["medium", "high"]);
@@ -403,7 +411,7 @@ describe("a turn of the assistant", () => {
 
     expect(heldWhileRunning).toBe(true);
     expect(locks.asked).toHaveLength(1);
-    expect(locks.asked[0]).toMatch(/^blockr\.assistant-turn-[0-9a-f]{32}$/);
+    expect(locks.asked[0]).toMatch(/^blockr\.assistant-turn-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
     expect(locks.released()).toBe(1);
   });
 
@@ -482,7 +490,7 @@ describe("the note of what others changed in the board", () => {
 
     await open.turns.run("c2");
     await open.turns.run("c1");
-    await open.conversations.addMessage("c2", asked("u3", "And now?"));
+    await open.conversations.addMessage("c2", userMessage("And now?"));
     await open.turns.run("c2");
 
     const c1 = inState(open.core, "c1");
@@ -617,7 +625,7 @@ describe("a turn that fails", () => {
     expect(raised(core)).toHaveLength(1);
     expect(conversations.kept("c1", "u1")?.failure).toBe("The assistant's call to the model failed: 401 Unauthorized");
 
-    await conversations.addMessage("c1", asked("u3", "Try again."));
+    await conversations.addMessage("c1", userMessage("Try again."));
     await turns.run("c1");
 
     expect(raised(core)).toEqual([]);
@@ -928,7 +936,7 @@ describe("a turn on the deployment's key, or on none", () => {
     await turns.run("c1");
     expect(raised(core)).toEqual([`${UNREAD}. ${refusal}`]);
 
-    await conversations.addMessage("c1", asked("u3", "Try again."));
+    await conversations.addMessage("c1", userMessage("Try again."));
     await turns.run("c1");
     expect(raised(core)).toEqual([`${UNREAD}. The connection was lost, and the key may be wrong.`]);
 
@@ -957,7 +965,7 @@ describe("a turn on the deployment's key, or on none", () => {
 describe("a file that the provider refuses", () => {
   const REFUSED = "assistant_attachment_refused";
   const attachment = (name: string, mediaType: string): Part => ({ type: "attachment", name, media_type: mediaType });
-  const withFiles: Message = { id: "u3", role: "user", parts: [{ type: "text", text: "Read these." }, attachment("report.pdf", "application/pdf"), attachment("plot.png", "image/png")], created: CREATED };
+  const withFiles: Omit<Message, "id"> = { role: "user", parts: [{ type: "text", text: "Read these." }, attachment("report.pdf", "application/pdf"), attachment("plot.png", "image/png")], created: CREATED };
 
   // A reply of pi's fake provider that first asks the page's fetch, as pi's
   // APIs ask it for each call, and so meets the answer of the status given.
@@ -979,28 +987,37 @@ describe("a file that the provider refuses", () => {
     });
   }
 
+  // The id of the last message of c1, which the conversations minted.
+  function lastId(conversations: Conversations): string {
+    const id = conversations.get("c1")?.messages.at(-1)?.id;
+    if (id === undefined) throw new Error("The conversation c1 holds no message.");
+    return id;
+  }
+
   // The copies of the PDF and of the image that the memory keeps.
   const report = new Blob(["%PDF-"]);
   const plot = new Blob([new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10])]);
 
-  // The turns of a board whose conversation c1 ends on the user's message u3,
-  // which holds a PDF and an image that the memory keeps.
+  // The turns of a board whose conversation c1 ends on the user's message
+  // withFiles.
+  // That message holds a PDF and an image that the memory keeps.
+  // The function also gives the id of that message, under the key u3.
   async function attached(replies: FauxResponseStep[], compaction?: OpenOptions["compaction"]) {
     const open = await opened({ replies, ...(compaction === undefined ? {} : { compaction }) });
     await open.conversations.addMessage("c1", withFiles, { files: [{ blob: report }, { blob: plot }] });
-    return open;
+    return { ...open, u3: lastId(open.conversations) };
   }
 
   test("raises assistant_attachment_refused in place of assistant_call_failed, and drops the files' content, which the state still names", async () => {
     statuses(400);
-    const { core, turns, conversations } = await attached([refusal(400)]);
+    const { core, turns, conversations, u3 } = await attached([refusal(400)]);
 
     await turns.run("c1");
 
     const why = 'The provider refused the files "report.pdf" and "plot.png", so the conversation goes on without them: 400 Could not process the file';
     expect(raised(core, REFUSED)).toEqual([why]);
     expect(raised(core)).toEqual([]);
-    expect(conversations.kept("c1", "u3")).toEqual({ files: [{ refused: true }, { refused: true }], failure: why });
+    expect(conversations.kept("c1", u3)).toEqual({ files: [{ refused: true }, { refused: true }], failure: why });
     expect(inState(core, "c1")?.messages.at(-1)?.parts).toEqual(withFiles.parts);
   });
 
@@ -1008,31 +1025,32 @@ describe("a file that the provider refuses", () => {
     statuses(200, 413);
     const { core, turns, conversations } = await attached([answered(200, fauxAssistantMessage("Read.")), refusal(413)]);
     await turns.run("c1");
-    const later: Message = { id: "u4", role: "user", parts: [attachment("big.png", "image/png")], created: CREATED };
+    const later: Omit<Message, "id"> = { role: "user", parts: [attachment("big.png", "image/png")], created: CREATED };
     await conversations.addMessage("c1", later, { files: [{ blob: plot }] });
+    const u4 = lastId(conversations);
 
     await turns.run("c1");
 
     expect(raised(core, REFUSED)).toEqual(['The provider refused the file "big.png", so the conversation goes on without it: 413 Could not process the file']);
-    expect(conversations.kept("c1", "u4")?.files).toEqual([{ refused: true }]);
+    expect(conversations.kept("c1", u4)?.files).toEqual([{ refused: true }]);
   });
 
   test("marks each file of a call that succeeds as taken, so that a later failure names none of them", async () => {
     statuses(200, 400);
-    const { core, turns, conversations } = await attached([answered(200, fauxAssistantMessage("Read.")), refusal(400)]);
+    const { core, turns, conversations, u3 } = await attached([answered(200, fauxAssistantMessage("Read.")), refusal(400)]);
 
     await turns.run("c1");
-    expect(conversations.kept("c1", "u3")?.files).toEqual([
+    expect(conversations.kept("c1", u3)?.files).toEqual([
       { blob: report, taken: true },
       { blob: plot, taken: true },
     ]);
 
-    await conversations.addMessage("c1", asked("u4", "Again."));
+    await conversations.addMessage("c1", userMessage("Again."));
     await turns.run("c1");
 
     expect(raised(core, REFUSED)).toEqual([]);
     expect(raised(core)).toEqual(["The assistant's call to the model failed: 400 Could not process the file"]);
-    expect(conversations.kept("c1", "u3")?.files).toEqual([
+    expect(conversations.kept("c1", u3)?.files).toEqual([
       { blob: report, taken: true },
       { blob: plot, taken: true },
     ]);
@@ -1046,7 +1064,7 @@ describe("a file that the provider refuses", () => {
     await turns.run("c2");
     expect(raised(core, REFUSED)).toHaveLength(1);
 
-    await conversations.addMessage("c1", asked("u4", "Go on without them."));
+    await conversations.addMessage("c1", userMessage("Go on without them."));
     await turns.run("c1");
 
     expect(raised(core, REFUSED)).toEqual([]);
@@ -1054,30 +1072,30 @@ describe("a file that the provider refuses", () => {
 
   test("counts the new files of a call that outgrew the window as refused, where no summary could go in", async () => {
     statuses(400);
-    const { core, turns, conversations } = await attached([answered(400, fauxAssistantMessage([], { stopReason: "error", errorMessage: OVERFLOW }))]);
+    const { core, turns, conversations, u3 } = await attached([answered(400, fauxAssistantMessage([], { stopReason: "error", errorMessage: OVERFLOW }))]);
 
     await turns.run("c1");
 
     expect(raised(core, REFUSED)).toEqual([`The provider refused the files "report.pdf" and "plot.png", so the conversation goes on without them: ${OVERFLOW}`]);
     expect(raised(core)).toEqual([]);
-    expect(conversations.kept("c1", "u3")?.files).toEqual([{ refused: true }, { refused: true }]);
+    expect(conversations.kept("c1", u3)?.files).toEqual([{ refused: true }, { refused: true }]);
   });
 
   test("counts the new files as refused where the call outgrows the window again once a summary went in", async () => {
     statuses(400, 400);
     const overflow = (): FauxResponseStep => answered(400, fauxAssistantMessage([], { stopReason: "error", errorMessage: OVERFLOW }));
-    const { core, turns, conversations } = await attached([overflow(), overflow()], { beforeCall: () => Promise.resolve(), compact: () => Promise.resolve(true) });
+    const { core, turns, conversations, u3 } = await attached([overflow(), overflow()], { beforeCall: () => Promise.resolve(), compact: () => Promise.resolve(true) });
 
     await turns.run("c1");
 
     expect(raised(core, REFUSED)).toHaveLength(1);
     expect(raised(core)).toEqual([]);
-    expect(conversations.kept("c1", "u3")?.files).toEqual([{ refused: true }, { refused: true }]);
+    expect(conversations.kept("c1", u3)?.files).toEqual([{ refused: true }, { refused: true }]);
   });
 
   test("tries a call that outgrew the window once more once a summary went in, before it counts any file as refused", async () => {
     statuses(400, 200);
-    const { core, turns, conversations } = await attached(
+    const { core, turns, conversations, u3 } = await attached(
       [answered(400, fauxAssistantMessage([], { stopReason: "error", errorMessage: OVERFLOW })), answered(200, fauxAssistantMessage("Read."))],
       { beforeCall: () => Promise.resolve(), compact: () => Promise.resolve(true) },
     );
@@ -1085,7 +1103,7 @@ describe("a file that the provider refuses", () => {
     await turns.run("c1");
 
     expect(raised(core, REFUSED)).toEqual([]);
-    expect(conversations.kept("c1", "u3")?.files).toEqual([
+    expect(conversations.kept("c1", u3)?.files).toEqual([
       { blob: report, taken: true },
       { blob: plot, taken: true },
     ]);
@@ -1093,12 +1111,12 @@ describe("a file that the provider refuses", () => {
 
   test("counts as a failed call where the provider refused the request for another reason, or where the call carried no new file", async () => {
     statuses(500);
-    const { core, turns, conversations } = await attached([answered(500, fauxAssistantMessage("", { stopReason: "error", errorMessage: "500 Overloaded" }))]);
+    const { core, turns, conversations, u3 } = await attached([answered(500, fauxAssistantMessage("", { stopReason: "error", errorMessage: "500 Overloaded" }))]);
 
     await turns.run("c1");
 
     expect(raised(core, REFUSED)).toEqual([]);
     expect(raised(core)).toEqual(["The assistant's call to the model failed: 500 Overloaded"]);
-    expect(conversations.kept("c1", "u3")?.files).toEqual([{ blob: report }, { blob: plot }]);
+    expect(conversations.kept("c1", u3)?.files).toEqual([{ blob: report }, { blob: plot }]);
   });
 });

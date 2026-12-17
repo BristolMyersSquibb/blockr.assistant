@@ -1,11 +1,13 @@
 // Sending the user's message, which starts a turn
 // (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.4.4#the-message-field-and-a-turn):
-// 1. Where no conversation is open, the chat adds one with an id that it
-//    mints, through the command add_conversation, and opens it. The
-//    conversation is titled "New conversation" until a model call titles it
-//    or the user renames it, and starts on the picks of the model and of the
-//    thinking level that the chat gives, which the footer shows while no
-//    conversation is open
+// 1. If no conversation is open, the chat adds one through the command
+//    add_conversation, under an id that the plugin's conversations mint, and
+//    opens it.
+//    The conversation is titled "New conversation" until a model call titles it
+//    or the user renames it.
+//    It starts on the picks of the model and of the thinking level that the
+//    chat gives.
+//    The footer shows these picks while no conversation is open
 //    (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.4.4#the-model).
 // 2. The chat adds the user's message to the conversation, through the
 //    command add_message. The message holds the text that the user
@@ -27,7 +29,7 @@
 
 import type { Assistant } from "../assistant/index.ts";
 import type { KeptFile, Picks } from "../conversations/index.ts";
-import { NEW_CONVERSATION, newId } from "../state/index.ts";
+import { NEW_CONVERSATION } from "../state/index.ts";
 import type { ConversationId, Part } from "../state/index.ts";
 
 // A file that the user attached to the message: its name, its media type and
@@ -63,8 +65,7 @@ export async function sendMessage(
   const { conversations, turns } = assistant;
   let conversation = open;
   if (conversation === undefined) {
-    conversation = newId();
-    await conversations.addConversation(conversation, NEW_CONVERSATION, picks);
+    conversation = await conversations.addConversation(NEW_CONVERSATION, picks);
     opened(conversation);
   }
   const parts: Part[] = [
@@ -72,7 +73,7 @@ export async function sendMessage(
     ...(skill === undefined ? [] : [{ type: "skill" as const, name: skill.name, text: skill.text }]),
     ...files.map((file) => ({ type: "attachment" as const, name: file.name, media_type: file.mediaType })),
   ];
-  const message = { id: newId(), role: "user" as const, parts, created: new Date().toISOString() };
+  const message = { role: "user" as const, parts, created: new Date().toISOString() };
   await conversations.addMessage(conversation, message, files.length === 0 ? undefined : { files: files.map((file) => file.kept) });
   // The turn writes what it does to the conversation and raises what fails,
   // so the chat waits for nothing of it. It rejects only at once, where

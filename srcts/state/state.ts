@@ -59,13 +59,6 @@ export function at(...segments: string[]): string {
 // (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.4.3#commands).
 export const NEW_CONVERSATION = "New conversation";
 
-// A new id for a message or a conversation: 128 random bits, as hex.
-// They come from crypto.getRandomValues(), which a page has over plain HTTP
-// too, where it lacks crypto.randomUUID().
-export function newId(): string {
-  return Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, "0")).join("");
-}
-
 // The thinking levels, in pi's order, from none to the most.
 export const THINKING_LEVELS: readonly ThinkingLevel[] = ["off", "minimal", "low", "medium", "high", "xhigh", "max"];
 
@@ -112,7 +105,7 @@ export function joinText(message: Message): string {
 }
 
 // Whether a message is a note of what others changed in the board.
-export function isNote(message: Message): boolean {
+export function isNote(message: Omit<Message, "id">): boolean {
   return message.role === "user" && message.parts.length > 0 && message.parts.every((part) => part.type === "changes");
 }
 

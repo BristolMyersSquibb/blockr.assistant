@@ -380,9 +380,6 @@ function at(...segments) {
   return ["plugins", PACKAGE, CLASS, ...segments].map((segment) => `/${segment.replaceAll("~", "~0").replaceAll("/", "~1")}`).join("");
 }
 var NEW_CONVERSATION = "New conversation";
-function newId() {
-  return Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, "0")).join("");
-}
 var THINKING_LEVELS = ["off", "minimal", "low", "medium", "high", "xhigh", "max"];
 function newConversation(title2, model2, thinkingLevel2) {
   const conversation2 = { title: title2, updated: (/* @__PURE__ */ new Date()).toISOString(), messages: [], usage: { input: 0, output: 0, last: 0 }, model: model2 };
@@ -575,18 +572,19 @@ async function scaledDown(file) {
 }
 
 // srcts/turns/lock.ts
-var NAME = `blockr.assistant-turn-${newId()}`;
+var drawn;
 function pageLocks() {
   return globalThis.navigator?.locks ?? void 0;
 }
 function holdLock(locks) {
   if (locks === void 0) return Promise.resolve(nothing);
+  const name = drawn ??= `blockr.assistant-turn-${crypto.randomUUID()}`;
   return new Promise((resolve) => {
     let release = nothing;
     const held = new Promise((done) => {
       release = done;
     });
-    locks.request(NAME, () => {
+    locks.request(name, () => {
       resolve(release);
       return held;
     }).catch(() => {
@@ -1638,7 +1636,7 @@ function createCompaction(core, signal, options) {
       }
       const covered = past?.text ?? earlier ?? "No prior history.";
       const text3 = start?.text === void 0 ? covered : mergedSummary(covered, start.text);
-      const summary2 = { id: newId(), role: "summary", parts: [{ type: "text", text: text3 }], created: (/* @__PURE__ */ new Date()).toISOString() };
+      const summary2 = { role: "summary", parts: [{ type: "text", text: text3 }], created: (/* @__PURE__ */ new Date()).toISOString() };
       await conversations.compactConversation(conversation2, summary2, kept.id);
       withdraw(conversation2);
       return true;
@@ -1813,6 +1811,10 @@ function createConversations(core, signal) {
     const held = findConversation(core.store.board(), conversation2);
     return held === void 0 ? void 0 : withOlder(conversation2, held);
   }
+  function withId(conversation2, message2) {
+    const held = get(conversation2);
+    return { ...message2, id: core.mintId((id) => held !== void 0 && holdsMessage(held, id)) };
+  }
   function keep2(conversation2, message2, kept) {
     const held = keptOf.get(conversation2) ?? /* @__PURE__ */ new Map();
     held.set(message2, { ...held.get(message2), ...kept });
@@ -1849,14 +1851,16 @@ function createConversations(core, signal) {
       }
       keep2(conversation2, message2, kept);
     },
-    async addConversation(id, title2, { model: model2, thinkingLevel: thinkingLevel2 } = { model: null }) {
-      if (await capped !== 0) {
+    async addConversation(title2, { model: model2, thinkingLevel: thinkingLevel2 } = { model: null }) {
+      const read = await capped;
+      const id = core.mintId((conversation2) => get(conversation2) !== void 0);
+      if (read !== 0) {
         await run("add_conversation", { id, title: title2, model: model2, ...thinkingLevel2 === void 0 ? {} : { thinking_level: thinkingLevel2 } });
-        return;
+        return id;
       }
-      if (memory.has(id)) throw new Error(`The plugin's memory holds a conversation "${id}" already.`);
       memory.set(id, newConversation(title2, model2, thinkingLevel2));
       changed();
+      return id;
     },
     async renameConversation(conversation2, title2) {
       if (await capped !== 0) {
@@ -1874,8 +1878,9 @@ function createConversations(core, signal) {
       keptOf.delete(conversation2);
       changed();
     },
-    async addMessage(conversation2, message2, kept) {
+    async addMessage(conversation2, newMessage, kept) {
       const read = await capped;
+      const message2 = withId(conversation2, newMessage);
       if (kept !== void 0) keep2(conversation2, message2.id, kept);
       try {
         if (read !== 0) {
@@ -1884,20 +1889,16 @@ function createConversations(core, signal) {
           keepCut(conversation2, before);
           await done;
         } else {
-          change(conversation2, (held) => {
-            if (holdsMessage(held, message2.id)) {
-              throw new Error(`The conversation "${conversation2}" holds a message "${message2.id}" already.`);
-            }
-            return { ...held, messages: [...held.messages, message2], updated: message2.created };
-          });
+          change(conversation2, (held) => ({ ...held, messages: [...held.messages, message2], updated: message2.created }));
         }
       } catch (error) {
         if (kept !== void 0) unkeep(conversation2, message2.id);
         throw error;
       }
     },
-    async compactConversation(conversation2, summary2, from) {
+    async compactConversation(conversation2, newSummary, from) {
       const read = await capped;
+      const summary2 = withId(conversation2, newSummary);
       const held = findConversation(core.store.board(), conversation2);
       if (read === 0) {
         change(conversation2, (inMemory) => ({ ...inMemory, messages: compacted(inMemory.messages, summary2, from, conversation2) }));
@@ -1942,12 +1943,9 @@ function createConversations(core, signal) {
   };
 }
 function compacted(messages, summary2, from, conversation2) {
-  if (!canCompact(messages, summary2, from)) {
-    throw new Error(
-      `The conversation "${conversation2}" holds no message "${from}" for the summary to go before, or holds a message "${summary2.id}" from it on.`
-    );
-  }
-  return [summary2, ...messages.slice(messages.findIndex((message2) => message2.id === from))];
+  const at2 = messages.findIndex((message2) => message2.id === from);
+  if (at2 === -1) throw new Error(`The conversation "${conversation2}" holds no message "${from}" for the summary to go before.`);
+  return [summary2, ...messages.slice(at2)];
 }
 
 // srcts/deployment/deployment.ts
@@ -2422,7 +2420,7 @@ function convertReply(reply) {
   if (parts.length === 0) return void 0;
   const reasoning = reasoningOf(reply);
   return {
-    message: { id: newId(), role: "assistant", parts, created: new Date(reply.timestamp).toISOString() },
+    message: { role: "assistant", parts, created: new Date(reply.timestamp).toISOString() },
     kept: { ...reasoning.length > 0 ? { reasoning } : {}, ...FINISHED.has(reply.stopReason) ? { reply } : {} }
   };
 }
@@ -2447,7 +2445,7 @@ function resultsOf(calls, answered) {
   }));
   const images = Object.fromEntries(answers.filter(([, answer]) => answer.images.length > 0).map(([call, answer]) => [call.id, answer.images]));
   return {
-    message: { id: newId(), role: "tool", parts, created: (/* @__PURE__ */ new Date()).toISOString() },
+    message: { role: "tool", parts, created: (/* @__PURE__ */ new Date()).toISOString() },
     kept: Object.keys(images).length > 0 ? { images } : {}
   };
 }
@@ -4289,7 +4287,7 @@ function createNotes(core, signal, options) {
       const lines = noteLines(held, board);
       if (lines.length === 0) return void 0;
       const text3 = [preamble_default.trim(), cutText(["## Changes", ...lines].join("\n"), max, HINT2)].join("\n\n");
-      return { id: newId(), role: "user", parts: [{ type: "changes", text: text3 }], created: (/* @__PURE__ */ new Date()).toISOString() };
+      return { role: "user", parts: [{ type: "changes", text: text3 }], created: (/* @__PURE__ */ new Date()).toISOString() };
     },
     changed: (conversation2) => taken2.get(conversation2) ?? [],
     asUser(fn) {
@@ -5270,14 +5268,16 @@ import { useCallback as useCallback2, useMemo as useMemo6, useRef as useRef2, us
 import { asError as asError2, own as own15 } from "@blockr/core/util";
 
 // srcts/chat/attach.ts
+var staged = 0;
 function attachmentAdapter() {
   return {
     accept: ACCEPT,
     add({ file }) {
       const mediaType = mediaTypeOf(file);
       if (mediaType === void 0) return Promise.reject(new Error(`The chat takes no file "${file.name}".`));
+      staged += 1;
       const pending = {
-        id: newId(),
+        id: String(staged),
         type: kindOf(mediaType) === "image" ? "image" : "document",
         name: file.name,
         contentType: mediaType,
@@ -5389,14 +5389,14 @@ import { jsx as jsx2, jsxs as jsxs2 } from "react/jsx-runtime";
 function StagedFiles() {
   const { useAui, useAuiState } = libraries();
   const aui = useAui();
-  const staged = useAuiState(({ composer }) => composer.attachments);
-  if (staged.length === 0) return null;
+  const staged2 = useAuiState(({ composer }) => composer.attachments);
+  if (staged2.length === 0) return null;
   return /* @__PURE__ */ jsx2(
     TagGroup,
     {
       "aria-label": "Files to send",
       className: "blockr-assistant-staged",
-      items: staged,
+      items: staged2,
       onRemove: (keys2) => {
         for (const key of keys2) void aui.composer.attachment({ id: String(key) }).remove();
       },
@@ -6461,8 +6461,7 @@ async function sendMessage(assistant, open2, text3, files, picks, opened2, skill
   const { conversations, turns } = assistant;
   let conversation2 = open2;
   if (conversation2 === void 0) {
-    conversation2 = newId();
-    await conversations.addConversation(conversation2, NEW_CONVERSATION, picks);
+    conversation2 = await conversations.addConversation(NEW_CONVERSATION, picks);
     opened2(conversation2);
   }
   const parts = [
@@ -6470,7 +6469,7 @@ async function sendMessage(assistant, open2, text3, files, picks, opened2, skill
     ...skill === void 0 ? [] : [{ type: "skill", name: skill.name, text: skill.text }],
     ...files.map((file) => ({ type: "attachment", name: file.name, media_type: file.mediaType }))
   ];
-  const message2 = { id: newId(), role: "user", parts, created: (/* @__PURE__ */ new Date()).toISOString() };
+  const message2 = { role: "user", parts, created: (/* @__PURE__ */ new Date()).toISOString() };
   await conversations.addMessage(conversation2, message2, files.length === 0 ? void 0 : { files: files.map((file) => file.kept) });
   void turns.run(conversation2).catch(() => void 0);
 }
@@ -7355,12 +7354,12 @@ function open(assistant) {
   return assistant?.signal.aborted === false ? assistant : void 0;
 }
 var keys = /* @__PURE__ */ new WeakMap();
-var drawn = 0;
+var drawn2 = 0;
 function assistantKey(assistant) {
   let key = keys.get(assistant);
   if (key === void 0) {
-    drawn += 1;
-    key = String(drawn);
+    drawn2 += 1;
+    key = String(drawn2);
     keys.set(assistant, key);
   }
   return key;
