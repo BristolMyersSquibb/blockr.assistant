@@ -66,7 +66,7 @@
 import type { Block, Board, CoreApi, Delta, Json, Link, Origin, Stack } from "@blockr/core";
 import { jsonEqual, listing, own } from "@blockr/core/util";
 import { idForModel } from "../ids/index.ts";
-import { assistantClassId, newId } from "../state/index.ts";
+import { assistantClassId } from "../state/index.ts";
 import type { ConversationId, Message } from "../state/index.ts";
 import { cutText, readToolCap } from "../tools/index.ts";
 import preamble from "./preamble.md" with { type: "text" };
@@ -78,7 +78,8 @@ export interface Notes {
   // at the conversation's first call. The board as it is then becomes the
   // conversation's copy. It rejects where
   // assistant_board_section_max_chars holds a value that it does not take.
-  take(conversation: ConversationId): Promise<Message | undefined>;
+  // The note lacks its id, which the conversations mint as they add it.
+  take(conversation: ConversationId): Promise<Omit<Message, "id"> | undefined>;
   // The blocks that the store's deltas touched since the conversation's
   // previous call, as the conversation's last take() found them for the call
   // that goes out, in the order in which a change first touched them: those
@@ -209,7 +210,7 @@ export function createNotes(core: Core, signal: AbortSignal, options: NotesOptio
       const lines = noteLines(held, board);
       if (lines.length === 0) return undefined;
       const text = [preamble.trim(), cutText(["## Changes", ...lines].join("\n"), max, HINT)].join("\n\n");
-      return { id: newId(), role: "user", parts: [{ type: "changes", text }], created: new Date().toISOString() };
+      return { role: "user", parts: [{ type: "changes", text }], created: new Date().toISOString() };
     },
 
     changed: (conversation) => taken.get(conversation) ?? [],

@@ -91,12 +91,12 @@ async function edit(core: CoreApi, command: string, args: Json, origin: Origin =
 }
 
 // The text of the note, or undefined for none.
-function textOf(note: Message | undefined): string | undefined {
+function textOf(note: Omit<Message, "id"> | undefined): string | undefined {
   return note?.parts.map((part) => (part.type === "changes" ? part.text : "")).join("");
 }
 
 // The lines of the note's list.
-function linesOf(note: Message | undefined): string[] {
+function linesOf(note: Omit<Message, "id"> | undefined): string[] {
   return (textOf(note) ?? "").split("\n").filter((line) => line.startsWith("- "));
 }
 
@@ -303,7 +303,7 @@ describe("the note of what others changed in the board", () => {
 
     expect(note?.role).toBe("user");
     expect(note?.parts.map((part) => part.type)).toEqual(["changes"]);
-    expect(note !== undefined && isNote(note)).toBe(true);
+    expect(note !== undefined && isNote({ ...note, id: "note" })).toBe(true);
     expect(textOf(note)).toMatch(/^This message comes from the app, not from the user\.\n/);
   });
 

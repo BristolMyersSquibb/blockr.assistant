@@ -26,6 +26,14 @@
 // Each waits for the opening, and fails where the opening fails, as where
 // chat_save_turns holds a value that the cap does not take.
 //
+// The functions that add a conversation or a message mint its id through
+// core's mintId(), in the shape that the blockr option rand_id names, as core's
+// commands mint the ids of blocks
+// (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.1#ids).
+// A new conversation's id is one that no conversation holds, and a new
+// message's id is one that no message of its conversation holds, in the state
+// or in the memory.
+//
 // The memory also keeps, by message, what the state leaves out of it
 // (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.4.3#files-and-images):
 // - A reply's reasoning, as text, which the chat shows, and the reply as the
@@ -117,14 +125,19 @@ export interface Conversations {
   // what it kept of the message before.
   keep(conversation: ConversationId, message: MessageId, kept: Kept): void;
   // Each of these changes a conversation as the command of its name does.
+  // The conversation that addConversation() adds, the message that
+  // addMessage() adds and the summary of compactConversation() take an id that
+  // these functions mint, and addConversation() resolves with the
+  // conversation's id.
   // A message that addMessage() adds takes with it what the memory keeps of
-  // it, where it is given. A call that gives addUsage() no total leaves the
-  // conversation's last as it was.
-  addConversation(id: ConversationId, title: string, picks?: Picks): Promise<void>;
+  // it, where it is given.
+  // A call that gives addUsage() no total leaves the conversation's last as it
+  // was.
+  addConversation(title: string, picks?: Picks): Promise<ConversationId>;
   renameConversation(conversation: ConversationId, title: string): Promise<void>;
   removeConversation(conversation: ConversationId): Promise<void>;
-  addMessage(conversation: ConversationId, message: Message, kept?: Kept): Promise<void>;
-  compactConversation(conversation: ConversationId, summary: Message, from: MessageId): Promise<void>;
+  addMessage(conversation: ConversationId, message: Omit<Message, "id">, kept?: Kept): Promise<void>;
+  compactConversation(conversation: ConversationId, summary: Omit<Message, "id">, from: MessageId): Promise<void>;
   addUsage(conversation: ConversationId, input: number, output: number, total?: number): Promise<void>;
   setModel(conversation: ConversationId, model: string | null): Promise<void>;
   setThinkingLevel(conversation: ConversationId, level: ThinkingLevel | null): Promise<void>;
@@ -265,6 +278,13 @@ export function createConversations(core: CoreApi, signal: AbortSignal): Convers
     return held === undefined ? undefined : withOlder(conversation, held);
   }
 
+  // The message with a new id, which no message of the conversation holds, in
+  // the state or in the memory.
+  function withId(conversation: ConversationId, message: Omit<Message, "id">): Message {
+    const held = get(conversation);
+    return { ...message, id: core.mintId((id) => held !== undefined && holdsMessage(held, id)) };
+  }
+
   function keep(conversation: ConversationId, message: MessageId, kept: Kept): void {
     const held = keptOf.get(conversation) ?? new Map<MessageId, Kept>();
     held.set(message, { ...held.get(message), ...kept });
@@ -316,14 +336,16 @@ export function createConversations(core: CoreApi, signal: AbortSignal): Convers
       keep(conversation, message, kept);
     },
 
-    async addConversation(id, title, { model, thinkingLevel } = { model: null }) {
-      if ((await capped) !== 0) {
+    async addConversation(title, { model, thinkingLevel } = { model: null }) {
+      const read = await capped;
+      const id = core.mintId((conversation) => get(conversation) !== undefined);
+      if (read !== 0) {
         await run("add_conversation", { id, title, model, ...(thinkingLevel === undefined ? {} : { thinking_level: thinkingLevel }) });
-        return;
+        return id;
       }
-      if (memory.has(id)) throw new Error(`The plugin's memory holds a conversation "${id}" already.`);
       memory.set(id, newConversation(title, model, thinkingLevel));
       changed();
+      return id;
     },
 
     async renameConversation(conversation, title) {
@@ -344,8 +366,9 @@ export function createConversations(core: CoreApi, signal: AbortSignal): Convers
       changed();
     },
 
-    async addMessage(conversation, message, kept) {
+    async addMessage(conversation, newMessage, kept) {
       const read = await capped;
+      const message = withId(conversation, newMessage);
       // What the memory keeps of the message goes in first, so that whoever
       // follows the conversations reads the message with it.
       if (kept !== undefined) keep(conversation, message.id, kept);
@@ -356,12 +379,7 @@ export function createConversations(core: CoreApi, signal: AbortSignal): Convers
           keepCut(conversation, before);
           await done;
         } else {
-          change(conversation, (held) => {
-            if (holdsMessage(held, message.id)) {
-              throw new Error(`The conversation "${conversation}" holds a message "${message.id}" already.`);
-            }
-            return { ...held, messages: [...held.messages, message], updated: message.created };
-          });
+          change(conversation, (held) => ({ ...held, messages: [...held.messages, message], updated: message.created }));
         }
       } catch (error) {
         if (kept !== undefined) unkeep(conversation, message.id);
@@ -369,8 +387,9 @@ export function createConversations(core: CoreApi, signal: AbortSignal): Convers
       }
     },
 
-    async compactConversation(conversation, summary, from) {
+    async compactConversation(conversation, newSummary, from) {
       const read = await capped;
+      const summary = withId(conversation, newSummary);
       const held = findConversation(core.store.board(), conversation);
       if (read === 0) {
         change(conversation, (inMemory) => ({ ...inMemory, messages: compacted(inMemory.messages, summary, from, conversation) }));

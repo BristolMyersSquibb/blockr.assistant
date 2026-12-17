@@ -15,7 +15,6 @@ export {
   messagesToDrop,
   NEW_CONVERSATION,
   newConversation,
-  newId,
   opensExchange,
   PACKAGE,
   THINKING_LEVELS,

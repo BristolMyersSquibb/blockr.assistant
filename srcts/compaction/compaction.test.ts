@@ -38,9 +38,16 @@ const OVERFLOW = "prompt is too long: 213462 tokens > 200000 maximum";
 // keeps about 10,000.
 const WINDOW = 40_000;
 
-// A message whose text holds the tokens given, 3,000 unless given.
+// A message that the conversations add, which takes the id that they mint,
+// whose text starts with its name and holds the tokens given, 3,000 unless
+// given.
+function newMessage(name: string, role: Role, tokens = 3_000): Omit<Message, "id"> {
+  return { role, parts: [{ type: "text", text: `${name} `.padEnd(tokens * 4, "x") }], created: EARLY };
+}
+
+// A message that the state holds, under its name as its id.
 function message(id: string, role: Role, tokens = 3_000): Message {
-  return { id, role, parts: [{ type: "text", text: `${id} `.padEnd(tokens * 4, "x") }], created: EARLY };
+  return { id, ...newMessage(id, role, tokens) };
 }
 
 // The results of a reply's tool calls, which hold the tokens given.
@@ -161,18 +168,26 @@ function gate() {
   return { opened, open };
 }
 
-function asked(id: string): Message {
-  return message(id, "user", 10);
+function asked(name: string): Omit<Message, "id"> {
+  return newMessage(name, "user", 10);
 }
 
 function inState(core: CoreApi, id: string): Conversation | undefined {
   return (core.store.board().plugins["blockr.assistant"]?.assistant_plugin as AssistantState).conversations[id];
 }
 
-// The ids of the conversation's messages as the test gave them, its summary
+// The names of the conversation's messages as the test gave them, its summary
 // as "summary" and each reply that a turn added as "reply".
 function shape(held: Conversation | undefined): string[] {
-  return held?.messages.map((kept) => (kept.role === "summary" ? "summary" : /^[uars]\d+$/.test(kept.id) ? kept.id : "reply")) ?? [];
+  return held?.messages.map((kept) => (kept.role === "summary" ? "summary" : (nameOf(kept) ?? "reply"))) ?? [];
+}
+
+// A message's name: its id where the state held it from the start, and
+// otherwise the first word of its text, as asked() writes it.
+function nameOf(kept: Message): string | undefined {
+  if (/^[uars]\d+$/.test(kept.id)) return kept.id;
+  const part = kept.parts[0];
+  return part?.type === "text" ? /^[uars]\d+(?= )/.exec(part.text)?.[0] : undefined;
 }
 
 function summaryOf(held: Conversation | undefined): string | undefined {

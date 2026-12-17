@@ -69,10 +69,10 @@ async function opened(blockrOptions: Readonly<Record<string, Json>>, key?: strin
 // where a test gives one, and gives the conversation as the turn left it.
 async function turned(blockrOptions: Readonly<Record<string, Json>>, key?: string) {
   const { core, assistant, sent } = await opened(blockrOptions, key);
-  await assistant.conversations.addConversation("c1", "Blocks");
-  await assistant.conversations.addMessage("c1", { id: "u1", role: "user", parts: [{ type: "text", text: "Which blocks does the board hold?" }], created: "2026-11-16T08:00:00.000Z" });
-  await assistant.turns.run("c1");
-  return { core, assistant, sent, conversation: assistant.conversations.get("c1") };
+  const added = await assistant.conversations.addConversation("Blocks");
+  await assistant.conversations.addMessage(added, { role: "user", parts: [{ type: "text", text: "Which blocks does the board hold?" }], created: "2026-11-16T08:00:00.000Z" });
+  await assistant.turns.run(added);
+  return { core, assistant, sent, conversation: assistant.conversations.get(added) };
 }
 
 function raised(core: CoreApi, code: string): string[] {
@@ -124,13 +124,15 @@ function holdsResult(item: Item | undefined): boolean {
 }
 
 // Runs a turn of a conversation whose message of the user's, the message
-// given, holds files whose content the memory keeps as given.
-async function turnedWith(blockrOptions: Readonly<Record<string, Json>>, message: Message, files: readonly KeptFile[]) {
+// given, holds files whose content the memory keeps as given, and gives the
+// ids of the conversation and of that message.
+async function turnedWith(blockrOptions: Readonly<Record<string, Json>>, message: Omit<Message, "id">, files: readonly KeptFile[]) {
   const { core, assistant } = await opened(blockrOptions);
-  await assistant.conversations.addConversation("c1", "Files");
-  await assistant.conversations.addMessage("c1", message, { files });
-  await assistant.turns.run("c1");
-  return { core, assistant };
+  const conversation = await assistant.conversations.addConversation("Files");
+  await assistant.conversations.addMessage(conversation, message, { files });
+  const asked = assistant.conversations.get(conversation)?.messages[0]?.id ?? "";
+  await assistant.turns.run(conversation);
+  return { core, assistant, conversation, asked };
 }
 
 const CREATED = "2026-11-16T08:00:00.000Z";
@@ -148,8 +150,7 @@ const LABEL_PNG = 'The user attached the file "plot.png", of the type image/png.
 const LABEL_PDF = 'The user attached the file "report.pdf", of the type application/pdf.';
 const CSV = '<file-attachment name="sales.csv" type="text/csv">\na,b\n1,2\n\n</file-attachment>';
 
-const withFiles: Message = {
-  id: "u1",
+const withFiles: Omit<Message, "id"> = {
   role: "user",
   parts: [
     { type: "text", text: "Read these." },
@@ -257,14 +258,14 @@ describe.each(APIS)("the files of a message on $api", ({ api, keyed }) => {
 
   test("reach the API in its blocks with every call: an image as an image, a PDF as a file and a text file as text", async () => {
     const copies = [copyOf(PNG), copyOf(PDF), new Blob(["a,b\n1,2\n"])] as const;
-    const { core, assistant } = await turnedWith(deployment, withFiles, copies.map((blob) => ({ blob })));
+    const { core, assistant, conversation, asked } = await turnedWith(deployment, withFiles, copies.map((blob) => ({ blob })));
 
     expect(raised(core, "assistant_call_failed")).toEqual([]);
     expect(raised(core, "assistant_attachment_refused")).toEqual([]);
     const calls = await reached("POST");
     expect(calls).toHaveLength(2);
     for (const call of calls) expect(blocksOf(sent(call.body).find((item) => item.role === "user"))).toMatchObject(FILE_BLOCKS[api] ?? []);
-    expect(assistant.conversations.kept("c1", "u1")?.files).toEqual([
+    expect(assistant.conversations.kept(conversation, asked)?.files).toEqual([
       { blob: copies[0], taken: true },
       { blob: copies[1], taken: true },
       { blob: copies[2], taken: true },
@@ -272,17 +273,17 @@ describe.each(APIS)("the files of a message on $api", ({ api, keyed }) => {
   });
 
   test("raise assistant_attachment_refused where the API refuses a file, whose refusal the page reads, and the next turn goes without it", async () => {
-    const refused: Message = { id: "u1", role: "user", parts: [{ type: "text", text: "Read this." }, { type: "attachment", name: "refused.pdf", media_type: "application/pdf" }], created: CREATED };
-    const { core, assistant } = await turnedWith(deployment, refused, [{ blob: copyOf(PDF) }]);
+    const refused: Omit<Message, "id"> = { role: "user", parts: [{ type: "text", text: "Read this." }, { type: "attachment", name: "refused.pdf", media_type: "application/pdf" }], created: CREATED };
+    const { core, assistant, conversation, asked } = await turnedWith(deployment, refused, [{ blob: copyOf(PDF) }]);
 
     const [why] = raised(core, "assistant_attachment_refused");
     expect(why).toMatch(/^The provider refused the file "refused\.pdf", so the conversation goes on without it: .*could not be processed/);
     expect(raised(core, "assistant_call_failed")).toEqual([]);
-    expect(assistant.conversations.kept("c1", "u1")).toEqual({ files: [{ refused: true }], failure: why });
+    expect(assistant.conversations.kept(conversation, asked)).toEqual({ files: [{ refused: true }], failure: why });
 
     await fetch(`${mock.origin}/__reset`, { method: "POST" });
-    await assistant.conversations.addMessage("c1", { id: "u2", role: "user", parts: [{ type: "text", text: "Go on without it." }], created: CREATED });
-    await assistant.turns.run("c1");
+    await assistant.conversations.addMessage(conversation, { role: "user", parts: [{ type: "text", text: "Go on without it." }], created: CREATED });
+    await assistant.turns.run(conversation);
 
     expect(raised(core, "assistant_attachment_refused")).toEqual([]);
     const calls = await reached("POST");

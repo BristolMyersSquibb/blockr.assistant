@@ -4,14 +4,17 @@
 // stops its tasks and fails its WebSockets
 // (https://github.com/workadventure/workadventure/pull/6740).
 // The lock is named for the tab, since a tab that waits for another tab's lock
-// is not protected, so each page draws a name of its own as the module loads.
+// is not protected.
+// Only the browser reads the name.
+// No tab can see the names that the other tabs drew, so the name holds the 122
+// random bits of crypto.randomUUID(), which no other tab draws.
+// The tab draws the name the first time that it takes the lock.
 // A page outside a secure context, as one served over plain HTTP to a host
 // other than localhost, has no Web Locks, so its turns run without one.
+// Such a page lacks crypto.randomUUID() as well, and never draws a name.
 
-import { newId } from "../state/index.ts";
-
-// The lock's name, which no other tab draws.
-const NAME = `blockr.assistant-turn-${newId()}`;
+// The lock's name, once the tab has drawn it.
+let drawn: string | undefined;
 
 // What of the browser's LockManager the lock takes.
 export type Locks = Pick<LockManager, "request">;
@@ -28,13 +31,14 @@ export function pageLocks(): Locks | undefined {
 // refuses the lock, it resolves with a function that does nothing.
 export function holdLock(locks: Locks | undefined): Promise<() => void> {
   if (locks === undefined) return Promise.resolve(nothing);
+  const name = (drawn ??= `blockr.assistant-turn-${crypto.randomUUID()}`);
   return new Promise((resolve) => {
     let release = nothing;
     const held = new Promise<void>((done) => {
       release = done;
     });
     locks
-      .request(NAME, () => {
+      .request(name, () => {
         resolve(release);
         return held;
       })

@@ -440,6 +440,10 @@ A cap of 0 keeps the conversations out of the state, and -1 keeps every message.
 The state keeps whole exchanges, and the plugin's memory keeps the messages that the cap cuts while the board stays open.
 Under a cap of 0, the conversations change only the plugin's memory, and do not run the commands that write a conversation.
 
+The conversations mint the id of each conversation and each message that they add through core's `mintId()`, in the shape that the blockr option `rand_id` names, as core's commands mint the ids of blocks.
+A new conversation's id is one that no conversation holds.
+A new message's id is one that no message of its conversation holds, in the state or in the memory.
+
 The plugin's memory keeps by message what the state leaves out:
 
 - A reply's reasoning, and the reply as pi wrote it, which the loop sends back to the model.
@@ -580,7 +584,7 @@ The app sends its calls to a mock of OpenAI's Responses API, and each test sends
 ## The modules
 
 Each module below has its entry point, the data that it holds, the modules that it calls and its tests.
-The lists of calls leave out the state's types and helpers, such as `newId()` and `assistantClassId()`, which nearly every module uses.
+The lists of calls leave out the state's types and helpers, such as `assistantClassId()`, which nearly every module uses.
 
 ### The plugin class
 

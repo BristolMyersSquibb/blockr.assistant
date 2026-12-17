@@ -58,6 +58,12 @@ function turnWith(
   faux.setResponses(replies);
   const messages: Message[] = [asked];
   const kept = new Map<string, Kept>();
+  // Adds a message as the conversations add it, under an id of its own.
+  const add = (message: Omit<Message, "id">, keptOf: Kept): void => {
+    const id = `m${String(messages.length + 1)}`;
+    messages.push({ ...message, id });
+    kept.set(id, keptOf);
+  };
   const calls: Call[] = [];
   const streamed: Streamed[] = [];
   const returned: [string, Answered][] = [];
@@ -83,18 +89,14 @@ function turnWith(
       },
       called(call) {
         calls.push(call);
-        if (call.reply !== undefined) {
-          messages.push(call.reply.message);
-          kept.set(call.reply.message.id, call.reply.kept);
-        }
+        if (call.reply !== undefined) add(call.reply.message, call.reply.kept);
         return Promise.resolve();
       },
       returned(id, result) {
         returned.push([id, result]);
       },
       results(message, keptOf) {
-        messages.push(message);
-        kept.set(message.id, keptOf);
+        add(message, keptOf);
         return Promise.resolve();
       },
     },

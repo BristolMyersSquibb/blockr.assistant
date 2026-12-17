@@ -85,7 +85,7 @@ import type {
 import { encodedFile, kindOf } from "../attachments/index.ts";
 import type { Encoded } from "../attachments/index.ts";
 import type { Kept, KeptFile, KeptImage } from "../conversations/index.ts";
-import { isNote, joinText, newId } from "../state/index.ts";
+import { isNote, joinText } from "../state/index.ts";
 import type { AttachmentPart, Message, MessageId, Part, SkillPart, ToolCallPart, ToolResultPart } from "../state/index.ts";
 import type { Tool } from "../tools/index.ts";
 
@@ -371,12 +371,13 @@ function toolResult(call: ToolCallPart, content: (TextContent | ImageContent)[],
 // A reply that pi wrote, in the state's shape, with what the memory keeps of
 // it, or undefined where it holds no text and no tool call, as a reply that
 // streamed nothing before the user stopped it or its call failed.
-export function convertReply(reply: AssistantMessage): { readonly message: Message; readonly kept: Kept } | undefined {
+// The reply lacks its id, which the conversations mint as they add it.
+export function convertReply(reply: AssistantMessage): { readonly message: Omit<Message, "id">; readonly kept: Kept } | undefined {
   const parts = partsOf(reply);
   if (parts.length === 0) return undefined;
   const reasoning = reasoningOf(reply);
   return {
-    message: { id: newId(), role: "assistant", parts, created: new Date(reply.timestamp).toISOString() },
+    message: { role: "assistant", parts, created: new Date(reply.timestamp).toISOString() },
     kept: { ...(reasoning.length > 0 ? { reasoning } : {}), ...(FINISHED.has(reply.stopReason) ? { reply } : {}) },
   };
 }
@@ -399,10 +400,11 @@ export function reasoningOf(reply: AssistantMessage): string[] {
 
 // The results of a reply's tool calls, as one message of the role tool, in the
 // order of the calls, with the images that the memory keeps.
+// The message lacks its id, which the conversations mint as they add it.
 export function resultsOf(
   calls: readonly ToolCallPart[],
   answered: (call: ToolCallPart) => Answered,
-): { readonly message: Message; readonly kept: Kept } {
+): { readonly message: Omit<Message, "id">; readonly kept: Kept } {
   const answers = calls.map((call) => [call, answered(call)] as const);
   const parts = answers.map(([call, answer]): ToolResultPart => ({
     type: "tool_result",
@@ -413,7 +415,7 @@ export function resultsOf(
   }));
   const images = Object.fromEntries(answers.filter(([, answer]) => answer.images.length > 0).map(([call, answer]) => [call.id, answer.images]));
   return {
-    message: { id: newId(), role: "tool", parts, created: new Date().toISOString() },
+    message: { role: "tool", parts, created: new Date().toISOString() },
     kept: Object.keys(images).length > 0 ? { images } : {},
   };
 }

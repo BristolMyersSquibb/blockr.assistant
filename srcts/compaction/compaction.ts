@@ -52,7 +52,6 @@ import type { Conversations } from "../conversations/index.ts";
 import type { ModelReply } from "../loop/index.ts";
 import { heldError } from "../notifications/index.ts";
 import type { HeldError } from "../notifications/index.ts";
-import { newId } from "../state/index.ts";
 import type { ConversationId, Message } from "../state/index.ts";
 import { prepareCall } from "../turns/index.ts";
 import type { CallOptions, PreparedCall } from "../turns/index.ts";
@@ -177,7 +176,7 @@ export function createCompaction(core: CoreApi, signal: AbortSignal, options: Co
       }
       const covered = past?.text ?? earlier ?? "No prior history.";
       const text = start?.text === undefined ? covered : mergedSummary(covered, start.text);
-      const summary: Message = { id: newId(), role: "summary", parts: [{ type: "text", text }], created: new Date().toISOString() };
+      const summary: Omit<Message, "id"> = { role: "summary", parts: [{ type: "text", text }], created: new Date().toISOString() };
       await conversations.compactConversation(conversation, summary, kept.id);
       withdraw(conversation);
       return true;

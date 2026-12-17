@@ -208,7 +208,8 @@ export interface Handlers {
   returned(id: string, result: Answered): void;
   // The results of a reply's tool calls, as one message of the role tool, with
   // what the memory keeps of it.
-  results(message: Message, kept: Kept): Promise<void>;
+  // The message lacks its id, which the conversations mint as they add it.
+  results(message: Omit<Message, "id">, kept: Kept): Promise<void>;
 }
 
 // A reply as it streams: its text and its tool calls so far, in the state's
@@ -219,9 +220,9 @@ export interface Streamed {
 }
 
 export interface Call {
-  // The reply, where it holds text or a tool call, with what the memory keeps
-  // of it.
-  readonly reply?: { readonly message: Message; readonly kept: Kept };
+  // The reply, where it holds text or a tool call, without its id, which the
+  // conversations mint as they add it, and with what the memory keeps of it.
+  readonly reply?: { readonly message: Omit<Message, "id">; readonly kept: Kept };
   // The input tokens of the call, without the cached input, its output
   // tokens, and every token of the call, the cached input included.
   readonly usage: { readonly input: number; readonly output: number; readonly total: number };
