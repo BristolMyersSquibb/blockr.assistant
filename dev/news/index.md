@@ -603,6 +603,12 @@
   the messages of the tools’ failures write an id as the package and the
   id joined by `::`, as `blockr.core::add_block`.
 
+- The assistant mints the ids of its conversations and messages through
+  core’s `mintId()`, as core mints the ids of blocks, links and stacks
+  ([\#364](https://github.com/BristolMyersSquibb/blockr.assistant/issues/364)).
+  An id takes the shape that the blockr option `rand_id` names, such as
+  `calm_heron`, in place of 32 hex digits.
+
 ## blockr.assistant 0.1.0.9000
 
 - The assistant works with ellmer 0.5.0 again. That version sends three

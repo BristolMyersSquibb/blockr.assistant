@@ -103,7 +103,7 @@ its tools and its chat (<a href="https://bristolmyerssquibb.github.io/blockr.ass
 <p><code>const</code> <strong>api</strong>: <code>1</code> =
 <code>1</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.assistant/blob/523c39dbefd5654364a0cef0192639d89d687739/srcts/modules/assistant_plugin/index.tsx#L29" class="external-link">srcts/modules/assistant_plugin/index.tsx:29</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.assistant/blob/a654ffccf468282698c9fc64f0df683473eb0b3c/srcts/modules/assistant_plugin/index.tsx#L29" class="external-link">srcts/modules/assistant_plugin/index.tsx:29</a></p>
 <p>The major version of core’s JS API that the module was built against.
 Core checks it as it loads the module.</p>
 <hr>
@@ -114,7 +114,7 @@ Core checks it as it loads the module.</p>
 <blockquote>
 <p><strong>default</strong>: <code>object</code></p>
 </blockquote>
-<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.assistant/blob/523c39dbefd5654364a0cef0192639d89d687739/srcts/modules/assistant_plugin/index.tsx#L40" class="external-link">srcts/modules/assistant_plugin/index.tsx:40</a></p>
+<p>Defined in: <a href="https://github.com/BristolMyersSquibb/blockr.assistant/blob/a654ffccf468282698c9fc64f0df683473eb0b3c/srcts/modules/assistant_plugin/index.tsx#L40" class="external-link">srcts/modules/assistant_plugin/index.tsx:40</a></p>
 <p>The plugin class without its id: its <code>ui</code>, its state, its
 commands and its start. R gives the class its version, 1. The class has
 no <code>migrate</code> until a version 2 needs one. It has no
@@ -151,7 +151,7 @@ The chat draws in React, on the one copy of React that core puts on the
 page. The function reactModule() of core’s React SDK mounts it in a root
 of its own. The build bundles its stylesheet beside the module, where
 core finds it.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.assistant/blob/523c39dbefd5654364a0cef0192639d89d687739/srcts/modules/assistant_plugin/index.tsx#L49" class="external-link">srcts/modules/assistant_plugin/index.tsx:49</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.assistant/blob/a654ffccf468282698c9fc64f0df683473eb0b3c/srcts/modules/assistant_plugin/index.tsx#L49" class="external-link">srcts/modules/assistant_plugin/index.tsx:49</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -162,18 +162,18 @@ core finds it.</td>
 <td>-</td>
 <td>The assistant’s state, its conversations. The board holds the state
 under the class’s package and id.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.assistant/blob/523c39dbefd5654364a0cef0192639d89d687739/srcts/modules/assistant_plugin/index.tsx#L54" class="external-link">srcts/modules/assistant_plugin/index.tsx:54</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.assistant/blob/a654ffccf468282698c9fc64f0df683473eb0b3c/srcts/modules/assistant_plugin/index.tsx#L54" class="external-link">srcts/modules/assistant_plugin/index.tsx:54</a></td>
 </tr>
 <tr class="odd">
 <td><code>state.schema</code></td>
 <td>
-<code>Readonly</code>&lt;<code>Record</code>&lt;<code>string</code>,
+<a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#readonlytype" class="external-link"><code>Readonly</code></a>&lt;<a href="https://www.typescriptlang.org/docs/handbook/utility-types.html#recordkeys-type" class="external-link"><code>Record</code></a>&lt;<code>string</code>,
 <code>Json</code>&gt;&gt;</td>
 <td>-</td>
 <td>The JSON Schema of the state. The build generates it from the
 state’s types, and writes it beside the module, where R reads it
 too.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.assistant/blob/523c39dbefd5654364a0cef0192639d89d687739/srcts/modules/assistant_plugin/index.tsx#L63" class="external-link">srcts/modules/assistant_plugin/index.tsx:63</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.assistant/blob/a654ffccf468282698c9fc64f0df683473eb0b3c/srcts/modules/assistant_plugin/index.tsx#L63" class="external-link">srcts/modules/assistant_plugin/index.tsx:63</a></td>
 </tr>
 <tr class="even">
 <td><code>state.default</code></td>
@@ -181,14 +181,14 @@ too.</td>
 <td>-</td>
 <td>The state that the assistant starts with on a board that opens
 without it.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.assistant/blob/523c39dbefd5654364a0cef0192639d89d687739/srcts/modules/assistant_plugin/index.tsx#L65" class="external-link">srcts/modules/assistant_plugin/index.tsx:65</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.assistant/blob/a654ffccf468282698c9fc64f0df683473eb0b3c/srcts/modules/assistant_plugin/index.tsx#L65" class="external-link">srcts/modules/assistant_plugin/index.tsx:65</a></td>
 </tr>
 <tr class="odd">
 <td><code>state.default.conversations</code></td>
 <td><code>object</code></td>
 <td><code>{}</code></td>
 <td>The conversations by their ids. The default holds none.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.assistant/blob/523c39dbefd5654364a0cef0192639d89d687739/srcts/modules/assistant_plugin/index.tsx#L70" class="external-link">srcts/modules/assistant_plugin/index.tsx:70</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.assistant/blob/a654ffccf468282698c9fc64f0df683473eb0b3c/srcts/modules/assistant_plugin/index.tsx#L70" class="external-link">srcts/modules/assistant_plugin/index.tsx:70</a></td>
 </tr>
 <tr class="even">
 <td>
@@ -200,7 +200,7 @@ without it.</td>
 <td><code>assistantCommands</code></td>
 <td>The assistant’s commands, one for each change to its state. Core
 registers them with the class, under the class’s package.</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.assistant/blob/523c39dbefd5654364a0cef0192639d89d687739/srcts/modules/assistant_plugin/index.tsx#L77" class="external-link">srcts/modules/assistant_plugin/index.tsx:77</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.assistant/blob/a654ffccf468282698c9fc64f0df683473eb0b3c/srcts/modules/assistant_plugin/index.tsx#L77" class="external-link">srcts/modules/assistant_plugin/index.tsx:77</a></td>
 </tr>
 <tr class="odd">
 <td><code>start</code></td>
@@ -211,7 +211,7 @@ registers them with the class, under the class’s package.</td>
 until the next board opens, when the signal aborts. It runs each turn
 from here, rather than from the chat, so that a turn goes on when the
 chat’s panel closes (<a href="https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.12#running-a-plugin" class="external-link uri">https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.1.12#running-a-plugin</a>).</td>
-<td><a href="https://github.com/BristolMyersSquibb/blockr.assistant/blob/523c39dbefd5654364a0cef0192639d89d687739/srcts/modules/assistant_plugin/index.tsx#L85" class="external-link">srcts/modules/assistant_plugin/index.tsx:85</a></td>
+<td><a href="https://github.com/BristolMyersSquibb/blockr.assistant/blob/a654ffccf468282698c9fc64f0df683473eb0b3c/srcts/modules/assistant_plugin/index.tsx#L85" class="external-link">srcts/modules/assistant_plugin/index.tsx:85</a></td>
 </tr>
 </tbody>
 </table>

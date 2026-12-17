@@ -611,6 +611,13 @@ while the board stays open. Under a cap of 0, the conversations change
 only the plugin’s memory, and do not run the commands that write a
 conversation.
 
+The conversations mint an id through core’s `mintId()` for each
+conversation and each message that they add. The id takes the shape that
+the blockr option `rand_id` names. Core’s commands mint the ids of
+blocks the same way. A new conversation’s id differs from the id of
+every conversation. A new message’s id differs from the id of every
+message of its conversation, in the state or in the memory.
+
 The plugin’s memory keeps by message what the state leaves out:
 
 - A reply’s reasoning, and the reply as pi wrote it, which the loop
@@ -805,8 +812,8 @@ test sends a message in the chat as a user does.
 
 Each module below has its entry point, the data that it holds, the
 modules that it calls and its tests. The lists of calls leave out the
-state’s types and helpers, such as `newId()` and `assistantClassId()`,
-which nearly every module uses.
+state’s types and helpers, which nearly every module uses, such as
+`assistantClassId()`.
 
 ### The plugin class
 
