@@ -4278,8 +4278,9 @@ function viewTools({ core }) {
             if ("text" in picture) {
               return { text: `Block "${id}" draws no picture, as ${module.package} says: ${picture.text}`, isError: false, images: [] };
             }
-            const data = picture.png.replace(/^data:image\/png;base64,/, "");
-            const size = picture.width && picture.height ? ` at ${Math.round(picture.width)} by ${Math.round(picture.height)} pixels` : "";
+            const fitted = await fitPicture(picture.png.replace(/^data:image\/png;base64,/, ""));
+            const data = fitted.data;
+            const size = ` at ${String(fitted.width)} by ${String(fitted.height)} pixels${fitted.scaled ? ", scaled down from a larger picture" : ""}`;
             return {
               text: `The output of block "${id}" as the browser draws it${size}, drawn by ${module.package}.`,
               isError: false,
@@ -4296,6 +4297,22 @@ function viewTools({ core }) {
       }
     })
   ];
+}
+var MAX_SIDE = 2e3;
+async function fitPicture(data) {
+  const image2 = new Image();
+  image2.src = `data:image/png;base64,${data}`;
+  await image2.decode();
+  const { naturalWidth: width2, naturalHeight: height } = image2;
+  const scale = Math.min(1, MAX_SIDE / Math.max(width2, height));
+  if (scale === 1) return { data, width: width2, height, scaled: false };
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(width2 * scale));
+  canvas.height = Math.max(1, Math.round(height * scale));
+  const context6 = canvas.getContext("2d");
+  if (context6 === null) throw new Error(`The picture is ${String(width2)} by ${String(height)} pixels, too large to send, and the browser could not scale it down.`);
+  context6.drawImage(image2, 0, 0, canvas.width, canvas.height);
+  return { data: canvas.toDataURL("image/png").replace(/^data:image\/png;base64,/, ""), width: canvas.width, height: canvas.height, scaled: true };
 }
 function clamp(n) {
   return Math.min(SIZE.max, Math.max(SIZE.min, Math.round(n)));
