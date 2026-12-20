@@ -20,13 +20,46 @@ describe("the Block types section", () => {
   test("gives each class on a line: its id, name, inputs and the first sentence of its description", async () => {
     const { core } = await startAssistant({ blockClasses: [HEAD, BIND, DATA] });
 
-    const lines = (blockTypesSection(core) ?? "").split("\n");
+    const lines = ((await blockTypesSection(core)) ?? "").split("\n");
 
     expect(lines[0]).toBe("## Block types");
     expect(lines).toContain("- blockr.test::head_block: head block (inputs: data). Keeps the first rows.");
     expect(lines).toContainEqual(expect.stringMatching(/^- blockr\.test::bind_block: bind block \(any number of inputs\)/));
     expect(lines).toContainEqual(expect.stringMatching(/^- blockr\.test::data_block: data block \(no inputs\)/));
     expect(lines.filter((line) => line.startsWith("- "))).toHaveLength(core.blockRegistry().size);
+  });
+});
+
+describe("the tiers of the Block types section", () => {
+  test("groups the classes into specific, data and general blocks by assistant_block_tiers, and hides those it names hidden", async () => {
+    const { core } = await startAssistant({
+      blockClasses: [HEAD, BIND, DATA],
+      blockrOptions: { assistant_block_tiers: "specific=blockr.test::data_block;general=blockr.test::bind_block;hidden=blockr.core::*" },
+    });
+
+    const section = (await blockTypesSection(core)) ?? "";
+    const at = (text: string) => section.indexOf(text);
+
+    expect(section).toContain("Start from the most specific block that does the step.");
+    expect(at("### Specific blocks")).toBeLessThan(at("- blockr.test::data_block"));
+    expect(at("- blockr.test::data_block")).toBeLessThan(at("### Data blocks"));
+    expect(at("### Data blocks")).toBeLessThan(at("- blockr.test::head_block"));
+    expect(at("- blockr.test::head_block")).toBeLessThan(at("### General blocks"));
+    expect(at("### General blocks")).toBeLessThan(at("- blockr.test::bind_block"));
+    expect(section).not.toContain("blockr.core::");
+  });
+
+  test("lets a class leave its package's tier by its own name, and takes the tiers as an object too", async () => {
+    const { core } = await startAssistant({
+      blockClasses: [HEAD, BIND, DATA],
+      blockrOptions: { assistant_block_tiers: { specific: ["blockr.test::*"], general: "blockr.test::bind_block", hidden: ["blockr.core::*"] } },
+    });
+
+    const section = (await blockTypesSection(core)) ?? "";
+
+    expect(section.indexOf("- blockr.test::head_block")).toBeLessThan(section.indexOf("### General blocks"));
+    expect(section.indexOf("### General blocks")).toBeLessThan(section.indexOf("- blockr.test::bind_block"));
+    expect(section).not.toContain("### Data blocks");
   });
 });
 

@@ -13,7 +13,7 @@
 import type { CommandId, CoreApi, Json } from "@blockr/core";
 import { idForModel } from "../ids/index.ts";
 
-export type Core = Pick<CoreApi, "blockRegistry" | "commands">;
+export type Core = Pick<CoreApi, "blockRegistry" | "commands" | "blockrOption">;
 
 // The first sentence of a description, on one line, at most `max` characters.
 export function firstSentence(text: string | undefined, max = 160): string {
@@ -23,14 +23,72 @@ export function firstSentence(text: string | undefined, max = 160): string {
   return sentence.length <= max ? sentence : `${sentence.slice(0, max - 1).trimEnd()}…`;
 }
 
-export function blockTypesSection(core: Core): string | undefined {
-  const lines = [...core.blockRegistry()].map(([id, entry]) => {
+// The tiers of the block classes, by the blockr option assistant_block_tiers:
+// specific classes do one kind of step and take no code, the general ones run
+// any code, and hidden ones the model is not offered. A class that the option
+// names in no tier is in the middle. The option is a text such as
+// "specific=blockr.pharma::*,blockr.viz::*;general=blockr.script::script_block;hidden=blockr.core::*",
+// where `package::*` names every class of a package, or an object of the same
+// tiers, each a list of such names.
+type Tier = "specific" | "middle" | "general" | "hidden";
+const TIERS: readonly Tier[] = ["specific", "general", "hidden"];
+
+function parseTiers(given: Json | undefined): ReadonlyMap<Tier, readonly string[]> {
+  const tiers = new Map<Tier, readonly string[]>();
+  if (typeof given === "string") {
+    for (const part of given.split(";")) {
+      const [name, list] = part.split("=");
+      const tier = TIERS.find((t) => t === name?.trim());
+      if (tier !== undefined && list !== undefined) tiers.set(tier, list.split(",").map((x) => x.trim()).filter((x) => x !== ""));
+    }
+  } else if (isRecord(given)) {
+    for (const tier of TIERS) {
+      const list = given[tier];
+      if (Array.isArray(list)) tiers.set(tier, (list as readonly Json[]).filter((x): x is string => typeof x === "string"));
+      else if (typeof list === "string") tiers.set(tier, [list]);
+    }
+  }
+  return tiers;
+}
+
+function tierOf(id: string, tiers: ReadonlyMap<Tier, readonly string[]>): Tier {
+  const pkg = id.includes("::") ? id.slice(0, id.indexOf("::")) : "";
+  const matches = (name: string) => name === id || name === `${pkg}::*`;
+  // An exact name wins over a package's star, so that a class can leave its
+  // package's tier.
+  for (const exact of [true, false]) {
+    for (const tier of TIERS) {
+      if ((tiers.get(tier) ?? []).some((name) => (exact ? name === id : matches(name)))) return tier;
+    }
+  }
+  return "middle";
+}
+
+const HEADINGS: Readonly<Record<Exclude<Tier, "hidden">, string>> = {
+  specific: "### Specific blocks\nEach does one kind of step, set up without code. Use one of these where it does the step.",
+  middle: "### Data blocks\nGeneral data steps, such as filter, join, summarize or reshape. Use them where no specific block does the step.",
+  general: "### General blocks\nThey run any R code. Use one where no block above does the step, rather than stopping.",
+};
+
+export async function blockTypesSection(core: Core): Promise<string | undefined> {
+  const tiers = parseTiers(await core.blockrOption("assistant_block_tiers"));
+  const lines = new Map<Tier, string[]>();
+  for (const [id, entry] of core.blockRegistry()) {
+    const name = idForModel(id);
+    const tier = tiers.size === 0 ? "middle" : tierOf(name, tiers);
+    if (tier === "hidden") continue;
     const inputs = entry.inputs.length === 0 ? "no inputs" : entry.inputs.join(", ") === "..." ? "any number of inputs" : `inputs: ${entry.inputs.join(", ")}`;
     const about = firstSentence(entry.description);
-    return `- ${idForModel(id)}: ${entry.name} (${inputs})${about === "" ? "" : `. ${about}`}`;
+    lines.set(tier, [...(lines.get(tier) ?? []), `- ${name}: ${entry.name} (${inputs})${about === "" ? "" : `. ${about}`}`]);
+  }
+  if (lines.size === 0) return undefined;
+  const intro = "The block classes that the app offers. Call describe_block_type for the schema of a class's state before you add a block of it.";
+  if (tiers.size === 0) return ["## Block types", intro, ...(lines.get("middle") ?? [])].join("\n");
+  const groups = (["specific", "middle", "general"] as const).flatMap((tier) => {
+    const listed = lines.get(tier);
+    return listed === undefined ? [] : [HEADINGS[tier], ...listed];
   });
-  if (lines.length === 0) return undefined;
-  return ["## Block types", "The block classes that the app offers. Call describe_block_type for the schema of a class's state before you add a block of it.", ...lines].join("\n");
+  return ["## Block types", `${intro} Start from the most specific block that does the step.`, ...groups].join("\n");
 }
 
 export function commandsSection(core: Core, own: ReadonlySet<CommandId>): string | undefined {
