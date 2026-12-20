@@ -562,9 +562,9 @@ async function scaledDown(file) {
     const size = scaledSize(bitmap.width, bitmap.height);
     if (size === void 0) return file;
     const canvas = new OffscreenCanvas(size.width, size.height);
-    const context6 = canvas.getContext("2d");
-    if (context6 === null) return file;
-    context6.drawImage(bitmap, 0, 0, size.width, size.height);
+    const context7 = canvas.getContext("2d");
+    if (context7 === null) return file;
+    context7.drawImage(bitmap, 0, 0, size.width, size.height);
     const blob = await canvas.convertToBlob({ type: file.type === "image/gif" ? "image/png" : file.type });
     return new File([blob], file.name, { type: blob.type });
   } catch {
@@ -3015,6 +3015,9 @@ var DEFAULTS = {
   // What describe_block and describe_stack give, and what describe_result()
   // writes, which R cuts.
   assistant_summary_max_chars: 2e3,
+  // What get_block_result gives about one block's result, which R cuts. A
+  // data frame takes a line per column, so a table of some 100 columns fits.
+  assistant_result_max_chars: 8e3,
   // What get_block_state and get_plugin_state give.
   assistant_state_max_chars: 2e4,
   // A value of the state that describe_block gives.
@@ -3383,8 +3386,8 @@ function holdsChange(part) {
 function assistantCommandIds(core) {
   return new Set(assistantCommands.map((command2) => core.id(PACKAGE, command2.id)));
 }
-async function skillsNaming(context6, kind, id) {
-  const [listed2, max] = await Promise.all([context6.skills.list(), readToolCap(context6.core, "assistant_skill_description_max_chars")]);
+async function skillsNaming(context7, kind, id) {
+  const [listed2, max] = await Promise.all([context7.skills.list(), readToolCap(context7.core, "assistant_skill_description_max_chars")]);
   return listed2.filter((skill) => skill.modelInvocable && skill[kind].includes(id)).map((skill) => ({ name: skill.name, description: skillBlurb(skill.name, skill.description, max) }));
 }
 
@@ -3866,8 +3869,8 @@ function boardTools({ core }) {
 }
 
 // srcts/tools/block-types.ts
-function blockTypeTools(context6) {
-  const { core } = context6;
+function blockTypeTools(context7) {
+  const { core } = context7;
   return [
     tool({
       name: "list_block_types",
@@ -3893,7 +3896,7 @@ function blockTypeTools(context6) {
       run: async ({ id: given2 }) => {
         const id = idOf(core, given2);
         if (id === void 0 || !core.blockRegistry().has(id)) throw new Error(noBlockType(given2));
-        const skills = await skillsNaming(context6, "blocks", id);
+        const skills = await skillsNaming(context7, "blocks", id);
         const entry = core.blockRegistry().get(id);
         if (entry === void 0) throw new Error(noBlockType(given2));
         const described = {
@@ -3916,8 +3919,8 @@ function blockTypeTools(context6) {
 import { own as own7 } from "@blockr/core/util";
 var STATE_HINT2 = "call get_block_state for the full argument values";
 var ID = { type: "string", description: "The block's id, as list_blocks gives it." };
-function blockTools(context6) {
-  const { core } = context6;
+function blockTools(context7) {
+  const { core } = context7;
   const found = (id) => {
     const block = own7(core.store.board().blocks, id);
     if (block === void 0) throw new Error(noBlock(id));
@@ -3948,7 +3951,7 @@ function blockTools(context6) {
       parameters: object({ id: ID }, ["id"]),
       run: async ({ id }) => {
         const [skills, valueMax, summaryMax] = await Promise.all([
-          skillsNaming(context6, "blocks", found(id).registry_id),
+          skillsNaming(context7, "blocks", found(id).registry_id),
           readToolCap(core, "assistant_state_value_max_chars"),
           readToolCap(core, "assistant_summary_max_chars")
         ]);
@@ -4078,8 +4081,8 @@ function optionTools({ core }) {
 
 // srcts/tools/plugins.ts
 import { own as own8 } from "@blockr/core/util";
-function pluginTools(context6) {
-  const { core } = context6;
+function pluginTools(context7) {
+  const { core } = context7;
   const assistant = assistantClassId(core);
   const named2 = (given2) => {
     const id = idOf(core, given2);
@@ -4113,7 +4116,7 @@ function pluginTools(context6) {
       parameters: object({ id: idSchema("The id of the plugin's class, as list_plugins gives it.") }, ["id"]),
       run: async ({ id: given2 }) => {
         const { id } = named2(given2);
-        const [skills, max] = await Promise.all([skillsNaming(context6, "plugins", id), readToolCap(core, "assistant_state_max_chars")]);
+        const [skills, max] = await Promise.all([skillsNaming(context7, "plugins", id), readToolCap(core, "assistant_state_max_chars")]);
         const { name } = named2(given2);
         const described = {
           id,
@@ -4161,6 +4164,7 @@ function skillTools({ core, skills }) {
 }
 
 // srcts/tools/results.ts
+import { context as context6 } from "@opentelemetry/api";
 import { own as own9 } from "@blockr/core/util";
 var LOCKED = "The board is locked, so the assistant runs no R code of its own.";
 function resultTools({ core }) {
@@ -4171,7 +4175,12 @@ function resultTools({ core }) {
       parameters: object({ id: { type: "string", description: "The block's id, as list_blocks gives it." } }, ["id"]),
       run: async ({ id }, signal) => {
         if (own9(core.store.board().blocks, id) === void 0) throw new Error(noBlock(id));
-        const { answer, notifications } = await toolRequest(core, "describe_result", {}, { reads: [id], signal });
+        const active = context6.active();
+        const max = await readToolCap(core, "assistant_result_max_chars");
+        const { answer, notifications } = await context6.with(
+          active,
+          () => toolRequest(core, "describe_result", { max_chars: max }, { reads: [id], signal })
+        );
         const described = answeredObject(answer, "describe_result");
         return withConditions(core, answeredText(own9(described, id) ?? null, "describe_result"), notifications);
       }
@@ -4309,9 +4318,9 @@ async function fitPicture(data) {
   const canvas = document.createElement("canvas");
   canvas.width = Math.max(1, Math.round(width2 * scale));
   canvas.height = Math.max(1, Math.round(height * scale));
-  const context6 = canvas.getContext("2d");
-  if (context6 === null) throw new Error(`The picture is ${String(width2)} by ${String(height)} pixels, too large to send, and the browser could not scale it down.`);
-  context6.drawImage(image2, 0, 0, canvas.width, canvas.height);
+  const context7 = canvas.getContext("2d");
+  if (context7 === null) throw new Error(`The picture is ${String(width2)} by ${String(height)} pixels, too large to send, and the browser could not scale it down.`);
+  context7.drawImage(image2, 0, 0, canvas.width, canvas.height);
   return { data: canvas.toDataURL("image/png").replace(/^data:image\/png;base64,/, ""), width: canvas.width, height: canvas.height, scaled: true };
 }
 function clamp(n) {
@@ -4354,17 +4363,17 @@ async function capturesFor(core, id) {
 
 // srcts/tools/read-tools.ts
 function readTools(core, skills) {
-  const context6 = { core, skills };
+  const context7 = { core, skills };
   return [
-    ...blockTools(context6),
-    ...boardTools(context6),
-    ...blockTypeTools(context6),
-    ...commandTools(context6),
-    ...pluginTools(context6),
-    ...optionTools(context6),
-    ...resultTools(context6),
-    ...viewTools(context6),
-    ...skillTools(context6)
+    ...blockTools(context7),
+    ...boardTools(context7),
+    ...blockTypeTools(context7),
+    ...commandTools(context7),
+    ...pluginTools(context7),
+    ...optionTools(context7),
+    ...resultTools(context7),
+    ...viewTools(context7),
+    ...skillTools(context7)
   ];
 }
 

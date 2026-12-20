@@ -13,10 +13,13 @@ plugin_requests.assistant_plugin <- function(x, ...) {
 
 # What `describe_result()` writes about the result of each block that the
 # request reads, by block id, through `summarise_result()`.
-# A request that reads no block gets an empty object.
-request_describe_result <- function(reads) {
+# A request that reads no block gets an empty object. `max_chars` raises the
+# cap for one block read on its own, as the tool get_block_result reads it;
+# the review of an edit keeps the default.
+request_describe_result <- function(reads, max_chars = NULL) {
+  cap <- if (is.null(max_chars)) summary_max_chars() else as.integer(max_chars)
   set_names(
-    lapply(lst_xtr(reads, "result"), summarise_result),
+    lapply(lst_xtr(reads, "result"), summarise_result, max_chars = cap),
     coal(names(reads), character())
   )
 }

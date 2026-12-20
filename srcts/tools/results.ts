@@ -17,9 +17,11 @@
 // - The result gives the warnings and messages of R's reply after what R
 //   answered (./conditions.ts).
 
+import { context } from "@opentelemetry/api";
 import { own } from "@blockr/core/util";
 import { object } from "../commands/index.ts";
 import { answeredObject, answeredText, answeredTexts } from "../requests/index.ts";
+import { readToolCap } from "./caps.ts";
 import { toolRequest, withConditions } from "./conditions.ts";
 import type { ToolContext } from "./context.ts";
 import { noBlock, noBlocks } from "./failures.ts";
@@ -44,7 +46,13 @@ export function resultTools({ core }: ToolContext): Tool[] {
       parameters: object({ id: { type: "string", description: "The block's id, as list_blocks gives it." } }, ["id"]),
       run: async ({ id }, signal) => {
         if (own(core.store.board().blocks, id) === undefined) throw new Error(noBlock(id));
-        const { answer, notifications } = await toolRequest(core, "describe_result", {}, { reads: [id], signal });
+        // The span of the tool, active until the first await, holds core's
+        // span of the request.
+        const active = context.active();
+        const max = await readToolCap(core, "assistant_result_max_chars");
+        const { answer, notifications } = await context.with(active, () =>
+          toolRequest(core, "describe_result", { max_chars: max }, { reads: [id], signal }),
+        );
         const described = answeredObject(answer, "describe_result");
         return withConditions(core, answeredText(own(described, id) ?? null, "describe_result"), notifications);
       },

@@ -45,6 +45,20 @@ test_that("describe_result catches a failing method and cuts at the cap", {
   expect_lte(nchar(res$b), 100L)
 })
 
+test_that("describe_result takes a cap of its own in max_chars", {
+
+  withr::local_options(blockr.assistant_summary_max_chars = 100L)
+
+  res <- call_request(
+    "describe_result",
+    max_chars = 400L,
+    reads = list(b = block_read(strrep("z", 5000L)))
+  )
+
+  expect_gt(nchar(res$b), 100L)
+  expect_lte(nchar(res$b), 400L)
+})
+
 test_that("describe_result answers a request that reads no block", {
 
   res <- call_request("describe_result")

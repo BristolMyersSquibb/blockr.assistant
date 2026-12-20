@@ -19,6 +19,9 @@ const DEFAULTS = {
   // What describe_block and describe_stack give, and what describe_result()
   // writes, which R cuts.
   assistant_summary_max_chars: 2000,
+  // What get_block_result gives about one block's result, which R cuts. A
+  // data frame takes a line per column, so a table of some 100 columns fits.
+  assistant_result_max_chars: 8000,
   // What get_block_state and get_plugin_state give.
   assistant_state_max_chars: 20000,
   // A value of the state that describe_block gives.

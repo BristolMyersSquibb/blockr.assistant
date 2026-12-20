@@ -3,6 +3,8 @@
 #' Generic behind what the assistant tells the model about a block's result.
 #' R answers the assistant's request `describe_result` through it.
 #' The tool `get_block_result` and the review of an edit send that request.
+#' A data frame gets one line per column: its type, its distinct values or
+#' its range, and its missing values.
 #' The default method delegates to [btw::btw_this()].
 #' A package contributing an unusual result type can add a method to describe
 #' it directly, in blockr terms, instead of supplying a [btw::btw_this()]
@@ -51,6 +53,71 @@ describe_result <- function(x, ...) {
 #' @export
 describe_result.default <- function(x, ...) {
   btw::btw_this(x, ...)
+}
+
+#' @rdname describe_result
+#' @export
+describe_result.data.frame <- function(x, ...) {
+
+  # One line per column, so that a wide table shows every column within the
+  # cap: its type, its distinct values or range, and its missing values. The
+  # model then finds a grade or a date column without R code of its own.
+  head <- paste0(
+    "Data frame: ", nrow(x), " rows x ", ncol(x), " columns",
+    if (dplyr_groups(x)) paste0(", grouped by ", paste(dplyr::group_vars(x), collapse = ", ")) else ""
+  )
+
+  c(head, vapply(names(x), function(nm) column_line(nm, x[[nm]]), character(1L), USE.NAMES = FALSE))
+}
+
+dplyr_groups <- function(x) {
+  inherits(x, "grouped_df") && requireNamespace("dplyr", quietly = TRUE)
+}
+
+column_line <- function(name, col) {
+
+  na <- sum(is.na(col))
+  vals <- col[!is.na(col)]
+  type <- column_type(col)
+
+  what <- if (!length(vals)) {
+    "all missing"
+  } else if (inherits(col, c("Date", "POSIXt"))) {
+    paste(format(min(vals)), "to", format(max(vals)))
+  } else if (is.numeric(col)) {
+    n_dist <- length(unique(vals))
+    if (n_dist <= 6L) {
+      paste0(n_dist, " values: ", paste(sort(unique(vals)), collapse = ", "))
+    } else {
+      paste0(signif(min(vals), 4), " to ", signif(max(vals), 4), ", median ", signif(stats::median(vals), 4))
+    }
+  } else if (is.logical(col)) {
+    paste0(sum(vals), " TRUE, ", sum(!vals), " FALSE")
+  } else if (is.factor(col) || is.character(col)) {
+    lev <- if (is.factor(col)) levels(droplevels(vals)) else sort(unique(as.character(vals)))
+    shown <- utils::head(lev, 4L)
+    shown <- ifelse(nchar(shown) > 30L, paste0(substr(shown, 1L, 29L), "\u2026"), shown)
+    paste0(
+      length(lev), " distinct: ",
+      paste0("\"", shown, "\"", collapse = ", "),
+      if (length(lev) > length(shown)) ", ..." else ""
+    )
+  } else {
+    class(col)[1L]
+  }
+
+  paste0(name, " <", type, "> ", what, if (na > 0L) paste0(" (", na, " NA)") else "")
+}
+
+column_type <- function(col) {
+  if (inherits(col, "Date")) return("date")
+  if (inherits(col, "POSIXt")) return("datetime")
+  if (is.factor(col)) return("fct")
+  if (is.character(col)) return("chr")
+  if (is.integer(col)) return("int")
+  if (is.numeric(col)) return("dbl")
+  if (is.logical(col)) return("lgl")
+  class(col)[1L]
 }
 
 #' @rdname describe_result
