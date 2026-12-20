@@ -97,7 +97,7 @@ const UNDID_NOTHING = "The undo changed nothing, since what the edit changed is 
 const CHANGED_NOTHING = "The commands changed nothing on the board, so there is nothing to review. The board may hold what they set already.";
 
 const EDIT_DESCRIPTION =
-  "Change the board by running a list of commands, each by its id with its args, as one step: either every command applies, or none does. Apart from undo_edit, this is the only tool that changes the board. List the commands with list_commands, and read the args that one takes with describe_command. Each command is planned on the board that the commands before it leave, so one edit can add a block, link it and show its panel. Make each edit one change that the user would take back as one, since the user's Undo takes back a whole edit, as undo_edit does. Where a command refuses, nothing applies, and the result gives the command's index in the list, counted from 0, its id, why it refused and, where it fails its preflight, what to check. Then change the args or the commands, rather than sending the same list again. On a locked board, where the lock refuses a command, tell the user what the lock refuses, rather than trying to make the change another way. Once the commands apply, the tool evaluates the blocks that the edit added or whose state or links it changed, every block downstream of them and the blocks that feed them, and returns a review of them, the changed blocks first. For each block, the review gives its status, why it is `invalid` or `waiting` where it is, the conditions that appeared since the edit began, what blockr writes about its result, and, for a block that the edit added, its state. Check the review against what the user asked. Where the edit left a block `failed`, `invalid` or `waiting`, correct it with another edit, rather than reporting the change as done. A changed block that produced no result is marked as unverified: do not report it as done. The review names the blocks, links and stacks that the edit added or removed, and says in its notes how many blocks it left out. Where it left blocks out, say that you have not checked them, rather than reporting the change as verified. Its `undo_step` says whether undo_edit can take the edit back. An undo never takes back a board option's value, or what a command whose `undo` is false changes, such as the active view. So an edit that changes nothing else takes no undo step.";
+  "Change the board by running a list of commands, as one step: either every command applies, or none does. The Commands section lists the commands and their args. Each command is planned on the board that the commands before it leave, so one edit can add a block, link it and show it; make each edit one change that the user would undo as one. Where a command refuses, nothing applies, and the result says which command and why; change the args rather than sending the same list again. On a locked board, tell the user what the lock refuses. Once the commands apply, the tool evaluates what the edit touched and returns a review: each block's status, why it is `invalid`, `waiting` or `failed`, new conditions, a summary of its result, and the state of each block that it added. Where a block is `failed`, `invalid`, `waiting` or unverified, fix it with another edit before you report the change as done. `undo_step` says whether undo_edit can take the edit back.";
 
 const UNDO_DESCRIPTION =
   "Take back the assistant's last edit that took an undo step, when the user asks for that. The undo is a new edit on the board as it is now, so it keeps what the user changed after the edit, but sets back what both the user and the edit changed to its value before the edit. The tool returns a review of what the undo changed, as edit does. The edit that it takes back may come from another of the assistant's conversations, so tell the user what the undo took back, as the review shows it, rather than taking for granted that it was your own last edit. Where the assistant has no edit left to take back, the tool changes nothing and says so. On a locked board, where the lock refuses the undo, tell the user what the lock refuses, rather than trying to take the edit back another way.";
@@ -124,7 +124,7 @@ export function editTools(core: CoreApi, board: AbortSignal): Tool[] {
             minItems: 1,
             items: object(
               {
-                command: idSchema("The command's id, as list_commands gives it."),
+                command: idSchema("The command's id, as the Commands section gives it."),
                 args: {
                   type: "object",
                   description: "The command's args, which the JSON Schema that describe_command gives types. Leave it out for a command that takes none.",
@@ -207,7 +207,7 @@ export function editTools(core: CoreApi, board: AbortSignal): Tool[] {
 }
 
 // The refusal of a list that holds a command that the model may not run: one
-// of the assistant's own, which the app registers but list_commands leaves
+// of the assistant's own, which the app registers but the Commands section leaves
 // out, core's command for the assistant's own state, or one that the app does
 // not register, as one whose id core refuses.
 function refusedAhead(core: CoreApi, commands: readonly Listed[], own: ReadonlySet<CommandId>): ToolResult | undefined {

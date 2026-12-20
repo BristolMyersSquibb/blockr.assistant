@@ -392,7 +392,7 @@ describe("edit", () => {
     for (const [refused, failure] of [
       [
         { command: { package: "blockr.assistant", id: "add_conversation" }, args: { id: "c1", title: "Hi" } },
-        'The app registers no command "blockr.assistant::add_conversation" that you may run. Call list_commands for those that it registers.',
+        'The app registers no command "blockr.assistant::add_conversation" that you may run. The Commands section lists those that it registers.',
       ],
       [
         { command: { package: "blockr.core", id: "set_plugin_state" }, args: { plugin: { package: "blockr.assistant", id: "assistant_plugin" }, patches: [] } },
@@ -400,11 +400,11 @@ describe("edit", () => {
       ],
       [
         { command: { package: "blockr.test", id: "nothing" } },
-        'The app registers no command "blockr.test::nothing" that you may run. Call list_commands for those that it registers.',
+        'The app registers no command "blockr.test::nothing" that you may run. The Commands section lists those that it registers.',
       ],
       [
         { command: { package: "", id: "nothing" } },
-        'The app registers no command "::nothing" that you may run. Call list_commands for those that it registers.',
+        'The app registers no command "::nothing" that you may run. The Commands section lists those that it registers.',
       ],
     ] as const) {
       const result = await callTool(tools, "edit", { commands: [head, refused] });

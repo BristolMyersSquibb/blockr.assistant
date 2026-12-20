@@ -55,11 +55,11 @@ export function noStack(id: string): string {
 }
 
 export function noBlockType(id: IdRecord<string | null>): string {
-  return `The app offers no block class "${idForModel(id)}". Call list_block_types for those that it offers.`;
+  return `The app offers no block class "${idForModel(id)}". The Block types section lists those that it offers.`;
 }
 
 export function noCommand(id: IdRecord): string {
-  return `The app registers no command "${idForModel(id)}" that you may run. Call list_commands for those that it registers.`;
+  return `The app registers no command "${idForModel(id)}" that you may run. The Commands section lists those that it registers.`;
 }
 
 export function noPlugin(id: IdRecord): string {
