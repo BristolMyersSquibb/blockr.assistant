@@ -3030,8 +3030,9 @@ var DEFAULTS = {
   // The whole Board section, which the message of the app's holds, where
   // today's caps each of its parts at 1500. It caps each part of the section
   // on the plugins and the board options in the system prompt too, and the
-  // list of the note of what others changed.
-  assistant_board_section_max_chars: 3e3,
+  // list of the note of what others changed. Its lines leave the state args
+  // out, so 8000 holds a board of some 80 blocks whole.
+  assistant_board_section_max_chars: 8e3,
   // What the model's own R code prints, which R cuts, and the warnings and
   // messages of R's reply to a tool's request.
   assistant_eval_max_chars: 16e3,
@@ -4980,7 +4981,7 @@ function linksInto(links) {
   return into;
 }
 function blockLine(id, block, status, into) {
-  const line = withMarkers(`- ${id} <${idForModel(block.registry_id)}>${joinNames(Object.keys(block.state))}`, status);
+  const line = withMarkers(`- ${id} "${block.name}" <${idForModel(block.registry_id)}>`, status);
   if (into.length === 0) return line;
   const fed = into.map(([link, { from, input }]) => `${input === "" ? "" : `${input}: `}${from} (${link})`);
   return `${line} <- ${fed.join(", ")}`;
@@ -4990,9 +4991,6 @@ function stackLine(id, name, held, listed2) {
   const others = held.length - shown4.length;
   const tail = others === 0 ? "" : ` and ${counted(others, "more block")}`;
   return `- ${id} "${name}"${held.length === 0 ? "" : `: ${shown4.join(", ")}${tail}`}`;
-}
-function joinNames(names) {
-  return names.length === 0 ? "" : ` ${names.join(", ")}`;
 }
 function withMarkers(line, status) {
   if (status === void 0) return line;
