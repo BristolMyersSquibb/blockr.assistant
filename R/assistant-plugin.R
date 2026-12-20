@@ -396,30 +396,31 @@
 #' \tabular{lll}{
 #'   \strong{Part} \tab \strong{Id} \tab \strong{What it tells the model} \cr
 #'   Role \tab \code{role} \tab
-#'     That it is an assistant next to a blockr data analysis board \cr
-#'   Build, don't ask \tab \code{build} \tab
-#'     To build what the user wants analysed, with defaults from the data,
-#'     rather than ask \cr
-#'   Style \tab \code{style} \tab To answer concisely \cr
-#'   What the app sends you \tab none \tab
+#'     That it works next to a blockr board, answers questions about the
+#'     data and changes the board when the user asks \cr
+#'   Answer or build \tab \code{build} \tab
+#'     That a question gets an answer and changes nothing, that a request to
+#'     show, add, make or change something gets built, and that an open
+#'     detail gets an obvious default \cr
+#'   Style \tab \code{style} \tab
+#'     To answer in a few short sentences, with the numbers and the defaults
+#'     that it chose \cr
+#'   What each call shows you \tab none \tab
 #'     That a message of the app's follows the conversation, with the board
-#'     and what the user has on screen, what the Board section lists first
-#'     where the board does not fit its cap, that a request that names no
-#'     block is most likely about the block that has focus, that a note says
-#'     what others changed, and that what the user changed is what the user
-#'     wants \cr
-#'   Ids of classes, commands and board options \tab none \tab
-#'     That the app names each block class, plugin class, command and board
-#'     option by its package and its id, and that a text writes the two as
-#'     `package::id` and a tool call as an object of the two \cr
+#'     and what the user has on screen, that a request that names no block is
+#'     most likely about the block that has focus, that a note says what the
+#'     user changed, and how ids are written in a text and in a tool call \cr
 #'   Statuses \tab none \tab
 #'     What each status marker in the Board section means \cr
 #'   Look, don't guess \tab none \tab
-#'     That summaries are cut short, so it reads what it relies on rather
+#'     That summaries leave things out, so it reads what it relies on rather
 #'     than guessing \cr
-#'   Edits \tab none \tab
-#'     That no edit changes the id of a block, a link or a stack, and that it
-#'     asks the user before it removes one and adds it again under a new id \cr
+#'   Which block \tab none \tab
+#'     To use the most specific block that does the step, to write R code in
+#'     a general block where none does, and that ids never change \cr
+#'   Work fast \tab none \tab
+#'     That each tool call is a round trip, so it reads in parallel, makes
+#'     one edit and trusts the edit's review \cr
 #'   Block types \tab none \tab
 #'     Each block class that the app offers, on a line with its inputs and
 #'     the first sentence of its description. Where the blockr option
