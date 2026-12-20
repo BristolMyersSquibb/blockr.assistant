@@ -53,7 +53,7 @@ export function viewTools({ core }: ToolContext): Tool[] {
         "See one block's output as the user's browser draws it: a picture of a chart with its title, subtitle, legend and caption, or of another output whose package draws pictures. Core evaluates the block first, wherever it is, and the tool draws the output off screen at the size that you give, so the block need not be on screen. Use it to check how a chart that you set up or changed looks: whether the title and caption say the right thing, the axes and labels read, colours and legend make sense, and nothing is cut or empty. Where the block's package draws no pictures, the tool says so, and get_block_result and inspect_results remain.",
       parameters: object(
         {
-          id: { type: "string", description: "The block's id, as list_blocks gives it." },
+          id: { type: "string", description: "The block's id, as the Board section gives it." },
           width: {
             type: "integer",
             description: `The width in pixels of the box that the output is drawn in. Optional: ${SIZE.width} by default, within ${SIZE.min} to ${SIZE.max}.`,
@@ -77,7 +77,7 @@ export function viewTools({ core }: ToolContext): Tool[] {
         const statuses = await core.scheduler.evaluate([id], undefined, { signal });
         const status = own(statuses, id)?.status;
         if (status !== undefined && status !== "ready") {
-          throw new Error(`Block "${id}" is ${status}, so it has no output to draw. Call describe_block for why.`);
+          throw new Error(`Block "${id}" is ${status}, so it has no output to draw. Call get_block for why.`);
         }
         const w = clamp(width ?? SIZE.width);
         const h = clamp(height ?? SIZE.height);

@@ -42,16 +42,16 @@ function notReady(blocks: readonly { readonly block: string; readonly status: Bl
 }
 
 export function noBlock(id: string): string {
-  return `The board holds no block "${id}". Call list_blocks for the blocks that it holds.`;
+  return `The board holds no block "${id}". The Board section, or the tool board, lists the blocks that it holds.`;
 }
 
 export function noBlocks(ids: readonly string[]): string {
   if (ids.length === 1) return noBlock(ids[0] ?? "");
-  return `The board holds no blocks ${ids.map((id) => `"${id}"`).join(", ")}. Call list_blocks for the blocks that it holds.`;
+  return `The board holds no blocks ${ids.map((id) => `"${id}"`).join(", ")}. The Board section, or the tool board, lists the blocks that it holds.`;
 }
 
 export function noStack(id: string): string {
-  return `The board holds no stack "${id}". Call list_stacks for the stacks that it holds.`;
+  return `The board holds no stack "${id}". The tool board lists the stacks that it holds.`;
 }
 
 export function noBlockType(id: IdRecord<string | null>): string {
@@ -63,9 +63,9 @@ export function noCommand(id: IdRecord): string {
 }
 
 export function noPlugin(id: IdRecord): string {
-  return `The app runs no plugin "${idForModel(id)}" that you may read. Call list_plugins for those that it runs.`;
+  return `The app runs no plugin "${idForModel(id)}" that you may read. The tool board lists those that it runs.`;
 }
 
 export function noSkill(name: string): string {
-  return `No skill named "${name}" is available here. The Skills section of the system prompt lists the skills that name no class, and describe_block_type, describe_block and get_plugin_state list those that name one.`;
+  return `No skill named "${name}" is available here. The Skills section of the system prompt lists the skills that name no class, and describe_block_type, get_block and get_plugin_state list those that name one.`;
 }

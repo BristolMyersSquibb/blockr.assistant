@@ -37,7 +37,7 @@
 // - /unreachable/v1 answers nothing with a CORS header, its preflights
 //   included, so that the page reads every request as a failed connection.
 //
-// A call to a model streams a call of the tool list_blocks where the request
+// A call to a model streams a call of the tool board where the request
 // holds no result of a tool, and the reply DONE once it holds one, each in
 // the events of the call's API.
 // A call whose request holds a file named refused.pdf, in the block of any
@@ -74,7 +74,7 @@ export interface MockApis {
 
 const MOCK_KEY = "test-key";
 const LOGIN_KEY = "sk-or-v1-login";
-const DONE = "The board holds the blocks that list_blocks listed.";
+const DONE = "The board holds the blocks that the tool board listed.";
 
 type Body = Readonly<Record<string, unknown>>;
 
@@ -405,7 +405,7 @@ function responsesEvents(body: Body): unknown[] {
       { type: "response.completed", sequence_number: 4, response: { ...created, status: "completed", output: [message], usage } },
     ];
   }
-  const call = { type: "function_call", id: "fc_1", call_id: "call_1", name: "list_blocks", arguments: "{}", status: "completed" };
+  const call = { type: "function_call", id: "fc_1", call_id: "call_1", name: "board", arguments: "{}", status: "completed" };
   return [
     { type: "response.created", sequence_number: 0, response: created },
     { type: "response.output_item.added", sequence_number: 1, output_index: 0, item: { ...call, arguments: "", status: "in_progress" } },
@@ -437,7 +437,7 @@ function completionsEvents(body: Body): unknown[] {
   return [
     chunk({
       index: 0,
-      delta: { role: "assistant", content: null, tool_calls: [{ index: 0, id: "call_1", type: "function", function: { name: "list_blocks", arguments: "" } }] },
+      delta: { role: "assistant", content: null, tool_calls: [{ index: 0, id: "call_1", type: "function", function: { name: "board", arguments: "" } }] },
       finish_reason: null,
     }),
     chunk({ index: 0, delta: { tool_calls: [{ index: 0, function: { arguments: "{}" } }] }, finish_reason: null }),
@@ -467,7 +467,7 @@ function messagesEvents(body: Body): unknown[] {
   }
   return [
     start,
-    { type: "content_block_start", index: 0, content_block: { type: "tool_use", id: "toolu_1", name: "list_blocks", input: {} } },
+    { type: "content_block_start", index: 0, content_block: { type: "tool_use", id: "toolu_1", name: "board", input: {} } },
     { type: "content_block_delta", index: 0, delta: { type: "input_json_delta", partial_json: "{}" } },
     { type: "content_block_stop", index: 0 },
     ...end("tool_use"),

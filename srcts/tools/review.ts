@@ -60,7 +60,7 @@ import { cutText, leaveOutLong } from "./cut.ts";
 import { conditionList } from "./statuses.ts";
 import { json } from "./tool.ts";
 
-const STATE_HINT = "call get_block_state for the full argument values";
+const STATE_HINT = "call get_block for the full argument values";
 
 // The note on a changed block that has no result but has not failed, as
 // today's review marks it.

@@ -466,7 +466,7 @@ describe("the system prompt", () => {
         "### Options",
         "- blockr.core::n_rows (Table options)",
         "- blockr.core::dark_mode (Theme options)",
-        'Current values via list_board_options; change with blockr.core::set_option.',
+        'Current values via the tool board; change with blockr.core::set_option.',
       ].join("\n"),
     );
     expect(written).not.toContain("assistant_plugin");
@@ -478,7 +478,7 @@ describe("the system prompt", () => {
     const written = await promptOf(standIn({ plugins: POPULATED.plugins, categories, blockrOptions: { assistant_board_section_max_chars: 200 } }), { skills: skills(), template: OWN }).system();
 
     const options = written.slice(written.indexOf("### Options"));
-    expect(options).toMatch(/chars truncated -- call list_board_options for the full list\]$/);
+    expect(options).toMatch(/chars truncated -- call board for the full list\]$/);
     expect(Array.from(options).length).toBeLessThanOrEqual(200);
     expect(written).toContain('### Plugins\n- Dock (id: blockr.dock::dock_plugin)');
   });
@@ -619,8 +619,8 @@ describe("the Board section", () => {
     const linked = Object.values(HUNDRED.links ?? {}).filter(({ to }) => !listed.has(to)).length;
     const lines = written.split("\n");
     expect(lines[1]).toBe("100 block(s) (2 invalid, 3 failed, 59 unevaluated, 26 stale), 108 link(s), 10 stack(s).");
-    expect(lines).toContain(`… and ${String(left)} more blocks, with the ${String(linked)} links into them: list_blocks gives every block, list_links every link`);
-    expect(written).toMatch(/### Stacks\n(?:- s\d+ "Stack \d+": .+\n)*… (?:and \d+ more|\d+) stacks?: list_stacks gives every stack\n/);
+    expect(lines).toContain(`… and ${String(left)} more blocks, with the ${String(linked)} links into them: the tool board gives every block and link`);
+    expect(written).toMatch(/### Stacks\n(?:- s\d+ "Stack \d+": .+\n)*… (?:and \d+ more|\d+) stacks?: the tool board gives every stack\n/);
     expect(written).toMatch(
       /### Dock \(id: blockr\.dock::dock_plugin\)\nThe active view is View 1 \(id: v1\)\.\n(?:- View \d \(id: v\d\): five blocks of stack \d\n)*… and \d more lines: get_plugin_state\(blockr\.dock::dock_plugin\) gives the plugin's state$/,
     );
@@ -659,9 +659,9 @@ describe("the Board section", () => {
       "100 block(s) (2 invalid, 3 failed, 59 unevaluated, 26 stale), 108 link(s), 10 stack(s).",
       "",
       "### Blocks",
-      "… 100 blocks, with the 108 links into them: list_blocks gives every block, list_links every link",
+      "… 100 blocks, with the 108 links into them: the tool board gives every block and link",
       "### Stacks",
-      "… 10 stacks: list_stacks gives every stack",
+      "… 10 stacks: the tool board gives every stack",
       '### Dock (id: blockr.dock::dock_plugin)',
       '… 7 lines: get_plugin_state(blockr.dock::dock_plugin) gives the plugin\'s state',
     ]);
@@ -688,12 +688,12 @@ describe("the Board section", () => {
       `- b3 "b3 ${LONG_NAME}" <blockr.ggplot::ggplot_block> [failed]`,
       `- a2 "a2 ${LONG_NAME}" <blockr.ggplot::ggplot_block>`,
       `- a1 "a1 ${LONG_NAME}" <blockr.ggplot::ggplot_block>`,
-      "… and 6 more blocks: list_blocks gives every block",
+      "… and 6 more blocks: the tool board gives every block",
       "### Stacks",
       '- first "First": a1, a2 and 2 more blocks',
       '- second "Second": b3 and 3 more blocks',
       '- empty "Empty"',
-      "… and 1 more stack: list_stacks gives every stack",
+      "… and 1 more stack: the tool board gives every stack",
     ].join("\n");
 
     expect(boardOf(given, Array.from(expected).length)).toBe(expected);

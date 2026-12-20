@@ -93,7 +93,7 @@ So explain this, and ask the user before you do it.
 ### Options
 - blockr.core::n_rows (Table options)
 - blockr.core::dark_mode (Theme options)
-Current values via list_board_options; change with blockr.core::set_option.
+Current values via the tool board; change with blockr.core::set_option.
 
 ## Skills
 Guidance that this app's packages or its deployment wrote, loaded on demand.

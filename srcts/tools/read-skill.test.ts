@@ -63,7 +63,7 @@ describe("read_skill", () => {
 
     for (const name of ["review", "unknown"]) {
       await expect(callTool(tools, "read_skill", { name })).resolves.toEqual({
-        text: `No skill named "${name}" is available here. The Skills section of the system prompt lists the skills that name no class, and describe_block_type, describe_block and get_plugin_state list those that name one.`,
+        text: `No skill named "${name}" is available here. The Skills section of the system prompt lists the skills that name no class, and describe_block_type, get_block and get_plugin_state list those that name one.`,
         isError: true,
         images: [],
       });

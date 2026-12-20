@@ -36,7 +36,7 @@ export function skillTools({ core, skills }: ToolContext): Tool[] {
           name: {
             type: "string",
             description:
-              "The skill's name, as the Skills section of the system prompt lists it, or as describe_block_type, describe_block or get_plugin_state give it.",
+              "The skill's name, as the Skills section of the system prompt lists it, or as describe_block_type, get_block or get_plugin_state give it.",
           },
           file: {
             type: "string",

@@ -43,7 +43,7 @@ export function resultTools({ core }: ToolContext): Tool[] {
       name: "get_block_result",
       description:
         "Give what blockr writes about one block's result for you, such as a data frame's columns and rows, or a short description of another kind of result. Core evaluates the block first, wherever it is. Where the block or one upstream of it fails, the tool gives its status and why. Use inspect_results for what this does not give.",
-      parameters: object({ id: { type: "string", description: "The block's id, as list_blocks gives it." } }, ["id"]),
+      parameters: object({ id: { type: "string", description: "The block's id, as the Board section gives it." } }, ["id"]),
       run: async ({ id }, signal) => {
         if (own(core.store.board().blocks, id) === undefined) throw new Error(noBlock(id));
         // The span of the tool, active until the first await, holds core's

@@ -11,18 +11,11 @@ describe("readTools", () => {
     const tools = readTools(core, skillsHolding());
 
     expect(tools.map(({ name }) => name)).toEqual([
-      "list_blocks",
-      "describe_block",
-      "get_block_state",
-      "get_block_conditions",
-      "list_links",
-      "list_stacks",
-      "describe_stack",
+      "get_block",
+      "board",
       "describe_block_type",
       "describe_command",
-      "list_plugins",
       "get_plugin_state",
-      "list_board_options",
       "get_block_result",
       "inspect_results",
       "view_block",

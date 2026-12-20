@@ -16,15 +16,14 @@ import type { CoreApi } from "@blockr/core";
 import { sentNumber } from "../blockr-options/index.ts";
 
 const DEFAULTS = {
-  // What describe_block and describe_stack give, and what describe_result()
-  // writes, which R cuts.
+  // What describe_result() writes for the review of an edit, which R cuts.
   assistant_summary_max_chars: 2000,
   // What get_block_result gives about one block's result, which R cuts. A
   // data frame takes a line per column, so a table of some 100 columns fits.
   assistant_result_max_chars: 8000,
-  // What get_block_state and get_plugin_state give.
+  // The state that get_block and get_plugin_state give.
   assistant_state_max_chars: 20000,
-  // A value of the state that describe_block gives.
+  // A value of a block's state in a summary.
   assistant_state_value_max_chars: 128,
   // A description in a list: of a block class, a command or a plugin.
   assistant_description_max_chars: 1000,

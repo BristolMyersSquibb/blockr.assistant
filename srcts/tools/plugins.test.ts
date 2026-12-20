@@ -1,4 +1,4 @@
-// The tools that read the app's plugins, on blockr.core's CoreApi for tests,
+// The tool that reads one of the app's plugins, get_plugin_state, on blockr.core's CoreApi for tests,
 // where the app runs core's plugins, the assistant, a plugin of notes, whose
 // class keeps the notes in its state, and a plugin that tidies the board,
 // whose class keeps no state.
@@ -39,31 +39,6 @@ async function started(options: StartOptions = {}, skills: readonly Skill[] = []
   return { ...stub, tools: readTools(stub.core, skillsHolding(...skills)) };
 }
 
-describe("list_plugins", () => {
-  test("gives each of the app's plugins by its class's id, as a record of its package and its id, and its name, with the description of its state, and leaves out the assistant", async () => {
-    const { core, tools } = await started();
-    const assistant = core.id("blockr.assistant", "assistant_plugin");
-    const ids = [...core.plugins.appPlugins().keys()];
-
-    const listed = parsed(await callTool(tools, "list_plugins")) as { id: { package: string; id: string } }[];
-
-    expect(ids).toContain(assistant);
-    expect(listed.map(({ id }) => id)).toEqual(ids.filter((key) => key !== assistant).map((key) => ({ package: key.package, id: key.id })));
-    expect(listed).toContainEqual({ id: NOTES, name: "Notes", description: SCHEMA.description });
-    expect(listed).toContainEqual({ id: TIDY, name: "Tidy" });
-  });
-
-  test("cuts each description at assistant_description_max_chars, pointing at get_plugin_state", async () => {
-    const { tools } = await started({ blockrOptions: { assistant_description_max_chars: 100 } });
-
-    expect(parsed(await callTool(tools, "list_plugins"))).toContainEqual({
-      id: NOTES,
-      name: "Notes",
-      description: "The notes beside the bo\n... [+143 chars truncated -- call get_plugin_state for the full description]",
-    });
-  });
-});
-
 describe("get_plugin_state", () => {
   test("gives the plugin's state, with the schema that describes it and the skills that name its class", async () => {
     const skills = [skill("notes", { plugins: [id("blockr.test", "notes_plugin")] }), skill("blocks", { blocks: [id("blockr.core", "head_block")] })];
@@ -97,7 +72,7 @@ describe("get_plugin_state", () => {
     });
   });
 
-  test("answers the assistant's own plugin, as one that the app does not run or whose id core refuses, with the tool that lists the plugins", async () => {
+  test("answers the assistant's own plugin, as one that the app does not run or whose id core refuses, with where the plugins are listed", async () => {
     const { tools } = await started();
 
     for (const given of [
@@ -106,7 +81,7 @@ describe("get_plugin_state", () => {
       { package: "", id: "dock_plugin" },
     ]) {
       await expect(callTool(tools, "get_plugin_state", { id: given })).resolves.toEqual({
-        text: `The app runs no plugin "${given.package}::${given.id}" that you may read. Call list_plugins for those that it runs.`,
+        text: `The app runs no plugin "${given.package}::${given.id}" that you may read. The tool board lists those that it runs.`,
         isError: true,
         images: [],
       });

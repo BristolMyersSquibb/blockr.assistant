@@ -6,8 +6,8 @@
 //   today's chat groups them. The rows follow the order in which the run
 //   first called each tool.
 // - Why a turn failed shows where the turn ended.
-// Each row is titled from its tool's name, as list_blocks shows as
-// "List blocks", as today's rows are.
+// Each row is titled from its tool's name, as get_block shows as
+// "Get block", as today's rows are.
 
 import { FAILURE } from "./messages.ts";
 import type { ShownResult } from "./messages.ts";
@@ -83,8 +83,8 @@ export function rowsOf(calls: readonly Call[]): Row[] {
   return [...rows].map(([tool, called]) => ({ tool, calls: called }));
 }
 
-// The title of a tool's row: its name in sentence case, as "List blocks" for
-// list_blocks.
+// The title of a tool's row: its name in sentence case, as "Get block" for
+// get_block.
 export function toolTitle(tool: string): string {
   const words = tool.replaceAll("_", " ").trim();
   return words.charAt(0).toUpperCase() + words.slice(1);
