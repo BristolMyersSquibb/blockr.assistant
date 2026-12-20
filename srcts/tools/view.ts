@@ -101,8 +101,9 @@ export function viewTools({ core }: ToolContext): Tool[] {
             if ("text" in picture) {
               return { text: `Block "${id}" draws no picture, as ${module.package} says: ${picture.text}`, isError: false, images: [] };
             }
-            const data = picture.png.replace(/^data:image\/png;base64,/, "");
-            const size = picture.width && picture.height ? ` at ${Math.round(picture.width)} by ${Math.round(picture.height)} pixels` : "";
+            const fitted = await fitPicture(picture.png.replace(/^data:image\/png;base64,/, ""));
+            const data = fitted.data;
+            const size = ` at ${String(fitted.width)} by ${String(fitted.height)} pixels${fitted.scaled ? ", scaled down from a larger picture" : ""}`;
             return {
               text: `The output of block "${id}" as the browser draws it${size}, drawn by ${module.package}.`,
               isError: false,
@@ -121,6 +122,30 @@ export function viewTools({ core }: ToolContext): Tool[] {
       },
     }),
   ];
+}
+
+// The longest side of a picture that the tool sends. Providers refuse larger
+// ones (Anthropic at 8000 pixels) and shrink anything past about 1600 for the
+// model anyway, and a tall chart, such as a waterfall of every subject, can
+// draw far past that.
+const MAX_SIDE = 2000;
+
+// The picture as base64 with its size, scaled down in a canvas where a side
+// passes MAX_SIDE.
+async function fitPicture(data: string): Promise<{ data: string; width: number; height: number; scaled: boolean }> {
+  const image = new Image();
+  image.src = `data:image/png;base64,${data}`;
+  await image.decode();
+  const { naturalWidth: width, naturalHeight: height } = image;
+  const scale = Math.min(1, MAX_SIDE / Math.max(width, height));
+  if (scale === 1) return { data, width, height, scaled: false };
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(width * scale));
+  canvas.height = Math.max(1, Math.round(height * scale));
+  const context = canvas.getContext("2d");
+  if (context === null) throw new Error(`The picture is ${String(width)} by ${String(height)} pixels, too large to send, and the browser could not scale it down.`);
+  context.drawImage(image, 0, 0, canvas.width, canvas.height);
+  return { data: canvas.toDataURL("image/png").replace(/^data:image\/png;base64,/, ""), width: canvas.width, height: canvas.height, scaled: true };
 }
 
 function clamp(n: number): number {
