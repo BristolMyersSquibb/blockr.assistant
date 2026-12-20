@@ -27,6 +27,7 @@ describe("readTools", () => {
       "list_board_options",
       "get_block_result",
       "inspect_results",
+      "view_block",
       "read_skill",
     ]);
     expect(new Set(tools.map(({ executionMode }) => executionMode))).toEqual(new Set(["parallel"]));
