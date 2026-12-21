@@ -347,7 +347,8 @@
 #' * The request `describe_result` gives what [describe_result()] writes about
 #'   the result of each block that it reads, by block id.
 #'   It cuts each text at the blockr option `assistant_summary_max_chars`,
-#'   2000 by default.
+#'   2000 by default, or at `max_chars` where the request gives it, as the
+#'   tool `get_block_result` does for one block.
 #' * The request `inspect_results` runs the R code in `code` with a PNG device
 #'   open.
 #'   The code runs in an environment whose parent is `baseenv()`, which binds

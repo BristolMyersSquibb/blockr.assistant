@@ -1,9 +1,27 @@
-test_that("default summarise_result handles data frames via btw_this", {
+test_that("a data frame gets a line per column", {
 
-  res <- summarise_result(head(iris, 5L))
+  res <- describe_result(iris)
 
-  expect_type(res, "character")
-  expect_gt(length(res), 0L)
+  expect_identical(res[1L], "Data frame: 150 rows x 5 columns")
+  expect_length(res, 6L)
+  expect_identical(
+    res[6L],
+    'Species <fct> 3 distinct: "setosa", "versicolor", "virginica"'
+  )
+  expect_match(res[2L], "^Sepal.Length <dbl> 4.3 to 7.9, median 5.8$")
+})
+
+test_that("a column line counts missing values and gives a date range", {
+
+  x <- data.frame(
+    d = as.Date(c("2020-01-01", NA, "2020-03-01")),
+    s = c("a", "b", NA)
+  )
+
+  res <- describe_result(x)
+
+  expect_identical(res[2L], "d <date> 2020-01-01 to 2020-03-01 (1 NA)")
+  expect_identical(res[3L], 's <chr> 2 distinct: "a", "b" (1 NA)')
 })
 
 test_that("default summarise_result handles non-tabular objects", {

@@ -56,7 +56,7 @@ describe("get_block_result", () => {
     });
 
     await expect(callTool(tools, "get_block_result", { id: "b" })).resolves.toEqual({ text: "The result of b.", isError: false, images: [] });
-    expect(requests("describe_result")).toEqual([{ name: "describe_result", args: {}, reads: [{ block: "b", revision: core.scheduler.status("b")?.revision }] }]);
+    expect(requests("describe_result")).toEqual([{ name: "describe_result", args: { max_chars: 8000 }, reads: [{ block: "b", revision: core.scheduler.status("b")?.revision }] }]);
     expect(core.scheduler.status("b")?.status).toBe("ready");
   });
 

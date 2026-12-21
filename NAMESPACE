@@ -2,6 +2,7 @@
 
 S3method(describe_result,captured_plot)
 S3method(describe_result,condition)
+S3method(describe_result,data.frame)
 S3method(describe_result,default)
 S3method(describe_result,evaluate_evaluation)
 S3method(describe_result,ggplot)

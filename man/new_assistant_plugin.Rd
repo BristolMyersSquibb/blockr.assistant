@@ -384,7 +384,8 @@ The requests that read skills take the app's packages by name, in
 \item The request \code{describe_result} gives what \code{\link[=describe_result]{describe_result()}} writes about
 the result of each block that it reads, by block id.
 It cuts each text at the blockr option \code{assistant_summary_max_chars},
-2000 by default.
+2000 by default, or at \code{max_chars} where the request gives it, as the
+tool \code{get_block_result} does for one block.
 \item The request \code{inspect_results} runs the R code in \code{code} with a PNG device
 open.
 The code runs in an environment whose parent is \code{baseenv()}, which binds

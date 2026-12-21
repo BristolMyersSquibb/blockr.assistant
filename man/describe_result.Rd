@@ -3,6 +3,7 @@
 \name{describe_result}
 \alias{describe_result}
 \alias{describe_result.default}
+\alias{describe_result.data.frame}
 \alias{describe_result.evaluate_evaluation}
 \alias{describe_result.recordedplot}
 \alias{describe_result.captured_plot}
@@ -14,6 +15,8 @@
 describe_result(x, ...)
 
 \method{describe_result}{default}(x, ...)
+
+\method{describe_result}{data.frame}(x, ...)
 
 \method{describe_result}{evaluate_evaluation}(x, ...)
 
@@ -40,6 +43,8 @@ Character vector of lines; the caller collapses with
 Generic behind what the assistant tells the model about a block's result.
 R answers the assistant's request \code{describe_result} through it.
 The tool \code{get_block_result} and the review of an edit send that request.
+A data frame gets one line per column: its type, its distinct values or
+its range, and its missing values.
 The default method delegates to \code{\link[btw:btw_this]{btw::btw_this()}}.
 A package contributing an unusual result type can add a method to describe
 it directly, in blockr terms, instead of supplying a \code{\link[btw:btw_this]{btw::btw_this()}}
