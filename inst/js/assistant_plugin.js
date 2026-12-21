@@ -4864,14 +4864,58 @@ function firstSentence(text3, max = 160) {
   const sentence2 = end2 === -1 ? flat : flat.slice(0, end2 + 1);
   return sentence2.length <= max ? sentence2 : `${sentence2.slice(0, max - 1).trimEnd()}\u2026`;
 }
-function blockTypesSection(core) {
-  const lines = [...core.blockRegistry()].map(([id, entry]) => {
+var TIERS = ["specific", "general", "hidden"];
+function parseTiers(given2) {
+  const tiers = /* @__PURE__ */ new Map();
+  if (typeof given2 === "string") {
+    for (const part of given2.split(";")) {
+      const [name, list] = part.split("=");
+      const tier = TIERS.find((t) => t === name?.trim());
+      if (tier !== void 0 && list !== void 0) tiers.set(tier, list.split(",").map((x) => x.trim()).filter((x) => x !== ""));
+    }
+  } else if (isRecord(given2)) {
+    for (const tier of TIERS) {
+      const list = given2[tier];
+      if (Array.isArray(list)) tiers.set(tier, list.filter((x) => typeof x === "string"));
+      else if (typeof list === "string") tiers.set(tier, [list]);
+    }
+  }
+  return tiers;
+}
+function tierOf(id, tiers) {
+  const pkg = id.includes("::") ? id.slice(0, id.indexOf("::")) : "";
+  const matches = (name) => name === id || name === `${pkg}::*`;
+  for (const exact of [true, false]) {
+    for (const tier of TIERS) {
+      if ((tiers.get(tier) ?? []).some((name) => exact ? name === id : matches(name))) return tier;
+    }
+  }
+  return "middle";
+}
+var HEADINGS = {
+  specific: "### Specific blocks\nEach does one kind of step, set up without code. Use one of these where it does the step.",
+  middle: "### Data blocks\nGeneral data steps, such as filter, join, summarize or reshape. Use them where no specific block does the step.",
+  general: "### General blocks\nThey run any R code. Use one where no block above does the step, rather than stopping."
+};
+async function blockTypesSection(core) {
+  const tiers = parseTiers(await core.blockrOption("assistant_block_tiers"));
+  const lines = /* @__PURE__ */ new Map();
+  for (const [id, entry] of core.blockRegistry()) {
+    const name = idForModel(id);
+    const tier = tiers.size === 0 ? "middle" : tierOf(name, tiers);
+    if (tier === "hidden") continue;
     const inputs = entry.inputs.length === 0 ? "no inputs" : entry.inputs.join(", ") === "..." ? "any number of inputs" : `inputs: ${entry.inputs.join(", ")}`;
     const about = firstSentence(entry.description);
-    return `- ${idForModel(id)}: ${entry.name} (${inputs})${about === "" ? "" : `. ${about}`}`;
+    lines.set(tier, [...lines.get(tier) ?? [], `- ${name}: ${entry.name} (${inputs})${about === "" ? "" : `. ${about}`}`]);
+  }
+  if (lines.size === 0) return void 0;
+  const intro = "The block classes that the app offers. Call describe_block_type for the schema of a class's state before you add a block of it.";
+  if (tiers.size === 0) return ["## Block types", intro, ...lines.get("middle") ?? []].join("\n");
+  const groups = ["specific", "middle", "general"].flatMap((tier) => {
+    const listed2 = lines.get(tier);
+    return listed2 === void 0 ? [] : [HEADINGS[tier], ...listed2];
   });
-  if (lines.length === 0) return void 0;
-  return ["## Block types", "The block classes that the app offers. Call describe_block_type for the schema of a class's state before you add a block of it.", ...lines].join("\n");
+  return ["## Block types", `${intro} Start from the most specific block that does the step.`, ...groups].join("\n");
 }
 function commandsSection(core, own16) {
   const lines = [...core.commands.registered()].filter(([id]) => !own16.has(id)).map(([id, command2]) => `- ${idForModel(id)}(${argList(command2.args)}): ${firstSentence(command2.description ?? command2.label, 200)}`);
@@ -4983,7 +5027,7 @@ async function systemPrompt(core, { skills, template }) {
   ]);
   const app = pluginsSection(core, partMax);
   const catalogue = skillsSection(listed2, descriptionMax);
-  const types = blockTypesSection(core);
+  const types = await blockTypesSection(core);
   const commands = commandsSection(core, assistantCommandIds(core));
   return [text3, rules_default.trim(), ...[types, commands, app, catalogue].filter((part) => part !== void 0)].join("\n\n");
 }

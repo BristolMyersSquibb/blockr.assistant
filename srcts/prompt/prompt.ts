@@ -86,7 +86,7 @@ async function systemPrompt(core: Core, { skills, template }: PromptOptions): Pr
   // The plugins and the board options as they are once the caps are read.
   const app = pluginsSection(core, partMax);
   const catalogue = skillsSection(listed, descriptionMax);
-  const types = blockTypesSection(core);
+  const types = await blockTypesSection(core);
   const commands = commandsSection(core, assistantCommandIds(core));
   return [text, rules.trim(), ...[types, commands, app, catalogue].filter((part) => part !== undefined)].join("\n\n");
 }

@@ -420,6 +420,16 @@
 #'   Edits \tab none \tab
 #'     That no edit changes the id of a block, a link or a stack, and that it
 #'     asks the user before it removes one and adds it again under a new id \cr
+#'   Block types \tab none \tab
+#'     Each block class that the app offers, on a line with its inputs and
+#'     the first sentence of its description. Where the blockr option
+#'     `assistant_block_tiers` sorts the classes, it lists the specific ones
+#'     first, then the data blocks, then the general ones that run any code,
+#'     and leaves out those it names hidden: a text such as
+#'     `"specific=blockr.pharma::*;general=blockr.script::script_block;hidden=blockr.core::*"`,
+#'     or a list of the same tiers \cr
+#'   Commands \tab none \tab
+#'     Each command that the edit tool runs, with its args \cr
 #'   Plugins and board options \tab none \tab
 #'     The app's plugins and the board options that its packages define,
 #'     which do not change while the board is open \cr
