@@ -3047,54 +3047,6 @@ async function readToolCap(core, name) {
   throw new RangeError(`The blockr option ${name} is ${JSON.stringify(sent3)}, where it takes a whole number of 0 or more.`);
 }
 
-// srcts/tools/cut.ts
-function cutText(text3, max, hint) {
-  const chars = Array.from(text3);
-  if (chars.length <= max) return text3;
-  const marker = (lost) => `
-... [+${String(lost)} chars truncated${hint === void 0 ? "" : ` -- ${hint}`}]`;
-  const keep2 = Math.max(0, max - Array.from(marker(chars.length)).length);
-  return chars.slice(0, keep2).join("") + marker(chars.length - keep2);
-}
-function leaveOutLong(value, max, hint) {
-  if (typeof value === "string") {
-    return Array.from(JSON.stringify(value)).length > max ? `[${String(Array.from(value).length)} chars omitted -- ${hint}]` : value;
-  }
-  if (Array.isArray(value)) return value.map((item) => leaveOutLong(item, max, hint));
-  if (value !== null && typeof value === "object") {
-    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, leaveOutLong(item, max, hint)]));
-  }
-  return value;
-}
-function bounded(value, max) {
-  let budget = max;
-  const spend = (text3) => {
-    const kept = cutText(text3, Math.max(0, budget));
-    budget -= Array.from(kept).length;
-    return kept;
-  };
-  const walk = (item) => {
-    if (typeof item === "string") return spend(item);
-    if (Array.isArray(item)) return item.map(walk);
-    if (item !== null && typeof item === "object") {
-      return Object.fromEntries(Object.entries(item).map(([key, inner]) => [key, walk(inner)]));
-    }
-    const text3 = JSON.stringify(item);
-    if (text3.length <= budget) {
-      budget -= text3.length;
-      return item;
-    }
-    return spend(text3);
-  };
-  return walk(value);
-}
-function skillBlurb(name, description, max) {
-  return cutText(description.replace(/\s+/g, " ").trim(), max, `call read_skill("${name}") for the rest`);
-}
-
-// srcts/tools/edit.ts
-import { context as context4 } from "@opentelemetry/api";
-
 // srcts/commands/command.ts
 function command(definition) {
   return {
@@ -3319,6 +3271,63 @@ var assistantCommands = [
   })
 ];
 
+// srcts/tools/cut.ts
+function cutText(text3, max, hint) {
+  const chars = Array.from(text3);
+  if (chars.length <= max) return text3;
+  const marker = (lost) => `
+... [+${String(lost)} chars truncated${hint === void 0 ? "" : ` -- ${hint}`}]`;
+  const keep2 = Math.max(0, max - Array.from(marker(chars.length)).length);
+  return chars.slice(0, keep2).join("") + marker(chars.length - keep2);
+}
+function leaveOutLong(value, max, hint) {
+  if (typeof value === "string") {
+    return Array.from(JSON.stringify(value)).length > max ? `[${String(Array.from(value).length)} chars omitted -- ${hint}]` : value;
+  }
+  if (Array.isArray(value)) return value.map((item) => leaveOutLong(item, max, hint));
+  if (value !== null && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, leaveOutLong(item, max, hint)]));
+  }
+  return value;
+}
+function bounded(value, max) {
+  let budget = max;
+  const spend = (text3) => {
+    const kept = cutText(text3, Math.max(0, budget));
+    budget -= Array.from(kept).length;
+    return kept;
+  };
+  const walk = (item) => {
+    if (typeof item === "string") return spend(item);
+    if (Array.isArray(item)) return item.map(walk);
+    if (item !== null && typeof item === "object") {
+      return Object.fromEntries(Object.entries(item).map(([key, inner]) => [key, walk(inner)]));
+    }
+    const text3 = JSON.stringify(item);
+    if (text3.length <= budget) {
+      budget -= text3.length;
+      return item;
+    }
+    return spend(text3);
+  };
+  return walk(value);
+}
+function skillBlurb(name, description, max) {
+  return cutText(description.replace(/\s+/g, " ").trim(), max, `call read_skill("${name}") for the rest`);
+}
+
+// srcts/tools/context.ts
+function assistantCommandIds(core) {
+  return new Set(assistantCommands.map((command2) => core.id(PACKAGE, command2.id)));
+}
+async function skillsNaming(context7, kind, id) {
+  const [listed2, max] = await Promise.all([context7.skills.list(), readToolCap(context7.core, "assistant_skill_description_max_chars")]);
+  return listed2.filter((skill) => skill.modelInvocable && skill[kind].includes(id)).map((skill) => ({ name: skill.name, description: skillBlurb(skill.name, skill.description, max) }));
+}
+
+// srcts/tools/edit.ts
+import { context as context4 } from "@opentelemetry/api";
+
 // srcts/tools/changes.ts
 import { own as own4 } from "@blockr/core/util";
 var OWN_STATE = at();
@@ -3383,15 +3392,6 @@ function holdsChange(part) {
   );
 }
 
-// srcts/tools/context.ts
-function assistantCommandIds(core) {
-  return new Set(assistantCommands.map((command2) => core.id(PACKAGE, command2.id)));
-}
-async function skillsNaming(context7, kind, id) {
-  const [listed2, max] = await Promise.all([context7.skills.list(), readToolCap(context7.core, "assistant_skill_description_max_chars")]);
-  return listed2.filter((skill) => skill.modelInvocable && skill[kind].includes(id)).map((skill) => ({ name: skill.name, description: skillBlurb(skill.name, skill.description, max) }));
-}
-
 // srcts/tools/failures.ts
 function failureText(error) {
   if (isSessionEnded(error)) {
@@ -3421,10 +3421,10 @@ function noStack(id) {
   return `The board holds no stack "${id}". Call list_stacks for the stacks that it holds.`;
 }
 function noBlockType(id) {
-  return `The app offers no block class "${idForModel(id)}". Call list_block_types for those that it offers.`;
+  return `The app offers no block class "${idForModel(id)}". The Block types section lists those that it offers.`;
 }
 function noCommand(id) {
-  return `The app registers no command "${idForModel(id)}" that you may run. Call list_commands for those that it registers.`;
+  return `The app registers no command "${idForModel(id)}" that you may run. The Commands section lists those that it registers.`;
 }
 function noPlugin(id) {
   return `The app runs no plugin "${idForModel(id)}" that you may read. Call list_plugins for those that it runs.`;
@@ -3686,7 +3686,7 @@ var STOPPED_PREPARING = "The user stopped the turn while a command of the list p
 var NOTHING_TO_UNDO = "The assistant has no edit left to take back, so the tool changed nothing. Tell the user that there is nothing to undo.";
 var UNDID_NOTHING = "The undo changed nothing, since what the edit changed is no longer on the board.";
 var CHANGED_NOTHING = "The commands changed nothing on the board, so there is nothing to review. The board may hold what they set already.";
-var EDIT_DESCRIPTION = "Change the board by running a list of commands, each by its id with its args, as one step: either every command applies, or none does. Apart from undo_edit, this is the only tool that changes the board. List the commands with list_commands, and read the args that one takes with describe_command. Each command is planned on the board that the commands before it leave, so one edit can add a block, link it and show its panel. Make each edit one change that the user would take back as one, since the user's Undo takes back a whole edit, as undo_edit does. Where a command refuses, nothing applies, and the result gives the command's index in the list, counted from 0, its id, why it refused and, where it fails its preflight, what to check. Then change the args or the commands, rather than sending the same list again. On a locked board, where the lock refuses a command, tell the user what the lock refuses, rather than trying to make the change another way. Once the commands apply, the tool evaluates the blocks that the edit added or whose state or links it changed, every block downstream of them and the blocks that feed them, and returns a review of them, the changed blocks first. For each block, the review gives its status, why it is `invalid` or `waiting` where it is, the conditions that appeared since the edit began, what blockr writes about its result, and, for a block that the edit added, its state. Check the review against what the user asked. Where the edit left a block `failed`, `invalid` or `waiting`, correct it with another edit, rather than reporting the change as done. A changed block that produced no result is marked as unverified: do not report it as done. The review names the blocks, links and stacks that the edit added or removed, and says in its notes how many blocks it left out. Where it left blocks out, say that you have not checked them, rather than reporting the change as verified. Its `undo_step` says whether undo_edit can take the edit back. An undo never takes back a board option's value, or what a command whose `undo` is false changes, such as the active view. So an edit that changes nothing else takes no undo step.";
+var EDIT_DESCRIPTION = "Change the board by running a list of commands, as one step: either every command applies, or none does. The Commands section lists the commands and their args. Each command is planned on the board that the commands before it leave, so one edit can add a block, link it and show it; make each edit one change that the user would undo as one. Where a command refuses, nothing applies, and the result says which command and why; change the args rather than sending the same list again. On a locked board, tell the user what the lock refuses. Once the commands apply, the tool evaluates what the edit touched and returns a review: each block's status, why it is `invalid`, `waiting` or `failed`, new conditions, a summary of its result, and the state of each block that it added. Where a block is `failed`, `invalid`, `waiting` or unverified, fix it with another edit before you report the change as done. `undo_step` says whether undo_edit can take the edit back.";
 var UNDO_DESCRIPTION = "Take back the assistant's last edit that took an undo step, when the user asks for that. The undo is a new edit on the board as it is now, so it keeps what the user changed after the edit, but sets back what both the user and the edit changed to its value before the edit. The tool returns a review of what the undo changed, as edit does. The edit that it takes back may come from another of the assistant's conversations, so tell the user what the undo took back, as the review shows it, rather than taking for granted that it was your own last edit. Where the assistant has no edit left to take back, the tool changes nothing and says so. On a locked board, where the lock refuses the undo, tell the user what the lock refuses, rather than trying to take the edit back another way.";
 function editTools(core, board) {
   const own17 = assistantCommandIds(core);
@@ -3702,7 +3702,7 @@ function editTools(core, board) {
             minItems: 1,
             items: object(
               {
-                command: idSchema("The command's id, as list_commands gives it."),
+                command: idSchema("The command's id, as the Commands section gives it."),
                 args: {
                   type: "object",
                   description: "The command's args, which the JSON Schema that describe_command gives types. Leave it out for a command that takes none."
@@ -3874,26 +3874,9 @@ function blockTypeTools(context7) {
   const { core } = context7;
   return [
     tool({
-      name: "list_block_types",
-      description: `List every block class that the app offers, the types that a block can have, each with its registry id, its name, its category, its data inputs and its description. Call describe_block_type for one class's guidance and the JSON Schema of its state before you add a block of it. The inputs are the names that a link into such a block takes as its input: a class with none takes no link, and one whose inputs are ["..."] takes any number of links.`,
-      parameters: object({}, []),
-      run: async () => {
-        const max = await readToolCap(core, "assistant_description_max_chars");
-        return json(
-          [...core.blockRegistry()].map(([id, entry]) => ({
-            id,
-            name: entry.name,
-            category: entry.category,
-            inputs: [...entry.inputs],
-            description: cutText(entry.description, max, "call describe_block_type for the full description")
-          }))
-        );
-      }
-    }),
-    tool({
       name: "describe_block_type",
       description: "Describe one block class in full: its name, its category, its description and guidance, its data inputs, the JSON Schema that a block's state has to fit and the skills that name the class. The schema gives the type and the description of each argument of a block's state. A skill named here is more specific than the guidance and wins where the two differ; load one with read_skill.",
-      parameters: object({ id: idSchema("The registry id of the block class, as list_block_types gives it.", true) }, ["id"]),
+      parameters: object({ id: idSchema("The registry id of the block class, as the Block types section gives it.", true) }, ["id"]),
       run: async ({ id: given2 }) => {
         const id = idOf(core, given2);
         if (id === void 0 || !core.blockRegistry().has(id)) throw new Error(noBlockType(given2));
@@ -4016,26 +3999,11 @@ function blockTools(context7) {
 // srcts/tools/commands.ts
 function commandTools({ core }) {
   const own17 = assistantCommandIds(core);
-  const offered2 = () => [...core.commands.registered()].filter(([id]) => !own17.has(id));
   return [
-    tool({
-      name: "list_commands",
-      description: "List every command that the app registers, through which the board and its plugins change, each with its id and its description, which says what the command does and when to use it. Call describe_command for one command's full description and the JSON Schema of its args.",
-      parameters: object({}, []),
-      run: async () => {
-        const max = await readToolCap(core, "assistant_description_max_chars");
-        return json(
-          offered2().map(([id, command2]) => ({
-            id,
-            description: cutText(command2.description ?? command2.label, max, "call describe_command for the full description")
-          }))
-        );
-      }
-    }),
     tool({
       name: "describe_command",
       description: "Describe one command in full: its label, its description, the JSON Schema of its args, with a description of each arg, and `undo`, which is false where the command takes no undo step.",
-      parameters: object({ id: idSchema("The command's id, as list_commands gives it.") }, ["id"]),
+      parameters: object({ id: idSchema("The command's id, as the Commands section gives it.") }, ["id"]),
       run: ({ id: given2 }) => {
         const id = idOf(core, given2);
         const command2 = id === void 0 || own17.has(id) ? void 0 : core.commands.registered().get(id);
@@ -5002,6 +4970,58 @@ function withMarkers(line, status) {
   return markers.length === 0 ? line : `${line} ${markers.join(" ")}`;
 }
 
+// srcts/prompt/catalogue.ts
+function firstSentence(text3, max = 160) {
+  const flat = (text3 ?? "").replace(/\s+/g, " ").trim();
+  const end2 = flat.search(/[.!?](\s|$)/);
+  const sentence2 = end2 === -1 ? flat : flat.slice(0, end2 + 1);
+  return sentence2.length <= max ? sentence2 : `${sentence2.slice(0, max - 1).trimEnd()}\u2026`;
+}
+function blockTypesSection(core) {
+  const lines = [...core.blockRegistry()].map(([id, entry]) => {
+    const inputs = entry.inputs.length === 0 ? "no inputs" : entry.inputs.join(", ") === "..." ? "any number of inputs" : `inputs: ${entry.inputs.join(", ")}`;
+    const about = firstSentence(entry.description);
+    return `- ${idForModel(id)}: ${entry.name} (${inputs})${about === "" ? "" : `. ${about}`}`;
+  });
+  if (lines.length === 0) return void 0;
+  return ["## Block types", "The block classes that the app offers. Call describe_block_type for the schema of a class's state before you add a block of it.", ...lines].join("\n");
+}
+function commandsSection(core, own17) {
+  const lines = [...core.commands.registered()].filter(([id]) => !own17.has(id)).map(([id, command2]) => `- ${idForModel(id)}(${argList(command2.args)}): ${firstSentence(command2.description ?? command2.label, 200)}`);
+  if (lines.length === 0) return void 0;
+  return ["## Commands", "What the edit tool runs. `?` marks an optional arg; describe_command gives the JSON Schema of the args.", ...lines].join("\n");
+}
+function isRecord(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+function argList(schema) {
+  if (!isRecord(schema)) return "";
+  return fields(schema, 0);
+}
+function fields(schema, depth) {
+  const properties = schema.properties;
+  if (!isRecord(properties)) return "";
+  const listed2 = schema.required;
+  const required = /* @__PURE__ */ new Set();
+  if (Array.isArray(listed2)) {
+    for (const name of listed2) if (typeof name === "string") required.add(name);
+  }
+  return Object.entries(properties).map(([name, value]) => `${name}${required.has(name) ? "" : "?"}: ${typeOf(value, depth + 1)}`).join(", ");
+}
+function typeOf(schema, depth) {
+  if (!isRecord(schema)) return "any";
+  for (const key of ["anyOf", "oneOf"]) {
+    const options = schema[key];
+    if (Array.isArray(options)) return options.map((option) => typeOf(option, depth)).join(" | ");
+  }
+  if (Array.isArray(schema.enum)) return schema.enum.map((value) => JSON.stringify(value)).join(" | ");
+  if (schema.const !== void 0) return JSON.stringify(schema.const);
+  const type = Array.isArray(schema.type) ? schema.type.filter((name) => typeof name === "string").join(" | ") : typeof schema.type === "string" ? schema.type : void 0;
+  if (type === "array") return `${isRecord(schema.items) ? typeOf(schema.items, depth) : "any"}[]`;
+  if ((type === "object" || type === void 0) && isRecord(schema.properties)) return depth > 2 ? "object" : `{${fields(schema, depth)}}`;
+  return type ?? "any";
+}
+
 // srcts/prompt/focus.ts
 function focusSection(core) {
   const { blocks } = core.store.board();
@@ -5076,7 +5096,9 @@ async function systemPrompt(core, { skills, template }) {
   ]);
   const app = pluginsSection(core, partMax);
   const catalogue = skillsSection(listed2, descriptionMax);
-  return [text3, rules_default.trim(), ...app === void 0 ? [] : [app], ...catalogue === void 0 ? [] : [catalogue]].join("\n\n");
+  const types = blockTypesSection(core);
+  const commands = commandsSection(core, assistantCommandIds(core));
+  return [text3, rules_default.trim(), ...[types, commands, app, catalogue].filter((part) => part !== void 0)].join("\n\n");
 }
 async function appMessage2(core, { describe }, changed = []) {
   const [max, plugins2] = await Promise.all([readToolCap(core, "assistant_board_section_max_chars"), describe()]);
@@ -5191,19 +5213,19 @@ function skillsOf(core, reply) {
     if (entry === null || typeof entry !== "object" || Array.isArray(entry)) {
       throw new TypeError(`R's reply to list_skills holds ${JSON.stringify(entry)}, where it holds a skill.`);
     }
-    const fields = entry;
+    const fields2 = entry;
     return {
-      name: one2(fields, "name"),
-      description: one2(fields, "description"),
-      blocks: classIds(core, fields, "blocks"),
-      plugins: classIds(core, fields, "plugins"),
-      userInvocable: flag2(fields, "user-invocable"),
-      modelInvocable: !flag2(fields, "disable-model-invocation")
+      name: one2(fields2, "name"),
+      description: one2(fields2, "description"),
+      blocks: classIds(core, fields2, "blocks"),
+      plugins: classIds(core, fields2, "plugins"),
+      userInvocable: flag2(fields2, "user-invocable"),
+      modelInvocable: !flag2(fields2, "disable-model-invocation")
     };
   });
 }
-function classIds(core, fields, name) {
-  const given2 = fields[name];
+function classIds(core, fields2, name) {
+  const given2 = fields2[name];
   if (!Array.isArray(given2)) {
     throw new TypeError(`R's reply to list_skills gives a skill's ${name} as ${JSON.stringify(given2 ?? null)}, where it gives a list of classes.`);
   }
@@ -5220,15 +5242,15 @@ function classIds(core, fields, name) {
 function single(value) {
   return Array.isArray(value) && value.length === 1 && typeof value[0] === "string" ? value[0] : void 0;
 }
-function one2(fields, name) {
-  const [value, ...rest] = answeredTexts(fields[name], "list_skills");
+function one2(fields2, name) {
+  const [value, ...rest] = answeredTexts(fields2[name], "list_skills");
   if (value === void 0 || rest.length > 0) {
-    throw new TypeError(`R's reply to list_skills gives a skill's ${name} as ${JSON.stringify(fields[name] ?? null)}, where it gives one string.`);
+    throw new TypeError(`R's reply to list_skills gives a skill's ${name} as ${JSON.stringify(fields2[name] ?? null)}, where it gives one string.`);
   }
   return value;
 }
-function flag2(fields, name) {
-  const value = fields[name];
+function flag2(fields2, name) {
+  const value = fields2[name];
   if (Array.isArray(value) && value.length === 1 && typeof value[0] === "boolean") return value[0];
   throw new TypeError(`R's reply to list_skills gives a skill's ${name} as ${JSON.stringify(value ?? null)}, where it gives true or false.`);
 }

@@ -5,6 +5,7 @@
 // The chat shares the reading of what the store refused, for /undo and /redo.
 
 export { readToolCap } from "./caps.ts";
+export { assistantCommandIds } from "./context.ts";
 export { cutText, skillBlurb } from "./cut.ts";
 export { editTools, failuresOf } from "./edit.ts";
 export { readTools } from "./read-tools.ts";

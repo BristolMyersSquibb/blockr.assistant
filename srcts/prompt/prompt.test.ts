@@ -116,6 +116,10 @@ function standIn(given: Given = {}, raised: Raised[] = []): StandIn {
         };
       },
     },
+    // No block class and no command, so the system prompt has no Block types
+    // and no Commands section here; ./catalogue.test.ts tests those.
+    blockRegistry: () => new Map(),
+    commands: { registered: () => new Map() },
     focus: { get: () => given.focus ?? null },
     onScreen: { get: () => given.onScreen ?? null },
     blockrOption: (name: string) => Promise.resolve(given.blockrOptions?.[name]),

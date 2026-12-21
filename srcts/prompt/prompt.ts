@@ -33,9 +33,10 @@
 
 import type { CoreApi } from "@blockr/core";
 import type { Skills } from "../skills/index.ts";
-import { readToolCap } from "../tools/index.ts";
+import { assistantCommandIds, readToolCap } from "../tools/index.ts";
 import preamble from "./app-preamble.md" with { type: "text" };
 import { boardSection } from "./board.ts";
+import { blockTypesSection, commandsSection } from "./catalogue.ts";
 import type { PluginLines } from "./describe.ts";
 import { focusSection } from "./focus.ts";
 import { pluginsSection } from "./plugins.ts";
@@ -55,7 +56,7 @@ export interface Prompt {
 }
 
 // What of CoreApi the prompt reads.
-export type Core = Pick<CoreApi, "store" | "scheduler" | "options" | "plugins" | "focus" | "onScreen" | "blockrOption" | "id">;
+export type Core = Pick<CoreApi, "store" | "scheduler" | "options" | "plugins" | "focus" | "onScreen" | "blockrOption" | "id" | "blockRegistry" | "commands">;
 
 export interface PromptOptions {
   // The skills that R listed for the open board.
@@ -85,7 +86,9 @@ async function systemPrompt(core: Core, { skills, template }: PromptOptions): Pr
   // The plugins and the board options as they are once the caps are read.
   const app = pluginsSection(core, partMax);
   const catalogue = skillsSection(listed, descriptionMax);
-  return [text, rules.trim(), ...(app === undefined ? [] : [app]), ...(catalogue === undefined ? [] : [catalogue])].join("\n\n");
+  const types = blockTypesSection(core);
+  const commands = commandsSection(core, assistantCommandIds(core));
+  return [text, rules.trim(), ...[types, commands, app, catalogue].filter((part) => part !== undefined)].join("\n\n");
 }
 
 async function appMessage(core: Core, { describe }: PromptOptions, changed: Iterable<string> = []): Promise<string> {
