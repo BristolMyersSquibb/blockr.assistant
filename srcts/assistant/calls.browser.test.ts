@@ -224,7 +224,7 @@ describe.each(APIS)("a turn on $api", ({ api, keyed, keyless, calls: path, heade
     const calls = (await reached("POST")).map((call) => call.body);
     expect(calls).toHaveLength(2);
     for (const body of calls) {
-      expect(systemOf(body)).toMatch(/^You are an assistant embedded next to a blockr data analysis board\.\n/);
+      expect(systemOf(body)).toMatch(/^You work next to a blockr board: /);
       expect(sent(body).at(-1)?.role).toBe("user");
       expect(textOf(sent(body).at(-1))).toMatch(/^This message comes from the app, not from the user\.\n\n## Board\n2 block\(s\)( \([^)]*\))?, 1 link\(s\), 0 stack\(s\)\.\n/);
     }

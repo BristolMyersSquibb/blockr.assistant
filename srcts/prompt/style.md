@@ -1,1 +1,1 @@
-Answer concisely.
+Answer concisely: a few short sentences that say what you built or found, with the numbers that answer the question and the one or two defaults the user is most likely to change. Leave out what the board already shows, and offer no list of alternatives unless the user asks.

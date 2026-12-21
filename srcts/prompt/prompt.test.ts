@@ -396,13 +396,14 @@ describe("the system prompt", () => {
     const written = await promptOf(standIn(POPULATED), { skills: skills(skill("joins")), template: OWN }).system();
 
     const at = [
-      "You are an assistant",
-      "## Build, don't ask",
-      "Answer concisely.",
-      "## What the app sends you",
+      "You work next to a blockr board",
+      "## Answer or build",
+      "Answer concisely:",
+      "## What each call shows you",
       "## Statuses",
       "## Look, don't guess",
-      "## Edits",
+      "## Which block",
+      "## Work fast",
       "## Plugins and board options",
       "## Skills",
     ].map((text) => written.indexOf(text));
@@ -416,10 +417,10 @@ describe("the system prompt", () => {
 
     const written = await promptOf(standIn(), { skills: skills(skill("joins")), template }).system();
 
-    expect(written.startsWith("You help with study boards.\n\n## What the app sends you\n")).toBe(true);
-    expect(written).toContain("## Edits");
+    expect(written.startsWith("You help with study boards.\n\n## What each call shows you\n")).toBe(true);
+    expect(written).toContain("## Which block");
     expect(written).toContain("- `joins`: What joins covers.");
-    expect(written).not.toContain("## Build, don't ask");
+    expect(written).not.toContain("## Answer or build");
   });
 
   test("lists the skills that the model may read and that name no class, each description cut at assistant_skill_description_max_chars, and none where none qualifies", async () => {
@@ -487,7 +488,7 @@ describe("the system prompt", () => {
     const written = await promptOf(standIn({ blocks: POPULATED.blocks, options: { "blockr.core": { legacy: 1 } } }), { skills: skills(skill("joins")), template: OWN }).system();
 
     expect(written).not.toContain("## Plugins and board options");
-    expect(written).toContain("## Edits");
+    expect(written).toContain("## Work fast");
   });
 
   test("is written once for the board, however many calls send it", async () => {

@@ -108,7 +108,7 @@ test("sends each call the system prompt of the open board, and after the convers
     return last?.role === "user" && Array.isArray(last.content) && last.content[0]?.type === "text" ? last.content[0].text : "";
   });
   expect(contexts.map((context) => context.messages[0])).toMatchObject([
-    { role: "system", content: expect.stringMatching(/^You are an assistant embedded next to a blockr data analysis board\.\n/) as unknown },
+    { role: "system", content: expect.stringMatching(/^You work next to a blockr board: /) as unknown },
     { role: "system", content: expect.stringMatching(/## Statuses\n/) as unknown },
   ]);
   expect(boards[0]).toContain(
