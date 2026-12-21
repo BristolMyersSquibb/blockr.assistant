@@ -1004,8 +1004,8 @@ describe("the chat's tool calls", () => {
   test("show the calls to one tool with no text between them in one row, titled from the tool's name, which opens to each call", async () => {
     const { el } = await chat({
       replies: [
-        fauxAssistantMessage([fauxToolCall("list_blocks", {}, { id: "c-1" }), fauxToolCall("list_links", {}, { id: "c-2" })], { stopReason: "toolUse" }),
-        fauxAssistantMessage([fauxToolCall("list_blocks", {}, { id: "c-3" })], { stopReason: "toolUse" }),
+        fauxAssistantMessage([fauxToolCall("board", {}, { id: "c-1" }), fauxToolCall("undo_edit", {}, { id: "c-2" })], { stopReason: "toolUse" }),
+        fauxAssistantMessage([fauxToolCall("board", {}, { id: "c-3" })], { stopReason: "toolUse" }),
         fauxAssistantMessage("Done."),
       ],
     });
@@ -1017,7 +1017,7 @@ describe("the chat's tool calls", () => {
     await until(() => el.querySelector(".blockr-assistant-reply")?.textContent.includes("Done.") === true, "the reply");
 
     const rows = [...el.querySelectorAll(".blockr-assistant-tool")];
-    expect(rows.map((row) => row.querySelector(".blockr-assistant-tool-title")?.textContent)).toEqual(["List blocks", "List links"]);
+    expect(rows.map((row) => row.querySelector(".blockr-assistant-tool-title")?.textContent)).toEqual(["Board", "Undo edit"]);
     expect(rows[0]?.querySelector(".blockr-assistant-tool-count")?.textContent).toBe("2");
     expect(rows[0]?.querySelectorAll(".blockr-assistant-call")).toHaveLength(2);
     expect(rows.map((row) => row.getAttribute("data-state"))).toEqual(["done", "done"]);

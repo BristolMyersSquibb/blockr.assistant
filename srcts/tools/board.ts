@@ -1,62 +1,45 @@
-// The tools that read the links and the stacks of the board: list_links,
-// list_stacks and describe_stack
-// (https://github.com/BristolMyersSquibb/blockr/wiki/Rewrite-1.4.2#the-tools).
-// Each reads the board as it is now. The tool describe_stack cuts its text at
-// assistant_summary_max_chars, as today's does (R/tools-read.R at fcbdb27).
+// The tool board, which lists the whole board in one call, where the Board
+// section that each call carries is cut: every block with its class and
+// status, every link, every stack, the app's plugins but the assistant's own,
+// and the board options that the app's packages define, with the value that
+// the board holds where it holds one. It takes the place of list_blocks,
+// list_links, list_stacks, describe_stack, list_plugins and
+// list_board_options, which each listed one of these.
 
-import { own } from "@blockr/core/util";
+import type { Json } from "@blockr/core";
 import { object } from "../commands/index.ts";
-import { readToolCap } from "./caps.ts";
+import { assistantClassId } from "../state/index.ts";
 import type { ToolContext } from "./context.ts";
-import { cutText } from "./cut.ts";
-import { noStack } from "./failures.ts";
 import { json, tool } from "./tool.ts";
 import type { Tool } from "./tool.ts";
 
 export function boardTools({ core }: ToolContext): Tool[] {
+  const assistant = assistantClassId(core);
   return [
     tool<Record<string, never>>({
-      name: "list_links",
+      name: "board",
       description:
-        "List every link between blocks, each with its id, the block that it comes from, the block that it goes to, and the data input of that block that it feeds.",
+        "List the whole board: every block with its id, name, class and status, every link (from, to, input), every stack with its blocks, the app's plugins and the board options with their values. Call it only where the Board section says that it left something out.",
       parameters: object({}, []),
-      run: () =>
-        Promise.resolve(json(Object.entries(core.store.board().links).map(([id, { from, to, input }]) => ({ id, from, to, input })))),
-    }),
-
-    tool<Record<string, never>>({
-      name: "list_stacks",
-      description:
-        "List every stack on the board, each with its id, its name and the ids of its blocks. Call describe_stack for one stack's color and its blocks with their names and statuses.",
-      parameters: object({}, []),
-      run: () =>
-        Promise.resolve(
-          json(Object.entries(core.store.board().stacks).map(([id, { name, blocks }]) => ({ id, name, blocks: [...blocks] }))),
-        ),
-    }),
-
-    tool<{ readonly id: string }>({
-      name: "describe_stack",
-      description: "Describe one stack on the board: its name, its color, and its blocks, each with its id, its name and its status.",
-      parameters: object({ id: { type: "string", description: "The stack's id, as list_stacks gives it." } }, ["id"]),
-      run: async ({ id }) => {
-        if (own(core.store.board().stacks, id) === undefined) throw new Error(noStack(id));
-        const max = await readToolCap(core, "assistant_summary_max_chars");
-        // The board as it is once the cap is read.
+      run: () => {
         const board = core.store.board();
-        const stack = own(board.stacks, id);
-        if (stack === undefined) throw new Error(noStack(id));
-        const described = {
-          id,
-          name: stack.name,
-          color: stack.color,
-          blocks: stack.blocks.map((block) => ({
-            id: block,
-            name: own(board.blocks, block)?.name ?? null,
-            status: core.scheduler.status(block)?.status ?? null,
+        const listed: Record<string, Json> = {
+          blocks: Object.entries(board.blocks).map(([id, block]) => ({
+            id,
+            name: block.name,
+            registry_id: block.registry_id,
+            status: core.scheduler.status(id)?.status ?? null,
           })),
+          links: Object.entries(board.links).map(([id, { from, to, input }]) => ({ id, from, to, input })),
+          stacks: Object.entries(board.stacks).map(([id, { name, blocks }]) => ({ id, name, blocks: [...blocks] })),
+          plugins: [...core.plugins.appPlugins()].filter(([id]) => id !== assistant).map(([id, { name }]) => ({ id, name })),
+          options: [...core.options.registered().values()].map((option) => {
+            const value = core.options.value(option.id);
+            const entry: Record<string, Json> = { id: option.id, label: option.label };
+            return value === undefined ? entry : { ...entry, value };
+          }),
         };
-        return cutText(json(described), max, "call list_stacks for every block of the stack");
+        return Promise.resolve(json(listed));
       },
     }),
   ];

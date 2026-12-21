@@ -2983,7 +2983,7 @@ function shown2(value) {
 }
 
 // srcts/notes/notes.ts
-import { jsonEqual, listing as listing2, own as own11 } from "@blockr/core/util";
+import { jsonEqual, listing as listing2, own as own10 } from "@blockr/core/util";
 
 // srcts/ids/ids.ts
 import { isIdRecord } from "@blockr/core/ids";
@@ -3012,15 +3012,14 @@ function idSchema(description, nullable = false) {
 
 // srcts/tools/caps.ts
 var DEFAULTS = {
-  // What describe_block and describe_stack give, and what describe_result()
-  // writes, which R cuts.
+  // What describe_result() writes for the review of an edit, which R cuts.
   assistant_summary_max_chars: 2e3,
   // What get_block_result gives about one block's result, which R cuts. A
   // data frame takes a line per column, so a table of some 100 columns fits.
   assistant_result_max_chars: 8e3,
-  // What get_block_state and get_plugin_state give.
+  // The state that get_block and get_plugin_state give.
   assistant_state_max_chars: 2e4,
-  // A value of the state that describe_block gives.
+  // A value of a block's state in a summary.
   assistant_state_value_max_chars: 128,
   // A description in a list: of a block class, a command or a plugin.
   assistant_description_max_chars: 1e3,
@@ -3411,14 +3410,11 @@ function notReady(blocks) {
   ].join("\n");
 }
 function noBlock(id) {
-  return `The board holds no block "${id}". Call list_blocks for the blocks that it holds.`;
+  return `The board holds no block "${id}". The Board section, or the tool board, lists the blocks that it holds.`;
 }
 function noBlocks(ids) {
   if (ids.length === 1) return noBlock(ids[0] ?? "");
-  return `The board holds no blocks ${ids.map((id) => `"${id}"`).join(", ")}. Call list_blocks for the blocks that it holds.`;
-}
-function noStack(id) {
-  return `The board holds no stack "${id}". Call list_stacks for the stacks that it holds.`;
+  return `The board holds no blocks ${ids.map((id) => `"${id}"`).join(", ")}. The Board section, or the tool board, lists the blocks that it holds.`;
 }
 function noBlockType(id) {
   return `The app offers no block class "${idForModel(id)}". The Block types section lists those that it offers.`;
@@ -3427,10 +3423,10 @@ function noCommand(id) {
   return `The app registers no command "${idForModel(id)}" that you may run. The Commands section lists those that it registers.`;
 }
 function noPlugin(id) {
-  return `The app runs no plugin "${idForModel(id)}" that you may read. Call list_plugins for those that it runs.`;
+  return `The app runs no plugin "${idForModel(id)}" that you may read. The tool board lists those that it runs.`;
 }
 function noSkill(name) {
-  return `No skill named "${name}" is available here. The Skills section of the system prompt lists the skills that name no class, and describe_block_type, describe_block and get_plugin_state list those that name one.`;
+  return `No skill named "${name}" is available here. The Skills section of the system prompt lists the skills that name no class, and describe_block_type, get_block and get_plugin_state list those that name one.`;
 }
 
 // srcts/tools/review.ts
@@ -3501,7 +3497,7 @@ function json(value) {
 }
 
 // srcts/tools/review.ts
-var STATE_HINT = "call get_block_state for the full argument values";
+var STATE_HINT = "call get_block for the full argument values";
 var UNVERIFIED = "You changed this block and it produced no result to check, so what you built here is UNVERIFIED. Do not report it as done: say what is unverified, or get the block into a state where it evaluates.";
 var REMOVED = "The block left the board while the tool waited for its review.";
 async function reviewCaps(core) {
@@ -3680,7 +3676,7 @@ function closed(what) {
 // srcts/tools/edit.ts
 var SET_PLUGIN_STATE = { package: "blockr.core", id: "set_plugin_state" };
 var OWN_STATE2 = `Only the assistant's chat and loop change the assistant's conversations, so an edit sets no state of the plugin "${idForModel({ package: PACKAGE, id: CLASS })}".`;
-var HINT = "Check that each block, link, stack and plugin that the args name is on the board, and each board option is defined, with list_blocks, list_links, list_stacks, list_plugins or list_board_options, and that a block that a new link goes to has a free data input, with describe_block.";
+var HINT = "Check that each block, link, stack and plugin that the args name is on the board, and each board option is defined, with the tool board, and that a block that a new link goes to has a free data input, with get_block.";
 var LOCKED_HINT = `The board is locked, which may be why: on a locked board, ${idForModel(SET_PLUGIN_STATE)} fails its preflight, and a plugin's own commands fail theirs for what the plugin locks.`;
 var STOPPED_PREPARING = "The user stopped the turn while a command of the list prepared. The commands applied all the same, but the tool reviewed nothing, so do not run them again.";
 var NOTHING_TO_UNDO = "The assistant has no edit left to take back, so the tool changed nothing. Tell the user that there is nothing to undo.";
@@ -3689,7 +3685,7 @@ var CHANGED_NOTHING = "The commands changed nothing on the board, so there is no
 var EDIT_DESCRIPTION = "Change the board by running a list of commands, as one step: either every command applies, or none does. The Commands section lists the commands and their args. Each command is planned on the board that the commands before it leave, so one edit can add a block, link it and show it; make each edit one change that the user would undo as one. Where a command refuses, nothing applies, and the result says which command and why; change the args rather than sending the same list again. On a locked board, tell the user what the lock refuses. Once the commands apply, the tool evaluates what the edit touched and returns a review: each block's status, why it is `invalid`, `waiting` or `failed`, new conditions, a summary of its result, and the state of each block that it added. Where a block is `failed`, `invalid`, `waiting` or unverified, fix it with another edit before you report the change as done. `undo_step` says whether undo_edit can take the edit back.";
 var UNDO_DESCRIPTION = "Take back the assistant's last edit that took an undo step, when the user asks for that. The undo is a new edit on the board as it is now, so it keeps what the user changed after the edit, but sets back what both the user and the edit changed to its value before the edit. The tool returns a review of what the undo changed, as edit does. The edit that it takes back may come from another of the assistant's conversations, so tell the user what the undo took back, as the review shows it, rather than taking for granted that it was your own last edit. Where the assistant has no edit left to take back, the tool changes nothing and says so. On a locked board, where the lock refuses the undo, tell the user what the lock refuses, rather than trying to take the edit back another way.";
 function editTools(core, board) {
-  const own17 = assistantCommandIds(core);
+  const own16 = assistantCommandIds(core);
   const origin = assistantClassId(core);
   return [
     tool({
@@ -3719,7 +3715,7 @@ function editTools(core, board) {
       run: async ({ commands }, signal) => {
         const active = context4.active();
         const caps = await reviewCaps(core);
-        const refused2 = refusedAhead(core, commands, own17);
+        const refused2 = refusedAhead(core, commands, own16);
         if (refused2 !== void 0) return refused2;
         signal.throwIfAborted();
         const before = conditionsNow(core);
@@ -3779,12 +3775,12 @@ function editTools(core, board) {
     })
   ];
 }
-function refusedAhead(core, commands, own17) {
+function refusedAhead(core, commands, own16) {
   const registered = core.commands.registered();
   const setPluginState = core.id(SET_PLUGIN_STATE.package, SET_PLUGIN_STATE.id);
   for (const [index, { command: command2, args }] of commands.entries()) {
     const id = idOf(core, command2);
-    const failure = id === setPluginState && namesAssistant(args?.plugin) ? OWN_STATE2 : id === void 0 || own17.has(id) || !registered.has(id) ? noCommand(command2) : void 0;
+    const failure = id === setPluginState && namesAssistant(args?.plugin) ? OWN_STATE2 : id === void 0 || own16.has(id) || !registered.has(id) ? noCommand(command2) : void 0;
     if (failure !== void 0) return refusedResult({ applied: false, index, command: command2, failures: [failure] });
   }
   return void 0;
@@ -3826,44 +3822,32 @@ function isCommandError(error) {
 }
 
 // srcts/tools/board.ts
-import { own as own6 } from "@blockr/core/util";
 function boardTools({ core }) {
+  const assistant = assistantClassId(core);
   return [
     tool({
-      name: "list_links",
-      description: "List every link between blocks, each with its id, the block that it comes from, the block that it goes to, and the data input of that block that it feeds.",
+      name: "board",
+      description: "List the whole board: every block with its id, name, class and status, every link (from, to, input), every stack with its blocks, the app's plugins and the board options with their values. Call it only where the Board section says that it left something out.",
       parameters: object({}, []),
-      run: () => Promise.resolve(json(Object.entries(core.store.board().links).map(([id, { from, to, input }]) => ({ id, from, to, input }))))
-    }),
-    tool({
-      name: "list_stacks",
-      description: "List every stack on the board, each with its id, its name and the ids of its blocks. Call describe_stack for one stack's color and its blocks with their names and statuses.",
-      parameters: object({}, []),
-      run: () => Promise.resolve(
-        json(Object.entries(core.store.board().stacks).map(([id, { name, blocks }]) => ({ id, name, blocks: [...blocks] })))
-      )
-    }),
-    tool({
-      name: "describe_stack",
-      description: "Describe one stack on the board: its name, its color, and its blocks, each with its id, its name and its status.",
-      parameters: object({ id: { type: "string", description: "The stack's id, as list_stacks gives it." } }, ["id"]),
-      run: async ({ id }) => {
-        if (own6(core.store.board().stacks, id) === void 0) throw new Error(noStack(id));
-        const max = await readToolCap(core, "assistant_summary_max_chars");
+      run: () => {
         const board = core.store.board();
-        const stack = own6(board.stacks, id);
-        if (stack === void 0) throw new Error(noStack(id));
-        const described = {
-          id,
-          name: stack.name,
-          color: stack.color,
-          blocks: stack.blocks.map((block) => ({
-            id: block,
-            name: own6(board.blocks, block)?.name ?? null,
-            status: core.scheduler.status(block)?.status ?? null
-          }))
+        const listed2 = {
+          blocks: Object.entries(board.blocks).map(([id, block]) => ({
+            id,
+            name: block.name,
+            registry_id: block.registry_id,
+            status: core.scheduler.status(id)?.status ?? null
+          })),
+          links: Object.entries(board.links).map(([id, { from, to, input }]) => ({ id, from, to, input })),
+          stacks: Object.entries(board.stacks).map(([id, { name, blocks }]) => ({ id, name, blocks: [...blocks] })),
+          plugins: [...core.plugins.appPlugins()].filter(([id]) => id !== assistant).map(([id, { name }]) => ({ id, name })),
+          options: [...core.options.registered().values()].map((option) => {
+            const value = core.options.value(option.id);
+            const entry = { id: option.id, label: option.label };
+            return value === void 0 ? entry : { ...entry, value };
+          })
         };
-        return cutText(json(described), max, "call list_stacks for every block of the stack");
+        return Promise.resolve(json(listed2));
       }
     })
   ];
@@ -3900,45 +3884,22 @@ function blockTypeTools(context7) {
 }
 
 // srcts/tools/blocks.ts
-import { own as own7 } from "@blockr/core/util";
-var STATE_HINT2 = "call get_block_state for the full argument values";
-var ID = { type: "string", description: "The block's id, as list_blocks gives it." };
+import { own as own6 } from "@blockr/core/util";
+var ID = { type: "string", description: "The block's id, as the Board section gives it." };
 function blockTools(context7) {
   const { core } = context7;
   const found = (id) => {
-    const block = own7(core.store.board().blocks, id);
+    const block = own6(core.store.board().blocks, id);
     if (block === void 0) throw new Error(noBlock(id));
     return block;
   };
   return [
     tool({
-      name: "list_blocks",
-      description: "List every block on the board, each with its id, its name, the registry id of its block class and its status. A `ready` block holds a current result. An `unevaluated` block has not been evaluated yet. A `stale` block holds a result that is out of date, since something that it depends on has changed after its last evaluation. Core evaluates only what something needs, such as the blocks on screen, so a block off screen may stay `unevaluated` or `stale`, which is no failure. The tools get_block_result and inspect_results have the blocks that they read evaluated first. A `waiting`, `invalid` or `failed` block could not produce a result, and describe_block says why.",
-      parameters: object({}, []),
-      run: () => {
-        const { blocks } = core.store.board();
-        return Promise.resolve(
-          json(
-            Object.entries(blocks).map(([id, block]) => ({
-              id,
-              name: block.name,
-              registry_id: block.registry_id,
-              status: core.scheduler.status(id)?.status ?? null
-            }))
-          )
-        );
-      }
-    }),
-    tool({
-      name: "describe_block",
-      description: "Describe one block on the board: its name, the registry id of its block class, its status, why it is `invalid` or `waiting` where it is, why its latest evaluation could not be sent to R where it could not, the one-line summary of its result, its conditions, the skills that name its class, its data inputs, the links into them, and its state. The state is a summary: a value too long to show is left out and marked, so read the block's state with get_block_state before you change a value that you have not seen whole. A skill named here is more specific than the class's guidance and wins where the two differ; load one with read_skill. The tool evaluates nothing. For a `stale` or `unevaluated` block, a note says what that means.",
+      name: "get_block",
+      description: "Read one block in full: its name, the registry id of its class, its status and why it is `invalid`, `waiting` or `failed`, the one-line summary of its result, its conditions by severity, its data inputs and the links into them, the skills that name its class, and its whole state. The tool evaluates nothing. get_block_result and inspect_results read the result itself.",
       parameters: object({ id: ID }, ["id"]),
       run: async ({ id }) => {
-        const [skills, valueMax, summaryMax] = await Promise.all([
-          skillsNaming(context7, "blocks", found(id).registry_id),
-          readToolCap(core, "assistant_state_value_max_chars"),
-          readToolCap(core, "assistant_summary_max_chars")
-        ]);
+        const [skills, stateMax] = await Promise.all([skillsNaming(context7, "blocks", found(id).registry_id), readToolCap(core, "assistant_state_max_chars")]);
         const board = core.store.board();
         const block = found(id);
         const status = core.scheduler.status(id);
@@ -3955,42 +3916,13 @@ function blockTools(context7) {
           ...unsent === null ? {} : { unsent },
           ...note2 === void 0 ? {} : { note: note2 },
           ...summary2 === null ? {} : { summary: summary2 },
-          conditions: conditionList(status?.conditions ?? []),
+          conditions: conditionsBySeverity(status?.conditions ?? []),
           ...skills.length === 0 ? {} : { skills },
           inputs: [...core.blockRegistry().get(block.registry_id)?.inputs ?? []],
           links: Object.entries(board.links).filter(([, link]) => link.to === id).map(([link, { from, input }]) => ({ id: link, from, input })),
-          state: leaveOutLong(block.state, valueMax, STATE_HINT2)
+          state: bounded(block.state, stateMax)
         };
-        return cutText(json(described), summaryMax, STATE_HINT2);
-      }
-    }),
-    tool({
-      name: "get_block_state",
-      description: "Give one block's state in full: the value of each of its arguments, as the board holds it, where describe_block shows a summary that leaves out long values. Read the state here before you change a value that you have not seen whole, since an edit sets each value that it changes as a whole. Configuration only: get_block_result and inspect_results read a block's result.",
-      parameters: object({ id: ID }, ["id"]),
-      run: async ({ id }) => {
-        found(id);
-        const max = await readToolCap(core, "assistant_state_max_chars");
-        return json({ id, state: bounded(found(id).state, max) });
-      }
-    }),
-    tool({
-      name: "get_block_conditions",
-      description: "Give the conditions of one block's latest evaluation, the errors, warnings and messages that it raised, by severity, each with the phase that raised it. A block that failed holds no result, so its error shows here, or else `unsent` says why its evaluation could not be sent to R. The tool evaluates nothing. An `unevaluated` block has raised nothing yet, and the conditions of a `stale` block come from an evaluation before its latest change, so for either an empty list means unknown rather than healthy.",
-      parameters: object({ id: ID }, ["id"]),
-      run: ({ id }) => {
-        found(id);
-        const status = core.scheduler.status(id);
-        const unsent = status?.unsent ?? null;
-        const note2 = statusNote(status);
-        const given2 = {
-          id,
-          status: status?.status ?? null,
-          ...unsent === null ? {} : { unsent },
-          ...note2 === void 0 ? {} : { note: note2 },
-          conditions: conditionsBySeverity(status?.conditions ?? [])
-        };
-        return Promise.resolve(json(given2));
+        return json(described);
       }
     })
   ];
@@ -3998,7 +3930,7 @@ function blockTools(context7) {
 
 // srcts/tools/commands.ts
 function commandTools({ core }) {
-  const own17 = assistantCommandIds(core);
+  const own16 = assistantCommandIds(core);
   return [
     tool({
       name: "describe_command",
@@ -4006,7 +3938,7 @@ function commandTools({ core }) {
       parameters: object({ id: idSchema("The command's id, as the Commands section gives it.") }, ["id"]),
       run: ({ id: given2 }) => {
         const id = idOf(core, given2);
-        const command2 = id === void 0 || own17.has(id) ? void 0 : core.commands.registered().get(id);
+        const command2 = id === void 0 || own16.has(id) ? void 0 : core.commands.registered().get(id);
         if (id === void 0 || command2 === void 0) throw new Error(noCommand(given2));
         return Promise.resolve(
           json({
@@ -4022,34 +3954,8 @@ function commandTools({ core }) {
   ];
 }
 
-// srcts/tools/options.ts
-function optionTools({ core }) {
-  return [
-    tool({
-      name: "list_board_options",
-      description: "List every board option that the app's packages define, such as the rows that a table shows, each with its id, its label, its category and the JSON Schema of its value, and the value that the board holds, where it holds one. The board holds the value of each board option that something on the page uses, its default where nobody set one. The command blockr.core::set_option takes the id that this tool gives, and sets any board option, on a locked board too.",
-      parameters: object({}, []),
-      run: () => Promise.resolve(
-        json(
-          [...core.options.registered().values()].map((option) => {
-            const value = core.options.value(option.id);
-            const listed2 = {
-              id: option.id,
-              label: option.label,
-              category: option.category,
-              schema: option.schema,
-              ...value === void 0 ? {} : { value }
-            };
-            return listed2;
-          })
-        )
-      )
-    })
-  ];
-}
-
 // srcts/tools/plugins.ts
-import { own as own8 } from "@blockr/core/util";
+import { own as own7 } from "@blockr/core/util";
 function pluginTools(context7) {
   const { core } = context7;
   const assistant = assistantClassId(core);
@@ -4062,27 +3968,9 @@ function pluginTools(context7) {
   const schema = (id) => core.plugins.pluginClass(id).state?.schema ?? null;
   return [
     tool({
-      name: "list_plugins",
-      description: "List the app's plugins, which show or change the board as a whole, such as the dock, each with the id of its class, its name and the description of its state. Call get_plugin_state for one plugin's state.",
-      parameters: object({}, []),
-      run: async () => {
-        const max = await readToolCap(core, "assistant_description_max_chars");
-        return json(
-          [...core.plugins.appPlugins()].filter(([id]) => id !== assistant).map(([id, { name }]) => {
-            const described = core.plugins.pluginClass(id).state?.schema.description;
-            return {
-              id,
-              name,
-              ...typeof described === "string" ? { description: cutText(described, max, "call get_plugin_state for the full description") } : {}
-            };
-          })
-        );
-      }
-    }),
-    tool({
       name: "get_plugin_state",
       description: "Give one plugin's state, with the JSON Schema that describes it, whose descriptions say what each part means, and the skills that name the plugin's class. The plugin's own commands change its state, and so does blockr.core::set_plugin_state, by that schema. A skill named here says how to use the plugin; load one with read_skill.",
-      parameters: object({ id: idSchema("The id of the plugin's class, as list_plugins gives it.") }, ["id"]),
+      parameters: object({ id: idSchema("The id of the plugin's class, as the Plugins section or the tool board gives it.") }, ["id"]),
       run: async ({ id: given2 }) => {
         const { id } = named2(given2);
         const [skills, max] = await Promise.all([skillsNaming(context7, "plugins", id), readToolCap(core, "assistant_state_max_chars")]);
@@ -4090,7 +3978,7 @@ function pluginTools(context7) {
         const described = {
           id,
           name,
-          state: bounded(own8(own8(core.store.board().plugins, id.package) ?? {}, id.id) ?? null, max),
+          state: bounded(own7(own7(core.store.board().plugins, id.package) ?? {}, id.id) ?? null, max),
           schema: schema(id),
           ...skills.length === 0 ? {} : { skills }
         };
@@ -4111,7 +3999,7 @@ function skillTools({ core, skills }) {
         {
           name: {
             type: "string",
-            description: "The skill's name, as the Skills section of the system prompt lists it, or as describe_block_type, describe_block or get_plugin_state give it."
+            description: "The skill's name, as the Skills section of the system prompt lists it, or as describe_block_type, get_block or get_plugin_state give it."
           },
           file: {
             type: "string",
@@ -4134,16 +4022,16 @@ function skillTools({ core, skills }) {
 
 // srcts/tools/results.ts
 import { context as context6 } from "@opentelemetry/api";
-import { own as own9 } from "@blockr/core/util";
+import { own as own8 } from "@blockr/core/util";
 var LOCKED = "The board is locked, so the assistant runs no R code of its own.";
 function resultTools({ core }) {
   return [
     tool({
       name: "get_block_result",
       description: "Give what blockr writes about one block's result for you, such as a data frame's columns and rows, or a short description of another kind of result. Core evaluates the block first, wherever it is. Where the block or one upstream of it fails, the tool gives its status and why. Use inspect_results for what this does not give.",
-      parameters: object({ id: { type: "string", description: "The block's id, as list_blocks gives it." } }, ["id"]),
+      parameters: object({ id: { type: "string", description: "The block's id, as the Board section gives it." } }, ["id"]),
       run: async ({ id }, signal) => {
-        if (own9(core.store.board().blocks, id) === void 0) throw new Error(noBlock(id));
+        if (own8(core.store.board().blocks, id) === void 0) throw new Error(noBlock(id));
         const active = context6.active();
         const max = await readToolCap(core, "assistant_result_max_chars");
         const { answer, notifications } = await context6.with(
@@ -4151,7 +4039,7 @@ function resultTools({ core }) {
           () => toolRequest(core, "describe_result", { max_chars: max }, { reads: [id], signal })
         );
         const described = answeredObject(answer, "describe_result");
-        return withConditions(core, answeredText(own9(described, id) ?? null, "describe_result"), notifications);
+        return withConditions(core, answeredText(own8(described, id) ?? null, "describe_result"), notifications);
       }
     }),
     tool({
@@ -4182,7 +4070,7 @@ function resultTools({ core }) {
       run: async ({ code, blocks, width: width2, height }, signal) => {
         if (core.lock.board) throw new Error(LOCKED);
         const board = core.store.board();
-        const absent = blocks.filter((block) => own9(board.blocks, block) === void 0);
+        const absent = blocks.filter((block) => own8(board.blocks, block) === void 0);
         if (absent.length > 0) throw new Error(noBlocks(absent));
         const given2 = { code, ...width2 === void 0 ? {} : { width: width2 }, ...height === void 0 ? {} : { height } };
         const { answer, notifications } = await toolRequest(core, "inspect_results", given2, { reads: [...blocks], signal });
@@ -4198,7 +4086,7 @@ function resultTools({ core }) {
 }
 
 // srcts/tools/view.ts
-import { errorMessage as errorMessage8, isObject as isObject6, own as own10 } from "@blockr/core/util";
+import { errorMessage as errorMessage8, isObject as isObject6, own as own9 } from "@blockr/core/util";
 var MODULE = "assistant";
 var SIZE = { width: 800, height: 500, min: 240, max: 1600 };
 function viewTools({ core }) {
@@ -4208,7 +4096,7 @@ function viewTools({ core }) {
       description: "See one block's output as the user's browser draws it: a picture of a chart with its title, subtitle, legend and caption, or of another output whose package draws pictures. Core evaluates the block first, wherever it is, and the tool draws the output off screen at the size that you give, so the block need not be on screen. Use it to check how a chart that you set up or changed looks: whether the title and caption say the right thing, the axes and labels read, colours and legend make sense, and nothing is cut or empty. Where the block's package draws no pictures, the tool says so, and get_block_result and inspect_results remain.",
       parameters: object(
         {
-          id: { type: "string", description: "The block's id, as list_blocks gives it." },
+          id: { type: "string", description: "The block's id, as the Board section gives it." },
           width: {
             type: "integer",
             description: `The width in pixels of the box that the output is drawn in. Optional: ${SIZE.width} by default, within ${SIZE.min} to ${SIZE.max}.`
@@ -4221,7 +4109,7 @@ function viewTools({ core }) {
         ["id"]
       ),
       run: async ({ id, width: width2, height }, signal) => {
-        const block = own10(core.store.board().blocks, id);
+        const block = own9(core.store.board().blocks, id);
         if (block === void 0) throw new Error(noBlock(id));
         const captures = await capturesFor(core, id);
         if (captures.length === 0) {
@@ -4230,9 +4118,9 @@ function viewTools({ core }) {
           );
         }
         const statuses = await core.scheduler.evaluate([id], void 0, { signal });
-        const status = own10(statuses, id)?.status;
+        const status = own9(statuses, id)?.status;
         if (status !== void 0 && status !== "ready") {
-          throw new Error(`Block "${id}" is ${status}, so it has no output to draw. Call describe_block for why.`);
+          throw new Error(`Block "${id}" is ${status}, so it has no output to draw. Call get_block for why.`);
         }
         const w = clamp(width2 ?? SIZE.width);
         const h = clamp(height ?? SIZE.height);
@@ -4308,7 +4196,7 @@ function asPicture(value) {
   };
 }
 async function capturesFor(core, id) {
-  const block = own10(core.store.board().blocks, id);
+  const block = own9(core.store.board().blocks, id);
   if (block === void 0) return [];
   const entry = core.blockRegistry().get(block.registry_id);
   const packages = [block.registry_id.package, ...(entry?.renderers ?? []).map((renderer) => renderer.package)].filter(
@@ -4339,7 +4227,6 @@ function readTools(core, skills) {
     ...blockTypeTools(context7),
     ...commandTools(context7),
     ...pluginTools(context7),
-    ...optionTools(context7),
     ...resultTools(context7),
     ...viewTools(context7),
     ...skillTools(context7)
@@ -4472,15 +4359,15 @@ function folded(copy, touches, board) {
   return { blocks, links, stacks };
 }
 function foldedEntry(held, now, touch, fold) {
-  const after = own11(now, touch.id);
+  const after = own10(now, touch.id);
   if (touch.whole) return after === void 0 ? without(held, touch.id) : { ...held, [touch.id]: after };
-  const before = own11(held, touch.id);
+  const before = own10(held, touch.id);
   return before === void 0 || after === void 0 ? held : { ...held, [touch.id]: fold(before, after) };
 }
 function foldedBlock(held, now, touch) {
   const state = Object.fromEntries(Object.entries(held.state).filter(([arg]) => !touch.args.includes(arg)));
   for (const arg of touch.args) {
-    const value = own11(now.state, arg);
+    const value = own10(now.state, arg);
     if (value !== void 0) state[arg] = value;
   }
   return {
@@ -4564,7 +4451,7 @@ function differencesOf(kind, held, board) {
 }
 function differences(shape, touched, copy, now) {
   return [...touched].flatMap(([id, held]) => {
-    const difference = differenceOf(shape, id, held, own11(copy, id), own11(now, id));
+    const difference = differenceOf(shape, id, held, own10(copy, id), own10(now, id));
     return difference === void 0 ? [] : [difference];
   });
 }
@@ -4589,7 +4476,7 @@ function differenceOf(shape, id, touched, before, after) {
     const is = shape.args(after);
     const args = touched.whole === void 0 ? [...touched.args.keys()] : [.../* @__PURE__ */ new Set([...Object.keys(was), ...Object.keys(is)])];
     for (const arg of args) {
-      if (!jsonEqual(own11(was, arg), own11(is, arg))) differs(touched.args.get(arg), "args", arg);
+      if (!jsonEqual(own10(was, arg), own10(is, arg))) differs(touched.args.get(arg), "args", arg);
     }
   }
   if (changed.size === 0) return void 0;
@@ -4764,7 +4651,7 @@ function base64url(bytes) {
 
 // srcts/prompt/describe.ts
 import { idText } from "@blockr/core/ids";
-import { errorMessage as errorMessage9, isObject as isObject7, own as own12 } from "@blockr/core/util";
+import { errorMessage as errorMessage9, isObject as isObject7, own as own11 } from "@blockr/core/util";
 var MODULE2 = "assistant";
 function createDescribe(core, signal) {
   const failed2 = /* @__PURE__ */ new Map();
@@ -4781,7 +4668,7 @@ function createDescribe(core, signal) {
     return plugins2.flatMap(([id, { name }], index) => {
       const found = loaded2[index];
       try {
-        const lines = found === void 0 ? [] : linesOf(found, id, own12(own12(states, id.package) ?? {}, id.id) ?? null);
+        const lines = found === void 0 ? [] : linesOf(found, id, own11(own11(states, id.package) ?? {}, id.id) ?? null);
         failed2.get(id)?.withdraw();
         return lines.length === 0 ? [] : [{ plugin: id, name, lines }];
       } catch (error) {
@@ -4848,7 +4735,7 @@ function boardSection(core, max, changed = [], plugins2 = []) {
       if (left.length === 0) return void 0;
       const linked = left.reduce((sum, [id]) => sum + (into.get(id)?.length ?? 0), 0);
       const tail = linked === 0 ? "" : `, with the ${counted(linked, "link")} into ${left.length === 1 ? "it" : "them"}`;
-      return `${more(left.length, shown5, "block")}${tail}: list_blocks gives every block${linked === 0 ? "" : ", list_links every link"}`;
+      return `${more(left.length, shown5, "block")}${tail}: the tool board gives every block${linked === 0 ? "" : " and link"}`;
     }
   };
   const stackPart = (listed3) => {
@@ -4856,7 +4743,7 @@ function boardSection(core, max, changed = [], plugins2 = []) {
     return {
       heading: "### Stacks",
       lines: shown5.map(([id, stack]) => stackLine(id, stack.name, stack.blocks, listed3)),
-      rest: (taken2) => taken2 === stacks.length ? void 0 : `${more(stacks.length - taken2, taken2, "stack")}: list_stacks gives every stack`
+      rest: (taken2) => taken2 === stacks.length ? void 0 : `${more(stacks.length - taken2, taken2, "stack")}: the tool board gives every stack`
     };
   };
   const lines = ["## Board", counts, ""];
@@ -4986,8 +4873,8 @@ function blockTypesSection(core) {
   if (lines.length === 0) return void 0;
   return ["## Block types", "The block classes that the app offers. Call describe_block_type for the schema of a class's state before you add a block of it.", ...lines].join("\n");
 }
-function commandsSection(core, own17) {
-  const lines = [...core.commands.registered()].filter(([id]) => !own17.has(id)).map(([id, command2]) => `- ${idForModel(id)}(${argList(command2.args)}): ${firstSentence(command2.description ?? command2.label, 200)}`);
+function commandsSection(core, own16) {
+  const lines = [...core.commands.registered()].filter(([id]) => !own16.has(id)).map(([id, command2]) => `- ${idForModel(id)}(${argList(command2.args)}): ${firstSentence(command2.description ?? command2.label, 200)}`);
   if (lines.length === 0) return void 0;
   return ["## Commands", "What the edit tool runs. `?` marks an optional arg; describe_command gives the JSON Schema of the args.", ...lines].join("\n");
 }
@@ -5049,7 +4936,7 @@ function focusSection(core) {
 // srcts/prompt/plugins.ts
 function pluginsSection(core, max) {
   const part = (heading, lines, tool2) => lines.length === 0 ? [] : [cutText([`### ${heading}`, ...lines].join("\n"), max, `call ${tool2} for the full list`)];
-  const parts = [...part("Plugins", pluginLines(core), "list_plugins"), ...part("Options", optionLines(core), "list_board_options")];
+  const parts = [...part("Plugins", pluginLines(core), "board"), ...part("Options", optionLines(core), "board")];
   return parts.length === 0 ? void 0 : ["## Plugins and board options", ...parts].join("\n");
 }
 function pluginLines(core) {
@@ -5063,7 +4950,7 @@ function pluginLines(core) {
 function optionLines(core) {
   const options = [...core.options.registered().values()];
   if (options.length === 0) return [];
-  return [...options.map(({ id, category }) => `- ${idForModel(id)} (${category})`), "Current values via list_board_options; change with blockr.core::set_option."];
+  return [...options.map(({ id, category }) => `- ${idForModel(id)} (${category})`), "Current values via the tool board; change with blockr.core::set_option."];
 }
 
 // srcts/prompt/rules.md
@@ -5152,18 +5039,18 @@ function fillTemplate(given2) {
   return given2.replace(NAMED, (_, id) => (SECTIONS.get(id) ?? "").trim()).trim();
 }
 async function readTemplate(core, signal) {
-  const own17 = fillTemplate(TEMPLATE);
+  const own16 = fillTemplate(TEMPLATE);
   try {
     const { answer } = await sendUntilReplied(core, "read_template", {}, { signal });
-    return answer === null ? own17 : fillTemplate(answeredText(answer, "read_template"));
+    return answer === null ? own16 : fillTemplate(answeredText(answer, "read_template"));
   } catch (error) {
-    if (signal.aborted) return own17;
+    if (signal.aborted) return own16;
     core.notifications.notify(assistantClassId(core), {
       severity: "error",
       code: "assistant_template_failed",
       message: `The assistant uses its own template: ${failureMessage(error)}`
     });
-    return own17;
+    return own16;
   }
 }
 function unknownSections(ids) {
@@ -5430,7 +5317,7 @@ import { useEffect as useEffect5, useState as useState7 } from "react";
 
 // srcts/chat/chat.tsx
 import { useCallback as useCallback2, useMemo as useMemo6, useRef as useRef2, useState as useState6 } from "react";
-import { asError as asError2, own as own16 } from "@blockr/core/util";
+import { asError as asError2, own as own15 } from "@blockr/core/util";
 
 // srcts/chat/attach.ts
 function attachmentAdapter() {
@@ -6449,7 +6336,7 @@ function LinkDialog({ url, onClose }) {
 }
 
 // srcts/chat/messages.ts
-import { own as own13 } from "@blockr/core/util";
+import { own as own12 } from "@blockr/core/util";
 var FAILURE = "failure";
 var ATTACHMENT = "attachment";
 var given = /* @__PURE__ */ new WeakMap();
@@ -6533,7 +6420,7 @@ function resultsOf2(turn) {
     const images = turn.kept[index]?.images ?? {};
     for (const part of message2.parts) {
       if (part.type !== "tool_result") continue;
-      const kept = own13(images, part.id) ?? [];
+      const kept = own12(images, part.id) ?? [];
       results.set(part.id, { result: { text: part.text, images: kept, count: part.images ?? 0 }, error: part.error === true });
     }
   }
@@ -6776,7 +6663,7 @@ import { Icon as Icon5 } from "@blockr/ui";
 
 // srcts/chat/edit.ts
 import { idText as idText2 } from "@blockr/core/ids";
-import { isObject as isObject9, own as own14 } from "@blockr/core/util";
+import { isObject as isObject9, own as own13 } from "@blockr/core/util";
 function editView(args, text3, error, core, board) {
   const commands = listed(args).map((id) => labelOf(id, core));
   const result = parsed(text3);
@@ -6813,7 +6700,7 @@ function idRecordOf(value) {
   return typeof pkg === "string" && typeof id === "string" ? { package: pkg, id } : void 0;
 }
 function nameOf(id, board) {
-  const block = own14(board.blocks, id);
+  const block = own13(board.blocks, id);
   return block === void 0 || block.name === "" ? id : block.name;
 }
 function parsed(text3) {
@@ -6833,7 +6720,7 @@ function strings(value) {
 }
 
 // srcts/chat/status.ts
-import { own as own15 } from "@blockr/core/util";
+import { own as own14 } from "@blockr/core/util";
 var DOTS = {
   stale: { filled: true, job: "muted-foreground", tooltip: "Inputs changed since this block last ran" },
   waiting: { filled: false, job: "warning", tooltip: "Waiting for a data input" },
@@ -6843,7 +6730,7 @@ var DOTS = {
   unevaluated: { filled: false, job: "muted-foreground", tooltip: "Not evaluated yet" }
 };
 function dotOf(status) {
-  return own15(DOTS, status);
+  return own14(DOTS, status);
 }
 function dotColor(dot) {
   return `var(--bk-color-${dot.job})`;
@@ -7276,7 +7163,7 @@ function Chat({ core, assistant }) {
       compacting,
       waiting: waiting2,
       history,
-      titleOf: (id) => own16(all, id)?.title,
+      titleOf: (id) => own15(all, id)?.title,
       filesNote,
       skills,
       commandNote,

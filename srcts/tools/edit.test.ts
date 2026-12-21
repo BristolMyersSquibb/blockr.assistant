@@ -57,7 +57,7 @@ const UNVERIFIED =
   "You changed this block and it produced no result to check, so what you built here is UNVERIFIED. Do not report it as done: say what is unverified, or get the block into a state where it evaluates.";
 
 const HINT =
-  "Check that each block, link, stack and plugin that the args name is on the board, and each board option is defined, with list_blocks, list_links, list_stacks, list_plugins or list_board_options, and that a block that a new link goes to has a free data input, with describe_block.";
+  "Check that each block, link, stack and plugin that the args name is on the board, and each board option is defined, with the tool board, and that a block that a new link goes to has a free data input, with get_block.";
 
 function warning(message: string): Condition {
   return { severity: "warning", class: ["simpleWarning", "warning", "condition"], phase: "expr", message };
@@ -221,7 +221,7 @@ describe("edit", () => {
     expect(described(requests("describe_result"))).toEqual([["b", "a"]]);
   });
 
-  test("leaves out and cuts the state of an added block, as describe_block does", async () => {
+  test("leaves out and cuts the state of an added block", async () => {
     const { tools } = await started({ blockrOptions: { assistant_state_value_max_chars: 10 } });
 
     const result = parsed(
@@ -237,7 +237,7 @@ describe("edit", () => {
     );
 
     expect(result).toMatchObject({
-      blocks: { s: { state: { subset: "[35 chars omitted -- call get_block_state for the full argument values]", select: "" } } },
+      blocks: { s: { state: { subset: "[35 chars omitted -- call get_block for the full argument values]", select: "" } } },
     });
   });
 

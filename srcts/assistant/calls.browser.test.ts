@@ -8,7 +8,7 @@
 // head block b, with the blockr options of a deployment that point at the
 // mock.
 // A turn then runs on pi's own code for the API, through the page's fetch: the
-// model calls the tool list_blocks, and replies once it has the tool's result.
+// model calls the tool board, and replies once it has the tool's result.
 // The mock records the body of each call, which shows where pi puts the system
 // prompt and the message of the app's in each API's request.
 // Where the deployment sets no key, the test gives the visitor's own key, as
@@ -210,7 +210,7 @@ describe.each(APIS)("a turn on $api", ({ api, keyed, keyless, calls: path, heade
 
     expect(raised(core, "assistant_call_failed")).toEqual([]);
     expect(conversation?.messages.map((message) => message.role)).toEqual(["user", "assistant", "tool", "assistant"]);
-    expect(conversation?.messages[1]?.parts).toMatchObject([{ type: "tool_call", tool: "list_blocks" }]);
+    expect(conversation?.messages[1]?.parts).toMatchObject([{ type: "tool_call", tool: "board" }]);
     expect(lastText(conversation)).toBe(mock.done);
     const calls = await reached("POST");
     expect(calls.map((call) => call.path)).toEqual([path, path]);

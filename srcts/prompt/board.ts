@@ -48,7 +48,7 @@
 //    wrote them.
 // Each part takes its lines in order until the next would pass the cap. A
 // part that the cap cuts ends with a line that counts what it leaves out and
-// names the tool that gives it, as in "… and 88 more blocks: list_blocks
+// names the tool that gives it, as in "… and 88 more blocks: the tool board
 // gives every block". The cap keeps room for that line, and for the parts
 // after it to say at least what they leave out. A cap too small even for
 // that is passed, so that the model always learns what the section leaves
@@ -107,7 +107,7 @@ export function boardSection(core: Core, max: number, changed: Iterable<string> 
       if (left.length === 0) return undefined;
       const linked = left.reduce((sum, [id]) => sum + (into.get(id)?.length ?? 0), 0);
       const tail = linked === 0 ? "" : `, with the ${counted(linked, "link")} into ${left.length === 1 ? "it" : "them"}`;
-      return `${more(left.length, shown, "block")}${tail}: list_blocks gives every block${linked === 0 ? "" : ", list_links every link"}`;
+      return `${more(left.length, shown, "block")}${tail}: the tool board gives every block${linked === 0 ? "" : " and link"}`;
     },
   };
   // The stacks' part, once the blocks' part has listed the blocks given.
@@ -116,7 +116,7 @@ export function boardSection(core: Core, max: number, changed: Iterable<string> 
     return {
       heading: "### Stacks",
       lines: shown.map(([id, stack]) => stackLine(id, stack.name, stack.blocks, listed)),
-      rest: (taken) => (taken === stacks.length ? undefined : `${more(stacks.length - taken, taken, "stack")}: list_stacks gives every stack`),
+      rest: (taken) => (taken === stacks.length ? undefined : `${more(stacks.length - taken, taken, "stack")}: the tool board gives every stack`),
     };
   };
 
@@ -253,7 +253,7 @@ function linksInto(links: readonly (readonly [string, Link])[]): Map<string, (re
 // links into it after an arrow, each as the input that it feeds, the block
 // that it comes from and its id, as in `<- x: flights (keen_finch)`. A link
 // into a variadic block feeds no input by name, as in `<- head (l3)`. The
-// line leaves out the names of the block's state args, which describe_block
+// line leaves out the names of the block's state args, which get_block
 // gives, so that a board of some 80 blocks fits the section whole.
 function blockLine(id: string, block: Block, status: BlockStatus | undefined, into: readonly (readonly [string, Link])[]): string {
   const line = withMarkers(`- ${id} "${block.name}" <${idForModel(block.registry_id)}>`, status);

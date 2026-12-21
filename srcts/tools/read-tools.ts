@@ -12,7 +12,6 @@ import { boardTools } from "./board.ts";
 import { blockTypeTools } from "./block-types.ts";
 import { blockTools } from "./blocks.ts";
 import { commandTools } from "./commands.ts";
-import { optionTools } from "./options.ts";
 import { pluginTools } from "./plugins.ts";
 import { skillTools } from "./read-skill.ts";
 import { resultTools } from "./results.ts";
@@ -29,7 +28,6 @@ export function readTools(core: CoreApi, skills: Skills): Tool[] {
     ...blockTypeTools(context),
     ...commandTools(context),
     ...pluginTools(context),
-    ...optionTools(context),
     ...resultTools(context),
     ...viewTools(context),
     ...skillTools(context),

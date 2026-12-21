@@ -1,7 +1,8 @@
-// The tools that read the links and the stacks of the board, on blockr.core's
-// CoreApi for tests, on a board of a test package's block classes: a data
+// The tool board, which lists the whole board, on blockr.core's CoreApi for
+// tests, on a board of a test package's block classes: a data
 // block a, which feeds the head block b, and the bind block c of a and b,
-// with the stack s1 of a and b.
+// with the stack s1 of a and b, and a test package's board option decimals,
+// which the board holds, beside core's board options.
 
 import type { Board } from "@blockr/core";
 import { id } from "@blockr/core/stubs";
@@ -28,63 +29,53 @@ const BOARD = {
   stacks: { s1: { name: "Input", blocks: ["a", "b"], color: "#66c2a5" } },
 } satisfies Partial<Board>;
 
+const DECIMALS = {
+  label: "Decimals",
+  category: "Table",
+  schema: { type: "integer", minimum: 0 },
+  default: 3,
+  ui: { render: () => () => undefined },
+};
+
 async function started(options: StartOptions = {}) {
-  const stub = await startAssistant({ blockClasses: [DATA, HEAD, BIND], board: BOARD, ...options });
+  const stub = await startAssistant({
+    blockClasses: [DATA, HEAD, BIND],
+    board: { ...BOARD, options: { "blockr.test": { decimals: 2 } } },
+    options: { decimals: DECIMALS },
+    ...options,
+  });
   return { ...stub, tools: readTools(stub.core, skillsHolding()) };
 }
 
-describe("list_links", () => {
-  test("gives each link's id, the blocks that it joins and the input that it feeds", async () => {
-    const { tools } = await started();
+describe("board", () => {
+  test("gives every block with its name, class and status, every link and every stack", async () => {
+    const { core, tools } = await started();
+    await core.scheduler.evaluate(["a"]);
 
-    expect(parsed(await callTool(tools, "list_links"))).toEqual([
+    const listed = parsed(await callTool(tools, "board")) as Record<string, unknown>;
+
+    expect(listed.blocks).toEqual([
+      { id: "a", name: "Iris", registry_id: { package: "blockr.test", id: "data_block" }, status: "ready" },
+      { id: "b", name: "Head", registry_id: { package: "blockr.test", id: "head_block" }, status: "unevaluated" },
+      { id: "c", name: "Bind", registry_id: { package: "blockr.test", id: "bind_block" }, status: "unevaluated" },
+    ]);
+    expect(listed.links).toEqual([
       { id: "ab", from: "a", to: "b", input: "data" },
       { id: "ac", from: "a", to: "c", input: "" },
       { id: "bc", from: "b", to: "c", input: "" },
     ]);
+    expect(listed.stacks).toEqual([{ id: "s1", name: "Input", blocks: ["a", "b"] }]);
   });
-});
 
-describe("list_stacks", () => {
-  test("gives each stack's id, name and blocks", async () => {
-    const { tools } = await started();
-
-    expect(parsed(await callTool(tools, "list_stacks"))).toEqual([{ id: "s1", name: "Input", blocks: ["a", "b"] }]);
-  });
-});
-
-describe("describe_stack", () => {
-  test("gives the stack's name and color, and its blocks with their names and statuses", async () => {
+  test("gives the app's plugins but the assistant, and every board option with the value that the board holds", async () => {
     const { core, tools } = await started();
-    await core.scheduler.evaluate(["a"]);
+    const assistant = core.id("blockr.assistant", "assistant_plugin");
 
-    expect(parsed(await callTool(tools, "describe_stack", { id: "s1" }))).toEqual({
-      id: "s1",
-      name: "Input",
-      color: "#66c2a5",
-      blocks: [
-        { id: "a", name: "Iris", status: "ready" },
-        { id: "b", name: "Head", status: "unevaluated" },
-      ],
-    });
-  });
+    const listed = parsed(await callTool(tools, "board")) as { plugins: { id: unknown }[]; options: { id: { package: string; id: string } }[] };
 
-  test("cuts its text at assistant_summary_max_chars, pointing at list_stacks", async () => {
-    const { tools } = await started({ blockrOptions: { assistant_summary_max_chars: 120 } });
-
-    const { text } = await callTool(tools, "describe_stack", { id: "s1" });
-
-    expect(Array.from(text)).toHaveLength(120);
-    expect(text).toMatch(/^\{"id":"s1","name":"Input",.*\n\.\.\. \[\+\d+ chars truncated -- call list_stacks for every block of the stack\]$/s);
-  });
-
-  test("answers a stack that the board lacks with the tool that lists the stacks", async () => {
-    const { tools } = await started();
-
-    await expect(callTool(tools, "describe_stack", { id: "s9" })).resolves.toEqual({
-      text: 'The board holds no stack "s9". Call list_stacks for the stacks that it holds.',
-      isError: true,
-      images: [],
-    });
+    expect(listed.plugins.map(({ id }) => id)).not.toContainEqual({ package: assistant.package, id: assistant.id });
+    expect(listed.plugins).toHaveLength(core.plugins.appPlugins().size - 1);
+    expect(listed.options.map(({ id }) => id)).toEqual([...core.options.registered().keys()].map((key) => ({ package: key.package, id: key.id })));
+    expect(listed.options).toContainEqual({ id: { package: "blockr.test", id: "decimals" }, label: "Decimals", value: 2 });
   });
 });

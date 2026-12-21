@@ -114,11 +114,11 @@ describe("get_block_result", () => {
     });
   });
 
-  test("answers a block that the board lacks with the tool that lists the blocks, and sends nothing", async () => {
+  test("answers a block that the board lacks with where the blocks are listed, and sends nothing", async () => {
     const { tools, requests } = await started();
 
     await expect(callTool(tools, "get_block_result", { id: "z" })).resolves.toMatchObject({
-      text: 'The board holds no block "z". Call list_blocks for the blocks that it holds.',
+      text: 'The board holds no block "z". The Board section, or the tool board, lists the blocks that it holds.',
       isError: true,
     });
     expect(requests("describe_result")).toEqual([]);
@@ -240,11 +240,11 @@ describe("inspect_results", () => {
     expect(sent.slice(before)).toEqual([]);
   });
 
-  test("answers blocks that the board lacks with the tool that lists the blocks", async () => {
+  test("answers blocks that the board lacks with where the blocks are listed", async () => {
     const { tools } = await started();
 
     await expect(callTool(tools, "inspect_results", { code: "x", blocks: ["a", "y", "z"] })).resolves.toMatchObject({
-      text: 'The board holds no blocks "y", "z". Call list_blocks for the blocks that it holds.',
+      text: 'The board holds no blocks "y", "z". The Board section, or the tool board, lists the blocks that it holds.',
       isError: true,
     });
   });

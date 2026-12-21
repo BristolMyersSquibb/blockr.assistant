@@ -83,7 +83,7 @@ const OWN_STATE = `Only the assistant's chat and loop change the assistant's con
 // What the edit tool's hint says to check where a command failed its
 // preflight, since a preflight says only whether it passed.
 const HINT =
-  "Check that each block, link, stack and plugin that the args name is on the board, and each board option is defined, with list_blocks, list_links, list_stacks, list_plugins or list_board_options, and that a block that a new link goes to has a free data input, with describe_block.";
+  "Check that each block, link, stack and plugin that the args name is on the board, and each board option is defined, with the tool board, and that a block that a new link goes to has a free data input, with get_block.";
 
 const LOCKED_HINT = `The board is locked, which may be why: on a locked board, ${idForModel(SET_PLUGIN_STATE)} fails its preflight, and a plugin's own commands fail theirs for what the plugin locks.`;
 

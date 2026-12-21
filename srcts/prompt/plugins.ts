@@ -6,7 +6,7 @@
 // It holds two parts, which the Board section held until then, with today's
 // lines (R/describe-board.R at fcbdb27):
 // - The app's plugins in place of the extensions, but for the assistant's
-//   own, which list_plugins leaves out too. Each comes by its name and the id
+//   own, which the tool board leaves out too. Each comes by its name and the id
 //   of its class, as `package::id`, with the description of the schema of its
 //   class's state, where the schema gives one.
 // - The board options that the app's packages define, from
@@ -30,7 +30,7 @@ export type Core = Pick<CoreApi, "options" | "plugins" | "id">;
 export function pluginsSection(core: Core, max: number): string | undefined {
   const part = (heading: string, lines: readonly string[], tool: string): string[] =>
     lines.length === 0 ? [] : [cutText([`### ${heading}`, ...lines].join("\n"), max, `call ${tool} for the full list`)];
-  const parts = [...part("Plugins", pluginLines(core), "list_plugins"), ...part("Options", optionLines(core), "list_board_options")];
+  const parts = [...part("Plugins", pluginLines(core), "board"), ...part("Options", optionLines(core), "board")];
   return parts.length === 0 ? undefined : ["## Plugins and board options", ...parts].join("\n");
 }
 
@@ -52,5 +52,5 @@ function pluginLines(core: Core): string[] {
 function optionLines(core: Core): string[] {
   const options = [...core.options.registered().values()];
   if (options.length === 0) return [];
-  return [...options.map(({ id, category }) => `- ${idForModel(id)} (${category})`), "Current values via list_board_options; change with blockr.core::set_option."];
+  return [...options.map(({ id, category }) => `- ${idForModel(id)} (${category})`), "Current values via the tool board; change with blockr.core::set_option."];
 }
