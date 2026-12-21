@@ -7,10 +7,9 @@
 // - A line of counts of the blocks, the links and the stacks, with the blocks
 //   by each status that marks one. An empty board has the line of counts,
 //   marked as empty, as today's has, and then only the plugins' lines.
-// - The blocks, each with its id, the registry id of its class in place of
-//   its S3 class, as `package::id`, and the names of its state args, none
-//   marked with *, since every block's state is open to external control on
-//   a board that is not locked. Its markers follow: its status, where it
+// - The blocks, each with its id, its name and the registry id of its class
+//   in place of its S3 class, as `package::id`, without the names of its
+//   state args. Its markers follow: its status, where it
 //   holds no current result, and the counts of its conditions by severity.
 //   Then come the links into the block, each with the input that it feeds,
 //   the block that it comes from and its id, in place of a part of their
@@ -250,13 +249,14 @@ function linksInto(links: readonly (readonly [string, Link])[]): Map<string, (re
   return into;
 }
 
-// The block's line: its id, its class, the names of its state args and its
-// markers, then the links into it after an arrow, each as the input that it
-// feeds, the block that it comes from and its id, as in
-// `<- x: flights (keen_finch)`. A link into a variadic block feeds no input
-// by name, as in `<- head (l3)`.
+// The block's line: its id, its name, its class and its markers, then the
+// links into it after an arrow, each as the input that it feeds, the block
+// that it comes from and its id, as in `<- x: flights (keen_finch)`. A link
+// into a variadic block feeds no input by name, as in `<- head (l3)`. The
+// line leaves out the names of the block's state args, which describe_block
+// gives, so that a board of some 80 blocks fits the section whole.
 function blockLine(id: string, block: Block, status: BlockStatus | undefined, into: readonly (readonly [string, Link])[]): string {
-  const line = withMarkers(`- ${id} <${idForModel(block.registry_id)}>${joinNames(Object.keys(block.state))}`, status);
+  const line = withMarkers(`- ${id} "${block.name}" <${idForModel(block.registry_id)}>`, status);
   if (into.length === 0) return line;
   const fed = into.map(([link, { from, input }]) => `${input === "" ? "" : `${input}: `}${from} (${link})`);
   return `${line} <- ${fed.join(", ")}`;
@@ -270,11 +270,6 @@ function stackLine(id: string, name: string, held: readonly string[], listed: Re
   const others = held.length - shown.length;
   const tail = others === 0 ? "" : ` and ${counted(others, "more block")}`;
   return `- ${id} "${name}"${held.length === 0 ? "" : `: ${shown.join(", ")}${tail}`}`;
-}
-
-// The names given after a space, separated by commas, or nothing for none.
-function joinNames(names: readonly string[]): string {
-  return names.length === 0 ? "" : ` ${names.join(", ")}`;
 }
 
 // The line with the block's markers after it, where it has any: its status,

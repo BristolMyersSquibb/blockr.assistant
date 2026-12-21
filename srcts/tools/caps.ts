@@ -34,8 +34,9 @@ const DEFAULTS = {
   // The whole Board section, which the message of the app's holds, where
   // today's caps each of its parts at 1500. It caps each part of the section
   // on the plugins and the board options in the system prompt too, and the
-  // list of the note of what others changed.
-  assistant_board_section_max_chars: 3000,
+  // list of the note of what others changed. Its lines leave the state args
+  // out, so 8000 holds a board of some 80 blocks whole.
+  assistant_board_section_max_chars: 8000,
   // What the model's own R code prints, which R cuts, and the warnings and
   // messages of R's reply to a tool's request.
   assistant_eval_max_chars: 16000,

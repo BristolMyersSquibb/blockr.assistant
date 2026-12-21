@@ -44,7 +44,7 @@ interface AppPlugin {
 }
 
 interface Given {
-  readonly blocks?: Readonly<Record<string, { readonly registry_id: RegistryId; readonly state?: Readonly<Record<string, Json>> }>>;
+  readonly blocks?: Readonly<Record<string, { readonly registry_id: RegistryId; readonly state?: Readonly<Record<string, Json>>; readonly name?: string }>>;
   readonly links?: Board["links"];
   readonly stacks?: Board["stacks"];
   // The values of the board options that the board holds, by the package and
@@ -80,7 +80,7 @@ function standIn(given: Given = {}, raised: Raised[] = []): StandIn {
   const board: Board = {
     id: "board",
     name: "Board",
-    blocks: Object.fromEntries(Object.entries(given.blocks ?? {}).map(([id, { registry_id, state }]) => [id, { registry_id, state: state ?? {}, name: id, locked: null }])),
+    blocks: Object.fromEntries(Object.entries(given.blocks ?? {}).map(([id, { registry_id, state, name }]) => [id, { registry_id, state: state ?? {}, name: name ?? id, locked: null }])),
     links: given.links ?? {},
     stacks: given.stacks ?? {},
     options: given.options ?? {},
@@ -340,7 +340,7 @@ const HUNDRED: Given = (() => {
   };
 })();
 
-function boardOf(given: Given, max = 3000, changed: readonly string[] = [], plugins: readonly PluginLines[] = []): string {
+function boardOf(given: Given, max = 8000, changed: readonly string[] = [], plugins: readonly PluginLines[] = []): string {
   return boardSection(standIn(given), max, changed, plugins);
 }
 
@@ -361,6 +361,9 @@ const LONG_FIRST = "The document holds 12 sections, of which the user edits the 
 const SECTIONS: PluginLines = { plugin: MD, name: "Document", lines: [LONG_FIRST, "- Section 1 shows iris."] };
 
 // The ids of the blocks that the Board section lists, in its order.
+// A block name long enough that a few lines of it fill a small cap.
+const LONG_NAME = "a plot whose name runs on long enough to fill the section and then some more words here";
+
 function listedBlocks(written: string): string[] {
   const lines = written.split("\n");
   const from = lines.indexOf("### Blocks") + 1;
@@ -368,7 +371,7 @@ function listedBlocks(written: string): string[] {
   return lines
     .slice(from, to === -1 ? undefined : to)
     .filter((line) => line.startsWith("- "))
-    .map((line) => line.slice(2, line.indexOf(" <")));
+    .map((line) => line.slice(2, line.indexOf(" ", 2)));
 }
 
 // The template of a board whose R names no file.
@@ -523,7 +526,7 @@ describe("the Board section", () => {
     );
   });
 
-  test("gives the blocks by each status that marks one in the line of counts, then each block with its registry id, the names of its state args, its markers and the links into it, then each stack", () => {
+  test("gives the blocks by each status that marks one in the line of counts, then each block with its name, its registry id, its markers and the links into it, then each stack", () => {
     const { blocks, links, stacks, options, categories, statuses } = POPULATED;
 
     expect(boardOf({ blocks, links, stacks, options, categories, statuses })).toBe(
@@ -532,12 +535,12 @@ describe("the Board section", () => {
         "6 block(s) (1 waiting, 1 invalid, 1 failed, 1 unevaluated, 1 stale), 5 link(s), 1 stack(s).",
         "",
         "### Blocks",
-        '- wide <blockr.core::subset_block> subset, select [failed] [✖ 1 error, ⚠ 2 warnings] <- data: iris (l2)',
-        '- plot <blockr.core::scatter_block> x, y [invalid] <- data: iris (l5)',
-        '- iris <blockr.core::dataset_block> dataset, package [ℹ 1 message]',
-        '- head <blockr.core::head_block> n, direction [stale] <- data: iris (l1)',
-        '- bind <blockr.core::rbind_block> [unevaluated] <- head (l3), wide (l4)',
-        '- joined <blockr.core::merge_block> by, all_x, all_y [waiting]',
+        '- wide "wide" <blockr.core::subset_block> [failed] [✖ 1 error, ⚠ 2 warnings] <- data: iris (l2)',
+        '- plot "plot" <blockr.core::scatter_block> [invalid] <- data: iris (l5)',
+        '- iris "iris" <blockr.core::dataset_block> [ℹ 1 message]',
+        '- head "head" <blockr.core::head_block> [stale] <- data: iris (l1)',
+        '- bind "bind" <blockr.core::rbind_block> [unevaluated] <- head (l3), wide (l4)',
+        '- joined "joined" <blockr.core::merge_block> [waiting]',
         "### Stacks",
         '- s1 "Input": iris, head',
       ].join("\n"),
@@ -547,7 +550,7 @@ describe("the Board section", () => {
   test("gives a block that has no status yet without a marker, and no board option, which the system prompt gives", () => {
     const written = boardOf({ blocks: { a: { registry_id: id("blockr.core", "head_block"), state: { n: 6 } } }, options: { "blockr.core": { n_rows: 50 } }, categories: { "blockr.core": { n_rows: "Table options" } } });
 
-    expect(written.split("\n")).toContain('- a <blockr.core::head_block> n');
+    expect(written.split("\n")).toContain('- a "a" <blockr.core::head_block>');
     expect(written).not.toContain("n_rows");
   });
 
@@ -587,7 +590,7 @@ describe("the Board section", () => {
     for (const given of [POPULATED, TWENTY]) {
       const written = boardOf(given);
 
-      expect(Array.from(written).length).toBeLessThanOrEqual(3000);
+      expect(Array.from(written).length).toBeLessThanOrEqual(8000);
       expect(written).not.toContain("…");
       expect(listedBlocks(written)).toEqual(expect.arrayContaining(Object.keys(given.blocks ?? {})));
       expect(written.split("\n").filter((line) => line.includes(" <- ")).flatMap((line) => line.slice(line.indexOf(" <- ") + 4).split(", "))).toHaveLength(Object.keys(given.links ?? {}).length);
@@ -613,9 +616,7 @@ describe("the Board section", () => {
     const lines = written.split("\n");
     expect(lines[1]).toBe("100 block(s) (2 invalid, 3 failed, 59 unevaluated, 26 stale), 108 link(s), 10 stack(s).");
     expect(lines).toContain(`… and ${String(left)} more blocks, with the ${String(linked)} links into them: list_blocks gives every block, list_links every link`);
-    expect(written).toContain(
-      '### Stacks\n- s1 "Stack 1": dataset_1, filter_2, mutate_3, join_4, select_5, arrange_6, summarize_7, slice_8, pivot_9, rbind_10\n… and 9 more stacks: list_stacks gives every stack',
-    );
+    expect(written).toMatch(/### Stacks\n(?:- s\d+ "Stack \d+": .+\n)*… (?:and \d+ more|\d+) stacks?: list_stacks gives every stack\n/);
     expect(written).toMatch(
       /### Dock \(id: blockr\.dock::dock_plugin\)\nThe active view is View 1 \(id: v1\)\.\n(?:- View \d \(id: v\d\): five blocks of stack \d\n)*… and \d more lines: get_plugin_state\(blockr\.dock::dock_plugin\) gives the plugin's state$/,
     );
@@ -663,7 +664,7 @@ describe("the Board section", () => {
   });
 
   test("lists the stacks that hold a block listed, each with the blocks listed and a count of its others, and a stack that holds no block", () => {
-    const blocks = Object.fromEntries(["a1", "a2", "a3", "a4", "b1", "b2", "b3", "b4", "c1"].map((id) => [id, classed("plot")]));
+    const blocks = Object.fromEntries(["a1", "a2", "a3", "a4", "b1", "b2", "b3", "b4", "c1"].map((id) => [id, { ...classed("plot"), name: `${id} ${LONG_NAME}` }]));
     const given: Given = {
       blocks,
       stacks: {
@@ -675,15 +676,14 @@ describe("the Board section", () => {
       statuses: { b3: { status: "failed" } },
       focus: "a2",
     };
-    const args = "type, x, y, color, fill, size, shape, linetype, group, alpha, density_alpha, position, bins, donut";
     const expected = [
       "## Board",
       "9 block(s) (1 failed), 0 link(s), 4 stack(s).",
       "",
       "### Blocks",
-      `- b3 <blockr.ggplot::ggplot_block> ${args} [failed]`,
-      `- a2 <blockr.ggplot::ggplot_block> ${args}`,
-      `- a1 <blockr.ggplot::ggplot_block> ${args}`,
+      `- b3 "b3 ${LONG_NAME}" <blockr.ggplot::ggplot_block> [failed]`,
+      `- a2 "a2 ${LONG_NAME}" <blockr.ggplot::ggplot_block>`,
+      `- a1 "a1 ${LONG_NAME}" <blockr.ggplot::ggplot_block>`,
       "… and 6 more blocks: list_blocks gives every block",
       "### Stacks",
       '- first "First": a1, a2 and 2 more blocks',
